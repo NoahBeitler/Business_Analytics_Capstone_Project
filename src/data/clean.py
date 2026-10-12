@@ -1,6 +1,6 @@
 """Clean the combined flight data into an analysis-ready table."""
 
-# Owner: Kobi (with Noach)
+# Owner: Noach (Kobi decides the cleaning rules in notebooks/02)
 # TODO:
 # - Parse FlightDate to datetime; build scheduled departure/arrival datetimes from CRSDepTime/CRSArrTime.
 # - Flag cancelled (Cancelled == 1) and diverted (Diverted == 1) flights; keep them for cancellation rate but exclude from delay metrics.

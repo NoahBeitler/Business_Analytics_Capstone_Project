@@ -1,6 +1,6 @@
 # Generative AI Usage Log
 
-**Owner:** Everyone logs their own use; Noach compiles citations
+**Owner:** Everyone logs their own use; Nadav compiles citations
 
 Course policy: AI use is allowed without restriction, but any content produced with generative AI must be cited (MLA/APA). Uncited use may be treated as plagiarism.
 

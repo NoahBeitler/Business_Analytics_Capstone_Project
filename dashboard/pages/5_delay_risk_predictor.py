@@ -1,6 +1,6 @@
 """Page 5: estimate a flight's chance of delay with the model."""
 
-# Owner: Nadav (with Noach)
+# Owner: Noach (Nadav designs the page)
 # TODO:
 # - Inputs: airline, origin, destination, date, scheduled departure hour.
 # - Call src/models/predict.py and show probability with a plain-language risk label (low / medium / high).

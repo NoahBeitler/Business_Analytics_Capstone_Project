@@ -1,6 +1,6 @@
 """Build model and dashboard features from the clean flight table."""
 
-# Owner: Kobi (with Nadav)
+# Owner: Noach (Kobi and Nadav decide the features and leakage rules)
 # TODO:
 # - Model predictors (Phase 1: only things known when the schedule is planned): airline, origin, destination, route (ORIGIN-DEST), scheduled departure hour and DepTimeBlk, day of week, weekend flag, month, season, scheduled duration (CRSElapsedTime), distance.
 # - Leakage-safe historical delay rates by route, origin, destination, and airline: for each flight use only flights BEFORE it (e.g. expanding window or prior-period rates), never later flights.

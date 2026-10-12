@@ -1,6 +1,6 @@
 """Evaluate trained models on the held-out test period."""
 
-# Owner: Nadav
+# Owner: Noach (Nadav interprets the results)
 # TODO:
 # - Metrics: ROC AUC, PR AUC, Brier score, precision/recall/F1 at the chosen threshold.
 # - Calibration curve: predicted probability vs actual delay rate (important for a 'chance of delay' tool).

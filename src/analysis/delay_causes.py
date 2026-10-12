@@ -1,6 +1,6 @@
 """Break delay minutes down by BTS cause."""
 
-# Owner: Ron
+# Owner: Noach (with Ron)
 # TODO:
 # - cause_minutes(df, by=None): total minutes per cause (carrier, weather, NAS, security, late aircraft).
 # - cause_share(df, by=None): share of delay minutes by cause.

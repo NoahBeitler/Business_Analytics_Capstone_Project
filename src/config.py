@@ -1,6 +1,6 @@
 """Central project configuration: paths, scope, and thresholds."""
 
-# Owner: Noach (with Nadav)
+# Owner: Noach
 # TODO:
 # - Define PROJECT_ROOT with pathlib (Path(__file__).resolve().parents[1]).
 # - Define DATA_RAW, DATA_INTERIM, DATA_PROCESSED, DATA_REFERENCE, MODELS_DIR, FIGURES_DIR.

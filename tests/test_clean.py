@@ -1,6 +1,6 @@
 """Tests for src/data/clean.py."""
 
-# Owner: Kobi
+# Owner: Noach (with Kobi)
 # TODO:
 # - Cancelled and diverted flights are flagged and excluded from delay metrics.
 # - Delay-cause NaNs are filled with 0 only for non-delayed flights.

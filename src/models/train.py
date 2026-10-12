@@ -1,6 +1,6 @@
 """Train delay-probability models."""
 
-# Owner: Nadav
+# Owner: Noach (Nadav decides the model specification)
 # TODO:
 # - Load features from data/processed/features.parquet (completed flights only).
 # - Time-based split using config cutoffs (e.g. train 2021-2024, validate 2025, test 2026); never random-split.

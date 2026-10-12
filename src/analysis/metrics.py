@@ -1,6 +1,6 @@
 """KPI calculations shared by notebooks and the dashboard."""
 
-# Owner: Ron
+# Owner: Noach (Ron decides which KPIs and groupings)
 # TODO:
 # - delay_rate(df, by=None): share of non-cancelled flights with ArrDel15 == 1, optionally grouped.
 # - avg_delay(df, by=None, delayed_only=False): mean arrival delay minutes.
