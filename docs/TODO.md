@@ -51,7 +51,7 @@ Check items off as they are finished. Add an owner in brackets, e.g. `[Kobi]`. D
 
 ## 5. App / pipeline (11/18 – 11/30)
 - [ ] `scripts/run_pipeline.sh`: download → clean → features → train → refresh dashboard data
-- [ ] `src/predict.py` / `src/models/predict.py`: score a flight's delay probability
+- [ ] `src/models/predict.py`: score a flight's delay probability
 - [ ] `src/config.py`: central paths, years, airline scope, delay threshold
 - [ ] Make the pipeline reproducible from a fresh clone
 - [ ] Individual update #5
