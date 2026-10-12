@@ -17,7 +17,7 @@ Check items off as they are finished. Every item has an owner; `[A + B]` means A
 |--------|-----------------|-------------------------------------------|
 | Nadav | ~10% | Project lead, model spec and interpretation, `06_modeling`, proposal, findings, report editor, final review |
 | Kobi | ~10% | Cleaning-rules spec, data checks, `02_cleaning`, cascade analysis, `test_clean.py`, pipeline and dashboard QA, data dictionary, methodology |
-| Noach | ~70% | Repo management, code reviews, code appendix and architecture write-up |
+| Noach | ~70% | Repo management, dashboard demo, code appendix and architecture write-up |
 | Ron | ~10% | EDA, delay causes, `test_metrics.py`, dashboard page designs and text, figures, presentation lead, README |
 
 ## Decisions already made (Phase 0 and Phase 1)
