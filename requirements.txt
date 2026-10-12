@@ -1,0 +1,10 @@
+pandas
+pyarrow
+numpy
+scikit-learn
+plotly
+streamlit
+joblib
+jupyter
+pytest
+requests
