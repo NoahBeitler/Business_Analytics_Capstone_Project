@@ -1,3 +1,11 @@
+# Python dependencies. Install with: pip install -r requirements.txt
+#
+# TODO:
+# - Pin versions once the environment works for everyone (pip freeze).
+# - Add lightgbm or xgboost if chosen for the main model.
+# - Add duckdb if pandas is too slow/memory-heavy on the full data.
+# - Add python-dotenv if .env is used.
+
 pandas
 pyarrow
 numpy

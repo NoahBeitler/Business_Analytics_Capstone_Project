@@ -1,0 +1,7 @@
+/* Dashboard styling. */
+/* TODO:
+   - Define brand colors as CSS variables and match the chart palette in components/charts.py.
+   - Style KPI cards (padding, border radius, font size).
+   - Tighten default Streamlit spacing for a cleaner layout.
+   - Check readability in light and dark mode.
+*/

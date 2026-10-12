@@ -1,1 +1,8 @@
-{}
+{
+  "_todo": [
+    "Written by src/models/train.py and src/models/evaluate.py; do not edit by hand.",
+    "Include: model name, training/validation/test date ranges, features, hyperparameters.",
+    "Include test metrics: roc_auc, pr_auc, brier, precision, recall, f1, threshold.",
+    "Include baseline metrics for comparison."
+  ]
+}

@@ -1,0 +1,6 @@
+cause,column,controllable,description
+carrier,CarrierDelay,yes,
+weather,WeatherDelay,no,
+nas,NASDelay,partly,
+security,SecurityDelay,no,
+late_aircraft,LateAircraftDelay,yes,
