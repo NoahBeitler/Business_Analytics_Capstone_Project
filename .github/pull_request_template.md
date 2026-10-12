@@ -10,4 +10,4 @@
 - [ ] No raw data or secrets committed
 - [ ] Tests pass (`pytest`)
 - [ ] AI use logged in `docs/ai_usage_log.md`
-- [ ] Updated `docs/TODO.md` if my responsibilities changed
+- [ ] Checked off my finished items in `docs/TODO.md`
