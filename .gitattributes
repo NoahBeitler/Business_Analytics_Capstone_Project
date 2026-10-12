@@ -1,5 +1,6 @@
 # Git attributes.
 #
+# Owner: Noach
 # TODO:
 # - Consider nbstripout to strip notebook outputs before commit (fewer merge conflicts).
 # - Consider Git LFS if large files (e.g. a big model file) must be committed.

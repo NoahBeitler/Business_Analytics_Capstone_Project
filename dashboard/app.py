@@ -1,5 +1,6 @@
 """Dashboard entry point. Run with: streamlit run dashboard/app.py"""
 
+# Owner: Noach
 # TODO:
 # - st.set_page_config(title, layout='wide'); load assets/style.css.
 # - Load data/processed summary tables with st.cache_data (never the full raw data).

@@ -1,5 +1,6 @@
 """Score flights with the trained model."""
 
+# Owner: Noach
 # TODO:
 # - load_model(path=config.MODELS_DIR / 'delay_model.joblib').
 # - predict_proba(flights_df): build features for new/hypothetical flights and return delay probability.
