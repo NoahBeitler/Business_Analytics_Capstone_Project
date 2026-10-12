@@ -18,3 +18,11 @@
 - `reports/` – figures, `final_report.ipynb` (written report with code appendix), `presentation/` (deck + technical Q&A appendix)
 - `tests/`, `scripts/`
 - `CONTRIBUTING.md` – group workflow
+
+## TODO
+
+- [ ] Add setup instructions (clone, create virtual env, pip install -r requirements.txt).
+- [ ] Add how to run the pipeline (scripts/run_pipeline.sh) and the dashboard (streamlit run dashboard/app.py).
+- [ ] Add a results summary and dashboard screenshots at the end of the project.
+- [ ] List team members and roles.
+- [ ] See docs/TODO.md for the full task list; each file also has its own TODOs.

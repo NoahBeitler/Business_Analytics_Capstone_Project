@@ -1,6 +1,6 @@
 # Project TODO
 
-Check items off as they are finished. Add an owner in brackets, e.g. `[Kobi]`. Dates follow the course calendar (`docs/project_timeline.md`).
+Check items off as they are finished. Add an owner in brackets, e.g. `[Kobi]`. Dates follow the course calendar (`docs/project_timeline.md`). Every file in the repo also has its own detailed TODOs at the top (or in its first cell for notebooks).
 
 ## 0. Team setup (now)
 - [ ] Add all teammates as GitHub collaborators
@@ -21,7 +21,10 @@ Check items off as they are finished. Add an owner in brackets, e.g. `[Kobi]`. D
 ## 2. Data collection (10/21 – 10/26)
 - [ ] Download BTS On-Time Performance data for the chosen years (`src/data/download_bts.py`)
 - [ ] Store raw monthly files in `data/raw/` (gitignored)
-- [ ] Fill `data/reference/` lookups: `airports.csv`, `carriers.csv`, `delay_cause_definitions.csv`
+- [ ] Fill `data/reference/` lookups (headers are already in place):
+  - [ ] `airports.csv`: code, name, city, state, latitude, longitude (for maps)
+  - [ ] `carriers.csv`: carrier code and airline name
+  - [ ] `delay_cause_definitions.csv`: add descriptions and confirm the controllable flag
 - [ ] Write `docs/02_data_dictionary.md`
 - [ ] `notebooks/01_data_acquisition.ipynb`
 - [ ] Individual update #2

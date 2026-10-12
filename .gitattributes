@@ -1,0 +1,11 @@
+# Git attributes.
+#
+# TODO:
+# - Consider nbstripout to strip notebook outputs before commit (fewer merge conflicts).
+# - Consider Git LFS if large files (e.g. a big model file) must be committed.
+
+* text=auto
+*.sh text eol=lf
+*.ipynb text eol=lf
+*.parquet binary
+*.joblib binary

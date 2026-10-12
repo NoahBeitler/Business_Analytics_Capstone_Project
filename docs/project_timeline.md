@@ -12,3 +12,9 @@
 | TBD | Projects due | In-class presentation |
 
 Individual updates (2–3 slides each) are due roughly every two weeks in class.
+
+## TODO
+
+- [ ] Add individual update due dates once announced in class.
+- [ ] Add the final due date when it is set (currently TBD).
+- [ ] Assign an owner to each phase.
