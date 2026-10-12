@@ -4,19 +4,19 @@ Everyone does an equal share. Noach writes most of the code; everyone else plans
 
 ## Nadav
 
-Nadav keeps the team on schedule and leads the prediction model. He picks which airlines, airports, and years we use, writes the proposal, decides how the model should work, runs it, and explains the results in plain language. At the end he edits the final report and helps present.
+Nadav keeps the team on schedule and leads the prediction model: picking which airlines, airports, and years we use, writing the proposal, deciding how the model should work, running it, and explaining the results in plain language. At the end, Nadav edits the final report and helps present.
 
 ## Kobi
 
-Kobi is in charge of the data. He checks the downloaded data, writes the rules for cleaning it, and shows the cleaning results in a notebook. He also studies how one late flight causes later flights to be late, tests that everything works on his own laptop, and writes the data part of the report.
+Kobi is in charge of the data: checking the downloaded data, writing the rules for cleaning it, and showing the cleaning results in a notebook. Kobi also studies how one late flight makes later flights late, tests that everything works on a second laptop, and writes the data part of the report.
 
 ## Noach
 
-Noach builds the project. He manages GitHub, writes the code that downloads, cleans, and prepares the data, builds the model code, and builds the entire dashboard. At the end he writes the technical part of the report and demos the dashboard in the presentation.
+Noach builds the project: managing GitHub, writing the code that downloads, cleans, and prepares the data, building the model code, and building the entire dashboard. At the end, Noach writes the technical part of the report and demos the dashboard in the presentation.
 
 ## Ron
 
-Ron finds the patterns and makes the visuals. He looks at which airports, routes, and times have the most delays, and what causes them. He designs what the dashboard pages show, makes the charts for the report, and leads the final presentation.
+Ron finds the patterns and makes the visuals: which airports, routes, and times have the most delays, and what causes them. Ron designs what the dashboard pages show, makes the charts for the report, and leads the final presentation.
 
 ## Everyone
 
