@@ -9,11 +9,12 @@
 **Deliverables:** A dashboard (delay rate by route/airport, average delay, cancellation rate, delays by time of day, delay reasons) and a simple model estimating the probability a flight is delayed.
 
 ## Structure
-- `docs/` – proposal, data dictionary, methodology, findings
+- `docs/` – proposal, data dictionary, methodology, findings, timeline, AI usage log, `individual_updates/`
 - `data/` – raw, interim, processed, reference data
 - `notebooks/` – acquisition, cleaning, EDA, delay causes, cascade analysis, modeling
 - `src/` – reusable pipeline code (data, features, analysis, models)
 - `models/` – saved model and metrics
 - `dashboard/` – Streamlit app
-- `reports/` – figures and final report
+- `reports/` – figures, `final_report.ipynb` (written report with code appendix), `presentation/` (deck + technical Q&A appendix)
 - `tests/`, `scripts/`
+- `CONTRIBUTING.md` – group workflow
