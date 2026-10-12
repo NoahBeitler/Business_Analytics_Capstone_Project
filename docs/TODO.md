@@ -1,148 +1,27 @@
-# Project TODO
+# Project Plan: Who Is Doing What
 
-Check items off as they are finished. Every item has an owner; `[A + B]` means A leads and B helps. Dates follow the course calendar (`docs/project_timeline.md`). Every file in the repo also has its own detailed TODOs and an `Owner:` line at the top (or in its first cell for notebooks).
-
-## Roles
-
-| Member | Role | Owns |
-|--------|------|------|
-| **Nadav** Yehuda Ohayon | Project lead, modeling lead | Organization and deadlines, proposal docs, variable selection, model specification and interpretation, `06_modeling` notebook, report editor |
-| **Kobi** Luzhanskiy | Data exploration and cleaning-rules lead | Data profiling, deciding cleaning rules and variables to keep, `02_cleaning` and `05_cascade_analysis` notebooks, data dictionary, methodology |
-| **Noach** Beitler | Lead developer (code-heavy) | Writes the `src/` codebase (download, load, clean, features, metrics, delay causes, model training/evaluation/prediction), all unit tests, the pipeline script, and the full dashboard code; GitHub and repo management |
-| **Ron** Meir Edery | Analysis and visualization lead | EDA and delay-cause notebooks, chart and dashboard design (what each page shows), report and presentation figures |
-
-**How the split works:** the total workload is shared evenly (roughly 25% each), but Noach does most of the building. Noach writes the reusable code in `src/`, `scripts/`, `dashboard/`, and most of `tests/`. Teammates carry an equal share through analysis notebooks, specifications (cleaning rules, features, model, page designs), data checks, QA testing, writing, and the presentation.
-
-| Member | Building (code) | Analysis, specs, QA, writing, presenting |
-|--------|-----------------|-------------------------------------------|
-| Nadav | ~10% | Project lead, model spec and interpretation, `06_modeling`, proposal, findings, report editor, final review |
-| Kobi | ~10% | Cleaning-rules spec, data checks, `02_cleaning`, cascade analysis, `test_clean.py`, pipeline and dashboard QA, data dictionary, methodology |
-| Noach | ~70% | Repo management, dashboard demo, code appendix and architecture write-up |
-| Ron | ~10% | EDA, delay causes, `test_metrics.py`, dashboard page designs and text, figures, presentation lead, README |
+This plan lays out exactly what each team member is responsible for over the rest of the project, from this week (10/12) until the final presentation. Where two people touch the same piece of work, each paragraph says what that person's own part is. The total workload is split evenly, about 25% each, but Noach does most of the coding (about 70% of the code). Nadav, Kobi, and Ron carry an equal share through specifications, analysis notebooks, data checks, testing, writing, and the presentation. Dates follow the course calendar in `docs/project_timeline.md`. Every file in the repo also has detailed TODOs and an `Owner:` line at the top (or in its first cell for notebooks).
 
 ## Decisions already made (Phase 0 and Phase 1)
 
-- **Target:** `ArrDel15`: 1 if a flight arrived 15+ minutes late, 0 otherwise.
-- **Model:** logistic regression, trained on completed flights only. Cancelled flights are analyzed separately in the dashboard.
-- **Predictors** must be known when the schedule is planned: airline, origin, destination, route, scheduled departure time and time block, day of week, weekend flag, month, season, scheduled flight duration (`CRSElapsedTime`), distance, and leakage-safe historical delay rates.
-- **Never used as predictors:** actual times, actual delay minutes, taxi/wheels times, delay-cause columns. Delay causes are used in the dashboard only.
-- **Validation:** train on older flights, test on a newer period. Historical rates use only flights before the predicted flight.
-- **Weather:** only forecast data available beforehand, or month/season as a stand-in.
+We are predicting `ArrDel15`, which is 1 when a flight arrives 15 or more minutes late and 0 otherwise. The model is a logistic regression trained on completed flights only, and cancelled flights are analyzed separately in the dashboard. The predictors are only things known when the schedule is planned: airline, origin, destination, route, scheduled departure time and time block, day of week, weekend flag, month, season, scheduled flight duration (`CRSElapsedTime`), distance, and historical delay rates that use only flights before the one being predicted. Actual times, actual delay minutes, taxi and wheels times, and the delay-cause columns are never used as predictors; the delay causes appear only in the dashboard. We train on older flights and test on a newer period. Weather is used only as forecast data that would have been available beforehand, or with month and season as a stand-in.
 
-## 0. Team setup (now)
-- [x] Create the GitHub repo, folder structure, member branches, and workflow docs [Noach]
-- [ ] Add all teammates as GitHub collaborators [Noach]
-- [ ] Turn on branch protection for `main` (PR + 1 approval required) [Noach]
-- [ ] Everyone clones the repo, checks out `<name>/dev`, and runs `pip install -r requirements.txt` [Nadav, Kobi, Noach, Ron]
-- [ ] Confirm file ownership below so we don't edit the same files [Nadav]
-- [x] Decide Python vs R: Python [All]
+## Nadav Yehuda Ohayon: project lead and modeling lead
 
-## 1. Problem definition (10/12 – 10/19)
-- [x] Phase 0: business question, client, data availability, success criteria [Nadav + Kobi]
-- [x] Phase 1: target, predictors, leakage rules [Nadav + Kobi]
-- [x] Review Phase 0/1 answers and give feedback [Ron]
-- [ ] Choose scope: airline(s), airports, routes, years (2021–2026), based on data size [Nadav + Kobi]
-- [ ] Write `docs/01_project_proposal.md` from the Phase 0/1 answers [Nadav]
-- [ ] Define the time-based train/validation/test split (e.g. train 2021–2024, validate 2025, test 2026) [Nadav]
-- [ ] Individual update #1 (2–3 slides) [Nadav, Kobi, Noach, Ron]
+This week (10/12–10/19), Nadav confirms who owns which files, works with Kobi to choose the project scope (which airlines, airports, routes, and years we can handle given the data size), writes `docs/01_project_proposal.md` from the Phase 0 and Phase 1 answers, and sets the time-based train, validation, and test split (for example, train 2021–2024, validate 2025, test 2026). During data collection (10/21–10/26), Nadav uses Noach's `notebooks/01_data_acquisition.ipynb` output to finalize the scope and writes `docs/02_data_dictionary.md`, deciding for every field whether it is a predictor, the outcome, or dashboard-only, while Kobi supplies the column details. During cleaning (10/28–11/02), Nadav writes the rules for the leakage-safe historical delay rates and fills in the model-side half of the feature spec. Before the modeling phase (11/04–11/16), Nadav writes the model spec, covering predictors, encoding, the split, how to handle class imbalance, and which metrics to report. Nadav then runs and tunes the model in `notebooks/06_modeling.ipynb` using Noach's training and evaluation code, interprets the logistic regression coefficients in plain language for the scheduling team, and writes up the model's limitations (leakage, class imbalance, scope bias, and weather). For the dashboard (12/02–12/07), Nadav designs page 5, the delay risk predictor, and user-tests the finished dashboard from an airline scheduler's point of view. For the final phase (12/09–12/23), Nadav writes `docs/04_findings_and_recs.md`, serves as editor of `reports/final_report.ipynb` while writing its executive summary, problem definition, modeling, and recommendations sections, co-presents the business story with Ron, writes the modeling answers in the technical Q&A appendix, converts `docs/ai_usage_log.md` into proper MLA or APA citations, and leads the final review with Kobi. Throughout the semester, Nadav keeps the group on schedule, updates `docs/project_timeline.md`, and reviews Noach's code PRs in rotation to confirm they match the model spec.
 
-## 2. Data collection (10/21 – 10/26)
-- [ ] Download script for BTS On-Time Performance data (`src/data/download_bts.py`) [Noach]
-- [ ] Download the chosen years into `data/raw/` (gitignored) and check every month arrived [Kobi]
-- [ ] `src/config.py`: paths, years, airline scope, delay threshold, split cutoffs [Noach]
-- [ ] `src/utils.py`: logging, hhmm time conversion, parquet helpers [Noach]
-- [ ] `notebooks/01_data_acquisition.ipynb`: inspect columns, counts by airline/airport/route to support the scope decision [Noach + Nadav]
-- [ ] Fill `data/reference/` lookups (headers are already in place):
-  - [ ] `airports.csv`: code, name, city, state, latitude, longitude (for maps) [Ron]
-  - [ ] `carriers.csv`: carrier code and airline name [Kobi]
-  - [ ] `delay_cause_definitions.csv`: add descriptions and confirm the controllable flag [Ron]
-- [ ] Data-quality check on the raw files: missing months, row counts, null rates per column; share a short summary [Kobi]
-- [ ] Write `docs/02_data_dictionary.md`: raw fields used, predictors vs. outcome vs. dashboard-only fields [Nadav + Kobi]
-- [ ] Individual update #2 [Nadav, Kobi, Noach, Ron]
+## Kobi Luzhanskiy: data exploration and cleaning rules lead
 
-## 3. Cleaning and preparation (10/28 – 11/02)
-- [ ] Cleaning-rules spec: write the exact rules (cancelled, diverted, missing values, overnight, duplicates) for Noach to implement [Kobi]
-- [ ] Feature spec: table of every model feature, its definition, and why it is known before departure [Kobi + Nadav]
-- [ ] Combine monthly files (`src/data/load.py`) [Noach]
-- [ ] Handle cancelled and diverted flights; keep them for cancellation metrics, drop them from the model (`src/data/clean.py`) [Noach]
-- [ ] Handle missing values, fix data types, handle overnight flights [Noach + Kobi]
-- [ ] Filter to the chosen scope; save `data/processed/flights_clean.parquet` [Noach]
-- [ ] `notebooks/02_cleaning.ipynb`: before/after row counts for every rule [Kobi]
-- [ ] Build features: time block, day of week, weekend, month, season, route, scheduled duration, distance (`src/features/build_features.py`) [Noach + Kobi]
-- [ ] Leakage-safe historical delay rates by route, airport, and airline (only past flights) [Noach + Nadav]
-- [ ] Hand-compute expected values for the test fixture (delay rate, average delay, cancellation rate) [Kobi + Ron]
-- [ ] Shared test fixtures (`tests/conftest.py`) [Noach]
-- [ ] Unit tests: `tests/test_clean.py` [Kobi]
-- [ ] Unit tests: `tests/test_features.py`, including a leakage test [Noach]
-- [ ] Document cleaning rules in `docs/03_methodology.md` [Kobi]
+This week (10/12–10/19), Kobi works with Nadav on the scope decision by looking at how much data each airline and airport would bring in. During data collection (10/21–10/26), Kobi runs Noach's download script for the chosen years, confirms that every month arrived, runs a data-quality check on the raw files (missing months, row counts, and null rates per column) and shares a short summary, fills in `data/reference/carriers.csv`, and supplies the column details for the data dictionary. At the start of cleaning (10/28–11/02), Kobi writes the cleaning-rules spec, the exact rules for cancelled flights, diverted flights, missing values, overnight flights, and duplicates that Noach then turns into code, and writes the data-side half of the feature spec. Kobi then builds `notebooks/02_cleaning.ipynb` to show before-and-after row counts for every rule, hand-computes the expected test values with Ron, writes `tests/test_clean.py`, and documents every cleaning rule in `docs/03_methodology.md`. During analysis (11/04–11/16), Kobi helps Ron spot patterns in the EDA and leads `notebooks/05_cascade_analysis.ipynb`, using the aircraft-rotation code Noach writes to show how one delay spreads to later flights of the same aircraft and what turnaround buffer would help, and also reviews the model's limitations with Nadav. During the app phase (11/18–11/30), Kobi tests the full pipeline from a fresh clone on a laptop other than Noach's and reports anything that breaks. For the dashboard (12/02–12/07), Kobi designs page 4 (delay reasons and cancellation reasons), tests the dashboard in a clean environment, and logs bugs as GitHub issues. For the final phase (12/09–12/23), Kobi writes the data and cleaning sections of the report and the cascade results with Ron, writes the data answers in the technical Q&A appendix, exports the report to PDF and checks the formatting, and does the final review with Nadav. Throughout the semester, Kobi reviews Noach's code PRs in rotation to confirm they match the cleaning spec.
 
-## 4. Analysis and prediction (11/04 – 11/16)
-- [ ] KPI functions: delay rate, average delay, cancellation rate (`src/analysis/metrics.py`) [Noach]
-- [ ] Unit tests for KPIs (`tests/test_metrics.py`) [Ron]
-- [ ] Summary tables for the dashboard: route, airport, departure hour (`data/processed/*_summary.csv`) [Noach + Ron]
-- [ ] EDA: worst airports, routes, and departure times; basic graphs and tables (`notebooks/03_eda.ipynb`) [Ron + Kobi]
-- [ ] Delay causes (carrier, weather, NAS, security, late aircraft), dashboard only (`notebooks/04_delay_causes.ipynb`, `src/analysis/delay_causes.py`) [Ron + Noach]
-- [ ] Cascade analysis: how one delay spreads to later flights of the same aircraft (`notebooks/05_cascade_analysis.ipynb`) [Kobi + Noach]
-- [ ] Model spec: predictors, encoding, time-based split, class-imbalance approach, metrics to report [Nadav]
-- [ ] Baseline: historical route/hour delay rate (`src/models/train.py`) [Noach + Nadav]
-- [ ] Logistic regression on planning-time predictors with a time-based split (`src/models/train.py`) [Noach + Nadav]
-- [ ] Optional comparison model (e.g. gradient boosting) if time allows [Noach + Nadav]
-- [ ] Evaluate: AUC, precision/recall, calibration, comparison to baseline (`src/models/evaluate.py`) [Noach + Nadav]
-- [ ] Interpret coefficients in plain language for the scheduling team [Nadav + Ron]
-- [ ] Save `models/delay_model.joblib` and `models/model_metrics.json` [Noach]
-- [ ] `notebooks/06_modeling.ipynb` [Nadav + Noach]
-- [ ] Check limitations: leakage, class imbalance, scope bias, weather [Nadav + Kobi]
-- [ ] Individual updates #3 and #4 [Nadav, Kobi, Noach, Ron]
+## Noach Beitler: lead developer
 
-## 5. App / pipeline (11/18 – 11/30)
-- [ ] `scripts/run_pipeline.sh`: download → clean → features → train → refresh dashboard data [Noach]
-- [ ] `src/models/predict.py`: score a planned flight's delay probability [Noach]
-- [ ] Make the pipeline reproducible from a fresh clone; test it on another member's laptop [Kobi]
-- [ ] Pin versions in `requirements.txt` [Noach]
-- [ ] Set up GitHub Actions CI to run `pytest` on every PR [Noach]
-- [ ] Review Noach's code PRs on a rotating schedule; check the code matches the spec you wrote [Nadav, Kobi, Ron]
-- [ ] Individual update #5 [Nadav, Kobi, Noach, Ron]
+This week (10/12–10/19), Noach adds everyone as GitHub collaborators and turns on branch protection for `main`. During data collection (10/21–10/26), Noach writes `src/data/download_bts.py` to pull the BTS monthly files, `src/config.py` with all paths, years, scope, the delay threshold, and the split cutoffs, and `src/utils.py` with logging, time conversion, and file helpers, and builds `notebooks/01_data_acquisition.ipynb` so Nadav and Kobi can make the scope decision. During cleaning (10/28–11/02), Noach turns Kobi's cleaning spec into code in `src/data/load.py` and `src/data/clean.py`, saves `data/processed/flights_clean.parquet`, turns the feature spec into `src/features/build_features.py` including the leakage-safe historical delay rates Nadav defined, and writes the shared test fixture in `tests/conftest.py` and `tests/test_features.py` with a leakage test. During analysis (11/04–11/16), Noach writes `src/analysis/metrics.py` and `src/analysis/delay_causes.py`, produces the route, airport, and hourly summary tables for the dashboard, writes the aircraft-rotation code for Kobi's cascade notebook, and implements Nadav's model spec in `src/models/train.py` and `src/models/evaluate.py`, including the baseline, the logistic regression, the optional comparison model, and saving the model and its metrics. During the app phase (11/18–11/30), Noach writes `src/models/predict.py` and `scripts/run_pipeline.sh` so the whole project runs from a fresh clone, pins the package versions, and sets up GitHub Actions to run the tests on every PR. For the dashboard (12/02–12/07), Noach builds the entire Streamlit app, including `dashboard/app.py`, the shared filters, the KPI cards, the chart builders and styling, and all five pages following Ron's, Kobi's, and Nadav's designs, and optionally deploys it online for the presentation. For the final phase (12/09–12/23), Noach writes the report's code appendix, the reproducibility instructions, and the sections on the pipeline and dashboard architecture, adds the "how to run" part of the README, and gives the live dashboard demo during the presentation. Throughout the semester, Noach keeps GitHub organized by reviewing PRs, syncing branches, and maintaining the PR template.
 
-## 6. Dashboard (12/02 – 12/07)
-- [ ] Page designs: sketch each page (charts, filters, key message) before it is built [Ron: pages 1–3, Kobi: page 4, Nadav: page 5]
-- [ ] Write all dashboard text: titles, explanations, help text for schedulers [Ron]
-- [ ] `dashboard/app.py`: app shell, data loading, sidebar, landing page [Noach]
-- [ ] KPI cards: average delay, delay rate, cancellation rate (`components/kpi_cards.py`) [Noach + Ron]
-- [ ] Shared chart builders and styling (`components/charts.py`, `assets/style.css`) [Noach + Ron]
-- [ ] Shared filters (`components/filters.py`) [Noach]
-- [ ] Page 1: delay rate by route [Noach + Ron]
-- [ ] Page 2: delay rate by airport [Noach + Ron]
-- [ ] Page 3: delays by time of day [Noach + Ron]
-- [ ] Page 4: most common delay reasons and cancellation reasons [Noach + Kobi]
-- [ ] Page 5: delay risk predictor (uses the model) [Noach + Nadav]
-- [ ] Test the dashboard in a clean environment and log bugs as GitHub issues [Kobi]
-- [ ] User-test the dashboard as an airline scheduler would; list what is confusing [Ron + Nadav]
-- [ ] Optional: deploy the dashboard (e.g. Streamlit Community Cloud) for the presentation [Noach]
-- [ ] Individual update #6 [Nadav, Kobi, Noach, Ron]
+## Ron Meir Edery: analysis and visualization lead
 
-## 7. Report and presentation (12/09 – 12/23)
-- [ ] Findings and scheduling recommendations: `docs/04_findings_and_recs.md` [Nadav + Ron]
-- [ ] Written report: `reports/final_report.ipynb` (technical, replicable) [Nadav as editor]
-  - [ ] Executive summary, problem definition, recommendations [Nadav]
-  - [ ] Data and cleaning sections [Kobi]
-  - [ ] EDA, delay causes, cascade results [Ron + Kobi]
-  - [ ] Modeling and evaluation [Nadav]
-  - [ ] Code appendix (all `src/` modules), reproducibility instructions [Noach]
-  - [ ] Methods sections on the pipeline and dashboard architecture [Noach]
-  - [ ] Export PDF and check formatting [Kobi]
-- [ ] Export figures to `reports/figures/` [Ron]
-- [ ] Presentation, 15–20 min, for business decision-makers: `reports/presentation/` [Ron + Nadav]
-- [ ] Speaker notes and timing for each section [Ron]
-- [ ] Dashboard live demo for the presentation [Noach]
-- [ ] Technical Q&A appendix: `reports/presentation/appendix/` [Nadav + Kobi]
-- [ ] Rehearse; each member presents their own part [Nadav, Kobi, Noach, Ron]
-- [ ] Turn `docs/ai_usage_log.md` into MLA/APA citations in the report and slides [Nadav]
-- [ ] Final README update: results summary and team roles [Ron]; how to run [Noach]
-- [ ] Final review: everything merged to `main`, notebooks run top to bottom [Nadav + Kobi]
+This week (10/12–10/19), Ron lists the airports, routes, and departure-time questions the EDA should answer so the analysis is ready to start as soon as the data is clean. During data collection (10/21–10/26), Ron fills in `data/reference/airports.csv` with locations for the dashboard maps and `data/reference/delay_cause_definitions.csv` with a description and controllable flag for each cause. During cleaning (10/28–11/02), Ron hand-computes the expected test values with Kobi. During analysis (11/04–11/16), Ron leads `notebooks/03_eda.ipynb`, finding which airports, routes, and departure times have the most delays and making the first graphs and tables; leads `notebooks/04_delay_causes.ipynb`, showing which delay causes are most common and which ones the airline can control; decides which KPIs and groupings the summary tables should have; writes `tests/test_metrics.py`; and helps Nadav explain the model results in plain language. For the dashboard (12/02–12/07), Ron designs pages 1 through 3 (routes, airports, and time of day) before Noach builds them, chooses the chart types, colors, and overall look, writes all the dashboard text (titles, explanations, and help for schedulers), and user-tests the finished dashboard with Nadav. For the final phase (12/09–12/23), Ron co-writes the findings and recommendations with Nadav, writes the EDA, delay-cause, and cascade results sections of the report with Kobi, exports all figures to `reports/figures/`, leads the 15–20 minute presentation for business decision-makers, writes the speaker notes and timing, and writes the results summary and team roles in the README. Throughout the semester, Ron reviews Noach's code PRs in rotation to confirm the dashboard matches the page designs.
 
-## Ongoing
-- [ ] Individual update about every two weeks (in class, in person) [Nadav, Kobi, Noach, Ron]
-- [ ] Keep the group on schedule; update `docs/project_timeline.md` [Nadav]
-- [ ] Keep GitHub organized: review PRs, sync branches, update `.github/pull_request_template.md` [Noach]
-- [ ] Review at least one teammate's PR each week [Nadav, Kobi, Noach, Ron]
-- [ ] Log your own AI use in `docs/ai_usage_log.md` [Nadav, Kobi, Noach, Ron]
+## What everyone does
+
+Every member clones the repo, checks out their own `<name>/dev` branch, and installs the requirements; gives a two-to-three slide individual update in class about every two weeks; reviews at least one teammate's PR each week; logs their own AI use in `docs/ai_usage_log.md`; and presents their own part of the final presentation after rehearsing together.
