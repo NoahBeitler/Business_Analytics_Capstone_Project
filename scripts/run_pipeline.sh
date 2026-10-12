@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run the full pipeline from a fresh clone.
 #
+# Owner: Noach
 # TODO:
 # - set -euo pipefail and cd to the repo root.
 # - Step 1: python -m src.data.download_bts --start 2021-01 --end <latest>.

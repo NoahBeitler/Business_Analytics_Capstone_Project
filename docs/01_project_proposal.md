@@ -1,5 +1,7 @@
 # Project Proposal
 
+**Owner:** Nadav
+
 Can an airline use historical flight data to find problem areas in its schedule and make better scheduling decisions?
 
 ## Business Question

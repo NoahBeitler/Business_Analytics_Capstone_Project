@@ -1,11 +1,12 @@
 """Build model and dashboard features from the clean flight table."""
 
+# Owner: Kobi (with Nadav)
 # TODO:
-# - Time features: scheduled departure hour, hour bucket (early morning / morning / afternoon / evening / red-eye), day of week, month, season, holiday flag.
-# - Route feature: ORIGIN-DEST string; route distance group.
-# - Airport congestion: number of scheduled departures at the origin in the same hour (and arrivals at destination).
-# - Historical rates: route / airport / hour delay rate computed ONLY from training-period data (avoid leakage).
-# - Aircraft rotation: using Tail_Number, the order of the flight in the aircraft's day and the previous leg's scheduled turnaround time.
-# - Prior-leg delay is only known close to departure; decide whether the model is 'schedule planning' (exclude) or 'day-of' (include).
-# - Encode categoricals (one-hot for small cardinality, target/frequency encoding for routes).
-# - Return a feature matrix X and target y; save to data/processed/features.parquet.
+# - Model predictors (Phase 1: only things known when the schedule is planned): airline, origin, destination, route (ORIGIN-DEST), scheduled departure hour and DepTimeBlk, day of week, weekend flag, month, season, scheduled duration (CRSElapsedTime), distance.
+# - Leakage-safe historical delay rates by route, origin, destination, and airline: for each flight use only flights BEFORE it (e.g. expanding window or prior-period rates), never later flights.
+# - Never use as predictors: actual dep/arr times, ArrDelay/DepDelay, taxi and wheels-off/on times, delay-cause columns. Add an assertion that these columns are not in X.
+# - Exclude cancelled and diverted flights from the model table (they have no normal arrival delay).
+# - Dashboard-only extras (not model inputs): delay-cause columns, aircraft rotation via Tail_Number for the cascade analysis.
+# - Optional: weather only from forecast data available beforehand; otherwise month/season stand in.
+# - Encode categoricals for logistic regression (one-hot; group rare routes/airports into 'other').
+# - Return feature matrix X and target y = ArrDel15; save to data/processed/features.parquet.

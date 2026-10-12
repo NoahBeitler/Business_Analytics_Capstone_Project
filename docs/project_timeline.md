@@ -1,5 +1,7 @@
 # Project Timeline (Fall 2026, IDS 3000-241)
 
+**Owner:** Nadav
+
 | Dates | Course phase | Our work |
 |-------|--------------|----------|
 | 10/12 – 10/19 | Problem definition & solution approaches | Finalize question, scope (airlines/airports/routes), delay definition |

@@ -1,5 +1,7 @@
 # Methodology
 
+**Owner:** Kobi (cleaning) and Nadav (modeling)
+
 How the data was cleaned, analyzed, and modeled. Detailed enough to replicate.
 
 ## Definitions

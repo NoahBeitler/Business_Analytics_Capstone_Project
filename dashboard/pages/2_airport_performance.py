@@ -1,5 +1,6 @@
 """Page 2: delay performance by airport."""
 
+# Owner: Ron (with Kobi)
 # TODO:
 # - Toggle origin vs destination airport.
 # - Bar chart and table of airports by delay rate and average delay.

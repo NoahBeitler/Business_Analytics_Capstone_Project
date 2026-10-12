@@ -1,5 +1,7 @@
 # Data Dictionary
 
+**Owner:** Nadav (with Kobi)
+
 Fields used from the BTS Reporting Carrier On-Time Performance table, plus derived columns.
 
 ## Source

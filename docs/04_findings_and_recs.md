@@ -1,5 +1,7 @@
 # Findings and Recommendations
 
+**Owner:** Nadav (with Ron)
+
 Key findings and what the airline's scheduling team should do about them.
 
 ## Key Findings

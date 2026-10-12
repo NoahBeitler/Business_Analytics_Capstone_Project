@@ -1,5 +1,6 @@
 """KPI metric cards."""
 
+# Owner: Ron
 # TODO:
 # - kpi_row(df): total flights, delay rate, average delay, cancellation rate using st.metric.
 # - Show change vs the previous period (delta) where meaningful.
