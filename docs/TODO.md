@@ -162,7 +162,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 
 ---
 
-## Ron: analysis and visualization lead
+## Rone: analysis and visualization lead
 
 ### This week (10/12 – 10/19)
 - [ ] List the airport, route, and departure-time questions the EDA should answer
