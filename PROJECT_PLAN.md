@@ -1,0 +1,157 @@
+# Project Plan: Airline Schedule Reliability and Flight Delay Prediction
+
+**Owner:** Nadav (project lead) · **Last updated:** 2026-10-28
+
+This is the single summary of what we are building, with what data, and how. Who does each task is in [docs/TODO.md](docs/TODO.md); dates are in [docs/project_timeline.md](docs/project_timeline.md); the Git workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## 1. Objective
+
+**Business question:** Can an airline use historical flight data to identify problem areas in its schedule and make better scheduling decisions?
+
+**Client:** A U.S. airline's operations and scheduling department.
+
+**What "success" looks like:**
+- A scheduler can open the dashboard and quickly see which airports, routes, times of day, and months have the worst delay and cancellation rates.
+- The model predicts late arrivals better than a simple baseline (higher ROC AUC than guessing), and its coefficients can be explained in plain language.
+- We turn the findings into concrete scheduling recommendations.
+
+## 2. Deliverables
+
+| # | Deliverable | Where it lives |
+|---|-------------|----------------|
+| 1 | **Streamlit dashboard**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `dashboard/` |
+| 2 | **Binary logistic regression model** predicting `ArrDel15` (arrived 15+ minutes late) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
+| 3 | Written report with code appendix | `reports/final_report.ipynb` |
+| 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
+| 5 | Individual updates (2–3 slides, about every two weeks) | `docs/individual_updates/<name>/` |
+
+## 3. Data
+
+| Item | Decision |
+|------|----------|
+| Source | U.S. Bureau of Transportation Statistics (BTS), **Reporting Carrier On-Time Performance** table: https://www.transtats.bts.gov/ONTIME/ |
+| Period | **January 2023 – December 2025, all 36 months** |
+| Airlines | All reporting carriers (`Reporting_Airline` is a predictor, so we keep all of them) |
+| Expected size | Roughly 6.5–7 million flights per year, about 20 million rows in total. We keep only the columns we need and save as Parquet to keep memory manageable. |
+| Reference tables | `data/reference/airports.csv`, `carriers.csv`, `delay_cause_definitions.csv` |
+
+**Preserving the original data**
+- The downloaded monthly files go into `data/raw/` exactly as downloaded and are **never edited, renamed, or overwritten**. All cleaning writes new files to `data/interim/` and `data/processed/`.
+- We keep a small download log (file name, month, download date, row count) so anyone can check that all 36 months are present and unchanged.
+- `data/raw/` and `data/interim/` are gitignored. Raw data is never committed; teammates re-download it with `src/data/download_bts.py`.
+
+## 4. Methodology
+
+### 4.1 Target variable
+- `ArrDel15` = 1 if the flight arrived 15 or more minutes late, else 0 (BTS standard definition).
+- **Cancelled and diverted flights have no arrival delay**, so they are excluded from the model. They stay in the data for the dashboard's cancellation and diversion rates.
+
+### 4.2 Predictors
+Only information known when the schedule is planned. Already tested on January 2025 data.
+
+| Predictor | Type | From BTS data or generated |
+|-----------|------|----------------------------|
+| `Reporting_Airline` | Categorical | BTS |
+| `Origin` | Categorical | BTS |
+| `Dest` | Categorical | BTS |
+| `Month` | Categorical (1–12) | BTS |
+| `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS |
+| `Distance` | Numeric (miles) | BTS |
+| `CRSElapsedTime` | Numeric (scheduled minutes) | BTS |
+| `DepHour` | Categorical (0–23) | Generated: hour of `CRSDepTime` (scheduled departure, hhmm; 2400 → 0) |
+| `ArrHour` | Categorical (0–23) | Generated: hour of `CRSArrTime` (scheduled arrival, hhmm; 2400 → 0) |
+| `IsWeekend` | Binary | Generated: 1 if `DayOfWeek` is 6 or 7 |
+| `Route` | Categorical | Generated: `Origin` + "-" + `Dest` (e.g. `JFK-LAX`) |
+
+**Leakage rule (never use as predictors):** actual departure/arrival times, actual delay minutes, `DepDel15`, taxi and wheels times, delay-cause minutes, cancellation and diversion fields. These describe what happened *after* the schedule was made.
+
+### 4.3 Train / test split (time-based)
+- **Train:** all completed flights from 2023–2024.
+- **Test:** all completed flights from 2025.
+- The test set is only used once, at the end. If we need to tune anything, we use cross-validation inside the training years.
+- This mimics real use: learn from the past, predict the future.
+
+### 4.4 Model
+- **Binary logistic regression** (scikit-learn), with a simple preprocessing pipeline:
+  - One-hot encoding for categorical predictors. Rare categories (for example, routes with very few flights) are grouped into "Other" so the model stays a manageable size. Categories are learned from the training data only; categories that appear only in 2025 fall into "Other".
+  - Standard scaling for `Distance` and `CRSElapsedTime`.
+- **Class imbalance:** roughly 1 in 5 flights is late. We compare the default model with `class_weight="balanced"` and choose a sensible probability threshold.
+- **Baseline for comparison:** predict the training-set late-arrival rate for every flight.
+
+### 4.5 Evaluation
+- ROC AUC (main metric), precision, recall, F1, confusion matrix, and a calibration check (do predicted probabilities match actual rates?).
+- Interpret the largest coefficients as odds ratios in plain language (e.g. "evening departures have X times the odds of arriving late").
+
+### 4.6 Dashboard KPIs
+- **Delay rate** = late arrivals (`ArrDel15` = 1) ÷ completed flights
+- **Average arrival delay** (minutes) for completed flights
+- **Cancellation rate** = cancelled flights ÷ scheduled flights
+- Broken down by airline, airport, route, hour of day, day of week, and month; delay causes from the BTS cause fields (dashboard only, never in the model).
+
+## 5. Steps
+
+| Step | What | Main files | Status |
+|------|------|------------|--------|
+| 0 | Project setup, structure, plan | this file, `CONTRIBUTING.md` | ✅ Done |
+| 1 | Data Dictionary (January 2025), extended to all 36 months | `docs/02_data_dictionary.md` | ✅ Done |
+| 2 | **Data acquisition:** download all 36 months into `data/raw/`, with a download log (checksum, row count) | `src/data/download_bts.py` | ✅ Done |
+| 3 | Load and combine: read monthly files, keep needed columns, set data types, save to `data/interim/` | `src/data/load.py` | ✅ Done |
+| 4 | Cleaning: handle cancelled/diverted flights, missing values, duplicates; record row counts | `src/data/clean.py` | ✅ Done (`notebooks/02_cleaning.ipynb` walkthrough still to do) |
+| 5 | Feature engineering: build `DepHour`, `ArrHour`, `IsWeekend`, `Route`; train/test tables in `data/processed/` | `src/features/build_features.py` | ✅ Done |
+| 5b | Validation: completeness, missing values, duplicates, response, transformations, split | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
+| 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ⏭️ Next |
+| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | To do |
+| 8 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
+| 9 | Report, findings, recommendations, presentation | `docs/04_findings_and_recs.md`, `reports/` | To do |
+
+Optional, only if time allows: cascade analysis of late aircraft (`notebooks/05_cascade_analysis.ipynb`) and historical delay-rate predictors.
+
+## 6. Project Structure
+
+The folder structure set up by Noach is kept as is:
+
+```
+Business_Analytics_Capstone_Project/
+├── PROJECT_PLAN.md        ← this plan
+├── README.md              project summary
+├── CONTRIBUTING.md        Git workflow (work on <name>/dev, merge via PR)
+├── requirements.txt
+├── data/
+│   ├── raw/               original BTS downloads, never modified (gitignored)
+│   ├── interim/           combined / typed data (gitignored)
+│   ├── processed/         clean, model-ready data
+│   └── reference/         airports, carriers, delay cause lookups
+├── docs/                  proposal, data dictionary, methodology, findings,
+│                          timeline, TODO, AI usage log, individual updates
+├── notebooks/             01 acquisition → 06 modeling
+├── src/                   reusable code: data/, features/, analysis/, models/
+├── models/                saved model and metrics
+├── dashboard/             Streamlit app and pages
+├── reports/               final report, figures, presentation
+├── tests/                 pytest tests
+└── scripts/               run_pipeline.sh
+```
+
+## 7. Open Items to Align
+
+These files still describe the earlier plan and should be updated by their owners to match this one:
+
+- [x] `README.md` and `src/config.py` updated to **2023–2025**.
+- [ ] `docs/project_timeline.md`, `docs/01_project_proposal.md`, `notebooks/01_data_acquisition.ipynb`, and `.env.example` still say **2021–2026**.
+- [ ] `docs/TODO.md` gives an example split of train / validate / test. The new split is **train 2023–2024, test 2025**.
+- [x] Data Dictionary written into `docs/02_data_dictionary.md`.
+- [ ] Optional: save the original Excel dictionary as `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` for the record.
+- [x] Predictor transformations are tested in `tests/test_features.py` and checked on the full data in `docs/data_validation_report.md`.
+
+## 8. Risks
+
+| Risk | How we handle it |
+|------|------------------|
+| Data size (~20M rows) slows laptops | Keep only needed columns, use Parquet, sample for EDA if needed |
+| Missing or incomplete months | Download log with row counts per month |
+| Data leakage | Leakage rule in 4.2 and a test in `tests/test_features.py` |
+| Many routes make the model large | Group rare routes into "Other" |
+| Weather and air-traffic events not in our predictors | State it as a limitation; the model is about schedule-level risk |
+| Scope creep | Finish the core dashboard and logistic regression before any optional work |
