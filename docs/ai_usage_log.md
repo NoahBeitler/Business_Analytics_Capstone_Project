@@ -7,6 +7,8 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | Date | Team member | Tool | What it was used for | Where it appears in the project |
 |------|-------------|------|----------------------|----------------------------------|
 | 2026-10-12 | | Claude Code | Scaffolded the repository folder structure | Repo layout |
+| 2026-10-28 | Nadav | Claude Code | Drafted the project plan (objectives, data, methodology, steps, deliverables) | `PROJECT_PLAN.md` |
+| 2026-10-28 | Nadav | Claude Code | Wrote the data pipeline (download, load, clean, predictors, validation), tests, and data documentation | `src/`, `tests/`, `scripts/run_pipeline.sh`, `docs/02_data_dictionary.md`, `docs/03_methodology.md`, `docs/data_validation_report.md`, `README.md` |
 
 ## TODO
 
