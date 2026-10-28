@@ -5,6 +5,8 @@ data/interim/*
 !data/interim/.gitkeep
 # Processed flight tables are millions of rows; rebuild them with the pipeline
 data/processed/*.parquet
+# Full-data Excel review copies (~1 GB); rebuild with python -m src.data.export_full_excel
+data/excel_exports/
 
 # Python
 __pycache__/

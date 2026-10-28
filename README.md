@@ -38,6 +38,8 @@ python -m src.data.validate           # 5. checks -> docs/data_validation_report
 pytest                                # unit tests (use a tiny hand-made table, no real data needed)
 ```
 
+Optional: `python -m src.data.export_full_excel` writes every flight to 36 monthly Excel files in `data/excel_exports/<year>/` (about 1 GB, not in Git) for reviewing the predictors in Excel. The model uses the Parquet files.
+
 Or run all five steps with `bash scripts/run_pipeline.sh`. The raw zips are never modified; every later step writes new files. The BTS server is slow (about 0.25 MB/s per connection), so the first download takes roughly 30–60 minutes.
 
 Results of the checks: [docs/data_validation_report.md](docs/data_validation_report.md). Variable definitions: [docs/02_data_dictionary.md](docs/02_data_dictionary.md).
