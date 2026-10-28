@@ -3,6 +3,8 @@ data/raw/*
 data/interim/*
 !data/raw/.gitkeep
 !data/interim/.gitkeep
+# Processed flight tables are millions of rows; rebuild them with the pipeline
+data/processed/*.parquet
 
 # Python
 __pycache__/
