@@ -82,7 +82,8 @@ def check_import(combined, report, results):
     report += [
         "## 1. Import completeness",
         f"- Months downloaded: **{len(raw)} of {expected}**",
-        f"- Raw files have **{len(next(iter(headers)))} columns**; "
+        f"- Raw files have **{len(next(iter(headers)))} columns**: the 109 BTS variables plus one empty, "
+        "unnamed column, because every CSV line ends with an extra comma; "
         f"{f'all {len(raw)} months have exactly the same columns' if len(headers) == 1 else 'COLUMNS DIFFER between months'}. "
         f"We keep {len(config.KEEP_COLUMNS)} of them (see `src/config.py`).",
         "- Every month was loaded with the same fixed data types (`src/data/load.py`).",

@@ -14,7 +14,8 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | Download URL pattern | `https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{YEAR}_{MONTH}.zip` |
 | Period | January 2023 – December 2025 (36 monthly files), all reporting carriers |
 | Downloaded | 2026-10-28 with `python -m src.data.download_bts` |
-| Raw format | One zip per month with one CSV of 110 columns; saved unchanged as `data/raw/bts_ontime_YYYY_MM.zip` |
+| Raw format | One zip per month with one CSV; saved unchanged as `data/raw/bts_ontime_YYYY_MM.zip` |
+| Columns | 109 variables (as in our January 2025 dictionary). Software reports 110 because every CSV line, including the header, ends with an extra comma, which creates an empty unnamed 110th column. It is empty in all 36 files and is not loaded. |
 | Download log | `data/raw/download_log.csv`: URL, file size, MD5 checksum, and row count per month (local only) |
 
 ## Model variables
@@ -78,6 +79,7 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/processed/flights_clean.parquet` | all flights, incl. cancelled/diverted | Clean table + derived fields, for the dashboard | No |
 | `data/processed/model_train.parquet` | 2023–2024, valid `ArrDel15` only | `FlightDate`, `Year`, 11 predictors, `ArrDel15` | No |
 | `data/processed/model_test.parquet` | 2025, valid `ArrDel15` only | Same columns as train | No |
+| `docs/BTS_Predictor_Sample_2023-2025.xlsx` | 30 sample flights | Real transformed flights (10 per year) and flights per year, for presenting. Rebuilt with `python -m src.data.export_sample_excel` | Yes |
 
 ## Reference Tables
 

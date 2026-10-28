@@ -25,7 +25,7 @@ Data: BTS Reporting Carrier On-Time Performance, January 2023 - December 2025, a
 
 ## 1. Import completeness
 - Months downloaded: **36 of 36**
-- Raw files have **110 columns**; all 36 months have exactly the same columns. We keep 33 of them (see `src/config.py`).
+- Raw files have **110 columns**: the 109 BTS variables plus one empty, unnamed column, because every CSV line ends with an extra comma; all 36 months have exactly the same columns. We keep 33 of them (see `src/config.py`).
 - Every month was loaded with the same fixed data types (`src/data/load.py`).
 
 ### Records per year
