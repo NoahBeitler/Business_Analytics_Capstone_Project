@@ -1,24 +1,13 @@
 # Contributing / Group Workflow
 
-`main` is the shared, working version of the project. **Nobody commits directly to `main`.** Everyone works on their own branch and merges through a reviewed pull request (PR).
-
-## Branches
-
-| Member | Branch |
-|--------|--------|
-| Nadav Yehuda Ohayon | `nadav/dev` |
-| Kobi Luzhanskiy | `kobi/dev` |
-| Noach Beitler | `noach/dev` |
-| Ron Meir Edery | `ron/dev` |
-
-For larger pieces of work you can also branch off your own branch, e.g. `noach/cleaning`.
+**Everyone works directly on `main`. Do not create other branches.** Because all four of us push to the same branch, the two habits that keep it working are: **pull before you start and before you push**, and **only edit your own files**.
 
 ## One-time setup
 
 ```bash
 git clone https://github.com/NoahBeitler/Business_Analytics_Capstone_Project.git
 cd Business_Analytics_Capstone_Project
-git checkout YOURNAME/dev
+git checkout main
 pip install -r requirements.txt
 ```
 
@@ -26,11 +15,10 @@ You need to be added as a collaborator on the GitHub repo before you can push.
 
 ## Every work session
 
-1. **Sync with `main`** to pick up teammates' merged work:
+1. **Get everyone's latest work** before you change anything:
    ```bash
-   git checkout YOURNAME/dev
-   git fetch origin
-   git merge origin/main
+   git checkout main
+   git pull
    ```
 2. **Do your work.** Before committing a notebook, use "Restart kernel and run all" so it runs top to bottom.
 3. **Commit in small, related pieces** with clear messages that say what and why:
@@ -39,28 +27,30 @@ You need to be added as a collaborator on the GitHub repo before you can push.
    git add <files>
    git commit -m "Clean cancelled flights and fix missing delay values"
    ```
-4. **Push your branch:**
+4. **Pull again, then push:**
    ```bash
-   git push -u origin YOURNAME/dev     # -u is only needed the first time
+   git pull
+   git push
    ```
-5. **Open a pull request** on GitHub: Pull requests → New pull request, base `main`, compare `YOURNAME/dev`. Describe what changed and request a teammate as reviewer.
-6. **Review and merge.** A teammate reviews. If changes are requested, commit and push to the same branch; the PR updates automatically. Once approved, click **Merge pull request**.
-7. **Repeat from step 1** so your branch has everyone's merged work.
+   If `git push` is rejected, someone pushed while you were working. Run `git pull` again, then `git push`.
+5. **Tell the group** what you pushed, so nobody is surprised by the change.
 
 ## Rules of thumb
 
-- Open small PRs often; small, frequent merges cause far fewer conflicts than one big merge at the end.
-- Avoid editing the same file or notebook as a teammate at the same time. Agree on who owns which notebook (cleaning, EDA, modeling, dashboard).
+- Pull and push often. Small, frequent pushes cause far fewer conflicts than one big push at the end.
+- Only edit the files you own (see the `Owner:` line at the top of each file and `docs/TODO.md`). If you need to change someone else's file, ask them first.
+- Never use `git push --force`. It can erase teammates' work on `main`.
 - Never commit raw BTS data (`data/raw/` and `data/interim/` are gitignored); use `src/data/download_bts.py` to fetch it.
 - Don't commit secrets, large files, or notebook outputs containing big data dumps.
+- Run `pytest` before pushing code changes in `src/`.
 - Log any generative AI use in `docs/ai_usage_log.md`. The course requires it to be cited.
 
 ## Resolving merge conflicts
 
-If git reports a conflict when you merge `main` into your branch:
+If `git pull` reports a conflict:
 
 1. Open the files marked `<<<<<<<`, `=======`, `>>>>>>>` and keep the correct lines.
-2. `git add <file>` then `git commit`.
+2. `git add <file>` then `git commit`, then `git push`.
 3. If you're unsure which version to keep, ask the teammate who changed it before guessing.
 
 ## Course deliverables

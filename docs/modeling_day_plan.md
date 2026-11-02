@@ -2,7 +2,7 @@
 
 **Goal for today:** run the logistic regression for `ArrDel15` (arrived 15+ minutes late) on our 2023–2024 training data, evaluate it on 2025, and understand what it says. Model rules are in [PROJECT_PLAN.md](../PROJECT_PLAN.md), sections 4.2–4.5.
 
-Each person works in **their own file**, so nobody edits the same thing and the merges don't conflict.
+Everyone works directly on `main` (no other branches). Each person works in **their own file**, so nobody edits the same thing and pulls don't conflict.
 
 | Person | Job | Your file |
 |--------|-----|-----------|
@@ -16,11 +16,10 @@ Each person works in **their own file**, so nobody edits the same thing and the 
 ## 0. Setup (everyone, first 30 minutes)
 
 1. **Get the data.** The model tables are not in Git. Nadav shares `data/processed/model_train.parquet` (70 MB) and `model_test.parquet` (36 MB). Put them in your own `data/processed/` folder. (The other option is to run `scripts/run_pipeline.sh` yourself, which downloads all 36 months and takes much longer.)
-2. **Make your branch.** The old branches were deleted after they were merged, so start a new one from the latest `main`:
+2. **Get the latest `main`.** We only use the `main` branch, so don't create a new one:
    ```bash
    git checkout main
    git pull
-   git checkout -b YOURNAME/modeling
    pip install -r requirements.txt
    ```
 3. **Run the starter code below** to check that it works on your laptop. Use the same settings so everyone's numbers can be compared.
@@ -99,11 +98,11 @@ Start with the starter model. When Nadav freezes the final spec, rerun on that m
 
 ## Noach: model code (`src/models/`)
 
-- [ ] `train.py`: use the starter pipeline as a function. Train on `config.TRAIN_FILE`, save `models/delay_model.joblib`, and log the predictors and settings.
-- [ ] `evaluate.py`: compute ROC AUC, PR AUC, Brier score, precision, recall, F1 at the threshold, and the baseline. Write `models/model_metrics.json`.
+- [x] `train.py`: use the starter pipeline as a function. Train on `config.TRAIN_FILE`, save `models/delay_model.joblib`, and log the predictors and settings.
+- [x] `evaluate.py`: compute ROC AUC, PR AUC, Brier score, precision, recall, F1 at the threshold, and the baseline. Write `models/model_metrics.json`.
 - [ ] Once Nadav freezes the final spec (midday), update the predictor list in `config.py` and rerun.
-- [ ] Add the train and evaluate steps to `scripts/run_pipeline.sh`.
-- [ ] Add `models/*.joblib` to `.gitignore` if the saved model is large.
+- [x] Add the train and evaluate steps to `scripts/run_pipeline.sh`.
+- [x] Add `models/*.joblib` to `.gitignore` if the saved model is large. Not needed: the saved model is about 0.4 MB.
 
 ---
 
@@ -111,9 +110,9 @@ Start with the starter model. When Nadav freezes the final spec, rerun on that m
 
 | When | What |
 |------|------|
-| Start | Everyone has the data, a branch, and the starter code running |
+| Start | Everyone has the data, the latest `main`, and the starter code running |
 | Midday | Kobi shares the predictor findings, then Nadav freezes the final predictor list and C/class weight |
 | Afternoon | Noach reruns the scripts with the final spec; Ron reruns the interpretation on the final model |
-| End of day | Each person opens a PR from `YOURNAME/modeling` into `main`, and someone else reviews it |
+| End of day | Each person pulls, pushes their own file to `main`, and tells the group; someone else looks over each change |
 
 Before committing a notebook: **Restart kernel and Run all**, and don't commit big data outputs.
