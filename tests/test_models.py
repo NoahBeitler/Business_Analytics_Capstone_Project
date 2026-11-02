@@ -198,3 +198,9 @@ def test_missing_data_gives_clear_message(tmp_path):
     with pytest.raises(SystemExit, match="python -m src.models.train"):
         evaluate(test_path=tmp_path / "nope.parquet", model_path=tmp_path / "m.joblib",
                  out_dir=tmp_path)
+
+
+def test_saved_model_does_not_depend_on_the_running_script():
+    """The model must load in evaluate/predict/dashboard, whichever script trained it."""
+    func = build_pipeline().named_steps["preprocess"].transformers[0][1].named_steps["labels"].func
+    assert func.__module__ == "src.models.preprocessing"

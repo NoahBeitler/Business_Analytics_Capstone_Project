@@ -43,6 +43,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from src import config
+from src.models.preprocessing import as_categories  # noqa: F401 (kept importable from train)
 from src.utils import ensure_dir, get_logger, require_file
 
 log = get_logger(__name__)
@@ -62,23 +63,6 @@ DEFAULT_PARAMS = {"C": 1.0, "class_weight": None}
 # If two candidates are this close on ROC AUC, prefer the unweighted model:
 # its probabilities match real delay rates, which the dashboard shows to users.
 AUC_TIE = 0.001
-
-
-def as_categories(X):
-    """Turn every categorical predictor into a category column with text labels.
-
-    Numbers such as Month (1) and DayOfWeek (5) become the labels "1" and "5", so
-    training data, test data, and dashboard inputs all use the same labels.
-    Category columns keep memory low on millions of rows.
-    """
-    X = pd.DataFrame(X).copy()
-    for col in X.columns:
-        values = X[col]
-        if pd.api.types.is_numeric_dtype(values) and not isinstance(values.dtype, pd.CategoricalDtype):
-            values = values.astype("Int64")
-        values = values.astype("category")
-        X[col] = values.cat.rename_categories([str(c) for c in values.cat.categories])
-    return X
 
 
 def build_pipeline(C=1.0, class_weight=None, predictors=None):
