@@ -2,7 +2,7 @@
 
 **Owner:** Nadav (with Kobi)
 
-Fields used from the BTS Reporting Carrier On-Time Performance table, plus derived columns. Based on our January 2025 Data Dictionary (`Updated_Airline_Delay_Data_Dictionary.xlsx`), extended to all 36 months. Observed ranges, missing values, and row counts for the full data are in [data_validation_report.md](data_validation_report.md).
+Fields used from the BTS Reporting Carrier On-Time Performance table, plus derived columns. Based on our January 2025 Data Dictionary ([`data_dictionary/Airline_Delay_Data_Dictionary.xlsx`](data_dictionary/Airline_Delay_Data_Dictionary.xlsx)), extended to all 36 months. Observed ranges, missing values, and row counts for the full data are in [data_validation_report.md](data_validation_report.md).
 
 ## Source
 
@@ -80,6 +80,7 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/processed/model_train.parquet` | 2023–2024, valid `ArrDel15` only | `FlightDate`, `Year`, 11 predictors, `ArrDel15` | No |
 | `data/processed/model_test.parquet` | 2025, valid `ArrDel15` only | Same columns as train | No |
 | `docs/BTS_Predictor_Sample_2023-2025.xlsx` | 30 sample flights | Real transformed flights (10 per year) and flights per year, for presenting. Rebuilt with `python -m src.data.export_sample_excel` | Yes |
+| `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` | 11 variables | Original Excel Data Dictionary (January 2025): planned use, description, range, categorical levels, missing values | Yes |
 
 ## Reference Tables
 
