@@ -63,6 +63,16 @@ BINARY_PREDICTORS = ["IsWeekend"]                    # 0/1, passed through as is
 NUMERIC_PREDICTORS = SCALED_PREDICTORS + BINARY_PREDICTORS
 PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
 
+# Variable types in course terms. Month, DayOfWeek, DepHour, and ArrHour are
+# stored as numbers but used as categories, so each value gets its own coefficient
+# (e.g. the model can learn that 6 am is low risk and 5 pm high risk).
+VARIABLE_TYPES = {
+    **{p: "Qualitative" for p in CATEGORICAL_PREDICTORS},
+    **{p: "Quantitative" for p in SCALED_PREDICTORS},
+    **{p: "Qualitative (binary)" for p in BINARY_PREDICTORS},
+    TARGET: "Qualitative (binary dependent variable)",
+}
+
 # Known only after the flight happens: must never be used as predictors
 LEAKAGE_COLUMNS = [
     "DepTime", "DepDelay", "DepDel15", "ArrTime", "ArrDelay", "ActualElapsedTime",

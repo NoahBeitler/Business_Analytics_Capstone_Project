@@ -109,6 +109,8 @@ def test_evaluate_beats_baseline(model_files):
     assert result["brier_improvement_over_baseline"] > 0
     for name in ("calibration.csv", "odds_ratios.csv", "results_by_group.csv"):
         assert (model_files["dir"] / name).exists()
+    odds = pd.read_csv(model_files["dir"] / "odds_ratios.csv")
+    assert set(odds["variable_type"]) <= {"Qualitative", "Quantitative", "Qualitative (binary)"}
     metrics = json.loads(model_files["metrics"].read_text())
     assert {"training", "test"} <= set(metrics)
 

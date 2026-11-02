@@ -88,7 +88,7 @@ def run(train_path=None, out_dir=None, sample=None, predictors=None, step_by_ste
     baseline = score(y_val, pd.Series(base_rate, index=y_val.index))
     baseline["roc_auc"] = 0.5  # every flight gets the same probability
     baseline_row = {"stage": "0 baseline", "model": "Baseline (no variables)",
-                    "predictors": "(none)", "n_predictors": 0, **baseline,
+                    "variable_type": "", "predictors": "(none)", "n_predictors": 0, **baseline,
                     "coefficients": 0, "seconds": 0.0}
 
     # 1. One variable at a time
@@ -103,7 +103,8 @@ def run(train_path=None, out_dir=None, sample=None, predictors=None, step_by_ste
 
     order = sorted(predictors, key=lambda p: single[p]["roc_auc"], reverse=True)
     rows = [baseline_row] + [
-        {"stage": "1 one variable", "model": p, "predictors": p, "n_predictors": 1, **single[p]}
+        {"stage": "1 one variable", "model": p, "variable_type": config.VARIABLE_TYPES[p],
+         "predictors": p, "n_predictors": 1, **single[p]}
         for p in order
     ]
 
@@ -114,12 +115,13 @@ def run(train_path=None, out_dir=None, sample=None, predictors=None, step_by_ste
             used = order[:k]
             _, result = fit_and_score(used, fit_part, val_part)
             rows.append({"stage": "2 step by step", "model": f"+ {order[k - 1]}",
+                         "variable_type": config.VARIABLE_TYPES[order[k - 1]],
                          "predictors": " + ".join(used), "n_predictors": k, **result})
             log.info("  + %-18s (%2d variables) ROC AUC %.4f", order[k - 1], k, result["roc_auc"])
 
     # 2. All variables combined (the last model)
     _, combined = fit_and_score(order, fit_part, val_part)
-    rows.append({"stage": "3 all variables", "model": ALL_COMBINED,
+    rows.append({"stage": "3 all variables", "model": ALL_COMBINED, "variable_type": "Mixed",
                  "predictors": " + ".join(order), "n_predictors": len(order), **combined})
 
     table = pd.DataFrame(rows)
@@ -136,7 +138,8 @@ def run(train_path=None, out_dir=None, sample=None, predictors=None, step_by_ste
         "sample_fraction": sample or 1.0,
         "settings": {"C": 1.0, "class_weight": None},
         "baseline_late_rate": base_rate,
-        "single_variable_ranking": [{"predictor": p, **single[p]} for p in order],
+        "single_variable_ranking": [{"predictor": p, "variable_type": config.VARIABLE_TYPES[p],
+                                     **single[p]} for p in order],
         "all_variables_combined": rows[-1],
         "models": rows,
     }

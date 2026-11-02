@@ -224,6 +224,7 @@ def train(train_path=None, model_path=None, metrics_path=None, sample=None, tuni
         "train_late_rate": late_rate,
         "predictors": config.PREDICTORS,
         "categorical_predictors": config.CATEGORICAL_PREDICTORS,
+        "variable_types": {p: config.VARIABLE_TYPES[p] for p in config.PREDICTORS + [config.TARGET]},
         "min_category_flights": MIN_CATEGORY_FLIGHTS,
         "params": params,
         "threshold": threshold,

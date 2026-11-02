@@ -80,3 +80,13 @@ def test_outputs_written(results):
     assert summary["score_year"] == config.TRAIN_YEARS[-1]
     assert len(summary["single_variable_ranking"]) == len(config.PREDICTORS)
     assert summary["all_variables_combined"]["model"] == "All variables combined"
+
+
+def test_variable_types_use_course_terms(results):
+    table, _ = results
+    types = dict(zip(table["model"], table["variable_type"]))
+    assert types["DepHour"] == types["ArrHour"] == types["Month"] == "Qualitative"
+    assert types["Distance"] == types["CRSElapsedTime"] == "Quantitative"
+    assert types["IsWeekend"] == "Qualitative (binary)"
+    assert types["All variables combined"] == "Mixed"
+    assert config.VARIABLE_TYPES[config.TARGET].startswith("Qualitative (binary")

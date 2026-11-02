@@ -32,6 +32,7 @@ from src.utils import get_logger
 log = get_logger(__name__)
 
 GROUP_COLUMNS = ["Reporting_Airline", "Month", "DepHour"]
+BLOCK_TYPES = {"cat": "Qualitative", "num": "Quantitative", "bin": "Qualitative (binary)"}
 CALIBRATION_BINS = 10
 
 
@@ -82,8 +83,10 @@ def odds_ratio_table(pipe):
     parts = table["feature"].str.split("__", n=1, expand=True)
     table["block"] = parts[0]
     table["predictor"] = parts[1]
+    table["variable_type"] = table["block"].map(BLOCK_TYPES)
     table = table.reindex(table["coefficient"].abs().sort_values(ascending=False).index)
-    return table[["predictor", "odds_ratio", "coefficient", "block", "feature"]].reset_index(drop=True)
+    return table[["predictor", "variable_type", "odds_ratio", "coefficient", "block",
+                  "feature"]].reset_index(drop=True)
 
 
 def results_by_group(test, proba, columns=GROUP_COLUMNS):
