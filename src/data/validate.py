@@ -25,7 +25,7 @@ from src.utils import get_logger
 
 log = get_logger(__name__)
 
-# January 2025 figures from our Data Dictionary (Updated_Airline_Delay_Data_Dictionary.xlsx)
+# January 2025 figures from our Data Dictionary (docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx)
 JAN_2025_DICTIONARY = {
     "Flight records": 539_747,
     "Missing ArrDel15": 17_478,

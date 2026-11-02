@@ -142,7 +142,7 @@ These files still describe the earlier plan and should be updated by their owner
 - [ ] `docs/project_timeline.md`, `docs/01_project_proposal.md`, `notebooks/01_data_acquisition.ipynb`, and `.env.example` still say **2021–2026**.
 - [ ] `docs/TODO.md` gives an example split of train / validate / test. The new split is **train 2023–2024, test 2025**.
 - [x] Data Dictionary written into `docs/02_data_dictionary.md`.
-- [ ] Optional: save the original Excel dictionary as `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` for the record.
+- [x] Original Excel dictionary saved as `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` for the record.
 - [x] Predictor transformations are tested in `tests/test_features.py` and checked on the full data in `docs/data_validation_report.md`.
 
 ## 8. Risks
