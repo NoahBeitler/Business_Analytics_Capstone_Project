@@ -6,7 +6,7 @@ late-arrival rate for every flight) and writes:
     models/model_metrics.json   training details + test metrics for both models
     models/calibration.csv      predicted vs actual late rate, by tenth of predicted risk
     models/odds_ratios.csv      every coefficient as an odds ratio, largest effects first
-    models/results_by_group.csv late rate, mean prediction, and ROC AUC by airline, month, and hour
+    models/results_by_group.csv late rate, mean prediction, and ROC AUC by airline, month, and weekday
 
 Usage (from the repo root, after src.models.train):
     python -m src.models.evaluate
@@ -31,7 +31,7 @@ from src.utils import get_logger, require_file
 
 log = get_logger(__name__)
 
-GROUP_COLUMNS = ["Reporting_Airline", "Month", "DepHour"]
+GROUP_COLUMNS = ["Reporting_Airline", "Month", "DayOfWeek"]
 BLOCK_TYPES = {"cat": "Qualitative", "num": "Quantitative", "bin": "Qualitative (binary)"}
 CALIBRATION_BINS = 10
 

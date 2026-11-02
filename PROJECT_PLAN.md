@@ -60,10 +60,10 @@ Only information known when the schedule is planned. Already tested on January 2
 | `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS |
 | `Distance` | Numeric (miles) | BTS |
 | `CRSElapsedTime` | Numeric (scheduled minutes) | BTS |
-| `DepHour` | Categorical (0–23) | Generated: hour of `CRSDepTime` (scheduled departure, hhmm; 2400 → 0) |
-| `ArrHour` | Categorical (0–23) | Generated: hour of `CRSArrTime` (scheduled arrival, hhmm; 2400 → 0) |
-| `IsWeekend` | Binary | Generated: 1 if `DayOfWeek` is 6 or 7 |
-| `Route` | Categorical | Generated: `Origin` + "-" + `Dest` (e.g. `JFK-LAX`) |
+
+**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (`src/models/univariate.py`); the combined model is the final model (`src/models/train.py`).
+
+The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arrival), `IsWeekend`, and `Route` are still built for the dashboard (delays by time of day, weekday vs weekend, route performance), but they are **not model predictors**.
 
 **Leakage rule (never use as predictors):** actual departure/arrival times, actual delay minutes, `DepDel15`, taxi and wheels times, delay-cause minutes, cancellation and diversion fields. These describe what happened *after* the schedule was made.
 

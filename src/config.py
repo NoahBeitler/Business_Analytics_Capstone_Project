@@ -54,18 +54,20 @@ KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
 DELAY_THRESHOLD_MIN = 15
 TARGET = "ArrDel15"
 
-# Predictors known before departure (see docs/02_data_dictionary.md)
-CATEGORICAL_PREDICTORS = [
-    "Reporting_Airline", "Origin", "Dest", "Route", "Month", "DayOfWeek", "DepHour", "ArrHour",
-]
+# Predictors known before departure: the 7 "Predictor" variables taken directly from
+# BTS (see docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx). This gives
+# 8 models: one simple logistic regression per predictor, plus all 7 combined.
+# The generated columns DepHour, ArrHour, IsWeekend, and Route are still built in
+# src/features/build_features.py for the dashboard, but are not model predictors.
+CATEGORICAL_PREDICTORS = ["Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek"]
 SCALED_PREDICTORS = ["Distance", "CRSElapsedTime"]  # standard-scaled in the model
-BINARY_PREDICTORS = ["IsWeekend"]                    # 0/1, passed through as is
+BINARY_PREDICTORS = []                              # 0/1 predictors, passed through as is
 NUMERIC_PREDICTORS = SCALED_PREDICTORS + BINARY_PREDICTORS
 PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
 
-# Variable types in course terms. Month, DayOfWeek, DepHour, and ArrHour are
-# stored as numbers but used as categories, so each value gets its own coefficient
-# (e.g. the model can learn that 6 am is low risk and 5 pm high risk).
+# Variable types in course terms. Month and DayOfWeek are stored as numbers but
+# used as categories, so each value gets its own coefficient (e.g. the model can
+# learn that July is high risk and October low risk).
 VARIABLE_TYPES = {
     **{p: "Qualitative" for p in CATEGORICAL_PREDICTORS},
     **{p: "Quantitative" for p in SCALED_PREDICTORS},

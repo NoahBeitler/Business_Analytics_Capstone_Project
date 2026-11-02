@@ -57,7 +57,7 @@ def test_all_variables_beat_baseline_and_best_single(results):
     last = table.iloc[-1]
     assert last["brier_improvement_over_baseline"] > 0
     assert last["roc_auc"] > 0.6
-    # The synthetic delays depend on departure hour AND airline, so combining helps
+    # The synthetic delays depend on airline AND month AND duration, so combining helps
     assert last["roc_auc_vs_best_single"] > 0
 
 
@@ -85,8 +85,16 @@ def test_outputs_written(results):
 def test_variable_types_use_course_terms(results):
     table, _ = results
     types = dict(zip(table["model"], table["variable_type"]))
-    assert types["DepHour"] == types["ArrHour"] == types["Month"] == "Qualitative"
+    assert types["Month"] == types["DayOfWeek"] == types["Reporting_Airline"] == "Qualitative"
     assert types["Distance"] == types["CRSElapsedTime"] == "Quantitative"
-    assert types["IsWeekend"] == "Qualitative (binary)"
     assert types["All variables combined"] == "Mixed"
     assert config.VARIABLE_TYPES[config.TARGET].startswith("Qualitative (binary")
+
+
+def test_eight_models(results):
+    """7 simple regressions (one per predictor) + 1 with all 7 combined = 8 models."""
+    table, _ = results
+    fitted = table[table["stage"] != "0 baseline"]
+    assert len(fitted) == 8
+    assert (fitted["n_predictors"] == 1).sum() == 7
+    assert fitted.iloc[-1]["n_predictors"] == 7

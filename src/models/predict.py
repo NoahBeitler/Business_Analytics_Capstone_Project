@@ -3,8 +3,9 @@
 Inputs are the schedule fields an airline knows before the flight:
 airline, origin, destination, date, scheduled departure and arrival times
 (hhmm, e.g. 1435), scheduled duration in minutes, and distance in miles.
-The same generated predictors as training (DepHour, ArrHour, IsWeekend,
-Route) are built here, so the model always sees the same columns.
+Month and DayOfWeek are derived from the date, the same way as in training.
+The scheduled times are checked and kept for the dashboard; the current model
+spec (src/config.py) does not use them as predictors.
 
 Example:
     from src.models.predict import predict_one

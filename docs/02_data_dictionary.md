@@ -30,10 +30,10 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `DayOfWeek` | Predictor | Categorical (1–7) | Day of the week, 1 = Monday … 7 = Sunday. |
 | `Distance` | Predictor | Numeric (miles) | Distance between the two airports. |
 | `CRSElapsedTime` | Predictor | Numeric (minutes) | Scheduled flight duration, gate to gate. |
-| `DepHour` | Predictor (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
-| `ArrHour` | Predictor (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
-| `IsWeekend` | Predictor (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
-| `Route` | Predictor (generated) | Categorical | Origin and destination together, e.g. `JFK-LAX`. Direction matters (`LAX-JFK` is a different route). |
+| `DepHour` | Dashboard only (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
+| `ArrHour` | Dashboard only (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
+| `IsWeekend` | Dashboard only (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
+| `Route` | Dashboard only (generated) | Categorical | Origin and destination together, e.g. `JFK-LAX`. Direction matters (`LAX-JFK` is a different route). |
 
 ## Derived fields
 

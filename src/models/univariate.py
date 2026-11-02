@@ -3,12 +3,12 @@
 All models are fitted on 2023 and scored on 2024 (the 2025 test set is never
 used here; the final model is tested once in src/models/evaluate.py):
 
-1. One variable at a time: a separate logistic regression for each predictor
-   on its own (e.g. ArrDel15 ~ DepHour). Shows how much each predictor can
-   explain by itself. Listed best first.
-2. All variables combined: the last model uses every one of those variables
-   together (ArrDel15 ~ Reporting_Airline + Origin + ... + IsWeekend), the
-   same logistic regression src/models/train.py fits.
+1. One variable at a time: a separate logistic regression for each of the 7
+   predictors on its own (e.g. ArrDel15 ~ Month). Shows how much each predictor
+   can explain by itself. Listed best first.
+2. All variables combined: the 8th and last model uses all 7 predictors
+   together (ArrDel15 ~ Reporting_Airline + Origin + Dest + Month + DayOfWeek
+   + Distance + CRSElapsedTime), the same logistic regression src/models/train.py fits.
 
 Optional (--step-by-step): between the two, add the variables one at a time
 (best single variable first) to show how much each one adds once the others

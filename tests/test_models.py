@@ -20,7 +20,7 @@ AIRPORTS = ["ATL", "BOS", "DEN", "JFK", "LAX", "ORD"]
 
 
 def synthetic_model_table(n=4000, seed=0):
-    """Fake flights shaped like model_train/model_test, where evening and 'WN' flights run late."""
+    """Fake flights shaped like model_train/model_test: 'WN', summer, and longer flights run late."""
     rng = np.random.default_rng(seed)
     dates = pd.to_datetime("2023-01-01") + pd.to_timedelta(rng.integers(0, 3 * 365, n), unit="D")
     origin = rng.choice(AIRPORTS, n)
@@ -40,7 +40,8 @@ def synthetic_model_table(n=4000, seed=0):
         "CRSElapsedTime": rng.integers(60, 360, n),
     })
     df = add_predictors(df)
-    logit = -2.2 + 0.15 * (df["DepHour"].astype(int) - 12) + 1.0 * (df["Reporting_Airline"] == "WN")
+    logit = (-2.0 + 1.0 * (df["Reporting_Airline"] == "WN")
+             + 1.0 * df["Month"].isin([6, 7, 8]) + 0.5 * (df["CRSElapsedTime"] - 210) / 100)
     df[config.TARGET] = (rng.random(n) < 1 / (1 + np.exp(-logit))).astype("int8")
     return df[["FlightDate", "Year"] + config.PREDICTORS + [config.TARGET]]
 
@@ -147,23 +148,23 @@ def test_predict_handles_unseen_airport(model_files):
     assert result["rarely_seen_in_training"]["Origin"] == ["ZZZ"]
 
 
-def test_evening_flights_score_higher_than_morning(model_files):
+def test_summer_flights_score_higher_than_autumn(model_files):
     flights = pd.DataFrame({
         "Reporting_Airline": ["DL", "DL"], "Origin": ["ATL", "ATL"], "Dest": ["BOS", "BOS"],
-        "FlightDate": ["2025-05-06", "2025-05-06"], "CRSDepTime": [600, 2100],
-        "CRSArrTime": [800, 2300], "CRSElapsedTime": [120, 120], "Distance": [946, 946],
+        "FlightDate": ["2025-10-07", "2025-07-08"], "CRSDepTime": [900, 900],
+        "CRSArrTime": [1100, 1100], "CRSElapsedTime": [120, 120], "Distance": [946, 946],
     })
     proba = predict.predict_proba(flights, model_path=model_files["model"])
     assert proba.iloc[1] > proba.iloc[0]
 
 
 def test_rare_categories_are_grouped(monkeypatch):
-    monkeypatch.setattr(train_module, "MIN_CATEGORY_FLIGHTS", 50)
+    monkeypatch.setattr(train_module, "MIN_CATEGORY_FLIGHTS", 125)
     df = synthetic_model_table(n=600)
     pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
     names = list(pipe.named_steps["preprocess"].get_feature_names_out())
-    assert "cat__Route_infrequent_sklearn" in names  # ~36 routes with ~17 flights each
-    assert "cat__Reporting_Airline_WN" in names      # ~150 flights: kept
+    assert "cat__Origin_infrequent_sklearn" in names  # 6 airports with ~100 flights each
+    assert "cat__Reporting_Airline_WN" in names       # 4 airlines with ~150 flights: kept
 
 
 def test_predict_rejects_bad_times(model_files):
@@ -174,13 +175,20 @@ def test_predict_rejects_bad_times(model_files):
 
 
 def test_dropping_a_predictor_only_needs_config(monkeypatch):
-    """The final spec may drop IsWeekend (it duplicates DayOfWeek); only config.py changes."""
-    monkeypatch.setattr(config, "BINARY_PREDICTORS", [])
-    monkeypatch.setattr(config, "PREDICTORS", [p for p in config.PREDICTORS if p != "IsWeekend"])
+    """Dropping a predictor (e.g. Distance) only needs a change in config.py."""
+    monkeypatch.setattr(config, "SCALED_PREDICTORS", ["CRSElapsedTime"])
+    monkeypatch.setattr(config, "PREDICTORS", [p for p in config.PREDICTORS if p != "Distance"])
     df = synthetic_model_table(n=500)
     pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
     names = pipe.named_steps["preprocess"].get_feature_names_out()
-    assert not any("IsWeekend" in name for name in names)
+    assert not any("Distance" in name for name in names)
+
+
+def test_model_spec_is_the_seven_bts_predictors():
+    assert config.PREDICTORS == ["Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek",
+                                 "Distance", "CRSElapsedTime"]
+    generated = {"DepHour", "ArrHour", "IsWeekend", "Route"}
+    assert not generated & set(config.PREDICTORS)
 
 
 def test_missing_data_gives_clear_message(tmp_path):

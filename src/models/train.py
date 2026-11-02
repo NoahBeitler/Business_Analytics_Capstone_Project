@@ -17,7 +17,7 @@ Pipeline:
         into one "infrequent" column ("Other"), and categories never seen in training
         (e.g. a route new in 2025) fall into that same column
     config.SCALED_PREDICTORS (Distance, CRSElapsedTime) -> standard scaling
-    config.BINARY_PREDICTORS (IsWeekend) -> passed through as 0/1
+    config.BINARY_PREDICTORS (none in the current spec) -> passed through as 0/1
 The predictor lists live in src/config.py, so the final spec is changed there.
 
 Usage (from the repo root, after src.features.build_features):
@@ -67,7 +67,7 @@ AUC_TIE = 0.001
 def as_categories(X):
     """Turn every categorical predictor into a category column with text labels.
 
-    Numbers such as Month (1) and DepHour (14) become the labels "1" and "14", so
+    Numbers such as Month (1) and DayOfWeek (5) become the labels "1" and "5", so
     training data, test data, and dashboard inputs all use the same labels.
     Category columns keep memory low on millions of rows.
     """
@@ -85,7 +85,7 @@ def build_pipeline(C=1.0, class_weight=None, predictors=None):
     """Preprocessing + logistic regression, fitted on training data only.
 
     predictors: the columns to use (default: all of config.PREDICTORS). Pass a
-    subset, e.g. ["DepHour"], to fit a model on fewer variables.
+    subset, e.g. ["Month"], to fit a model on fewer variables.
     """
     predictors = config.PREDICTORS if predictors is None else predictors
     categorical_cols = [p for p in config.CATEGORICAL_PREDICTORS if p in predictors]
