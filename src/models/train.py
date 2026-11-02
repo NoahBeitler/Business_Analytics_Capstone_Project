@@ -43,7 +43,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
 
 from src import config
-from src.utils import ensure_dir, get_logger
+from src.utils import ensure_dir, get_logger, require_file
 
 log = get_logger(__name__)
 
@@ -119,7 +119,7 @@ def build_pipeline(C=1.0, class_weight=None, predictors=None):
 
 def load_training_data(path=None, sample=None):
     """Load the 2023-2024 model table, optionally a random sample of it."""
-    df = pd.read_parquet(path or config.TRAIN_FILE)
+    df = pd.read_parquet(require_file(path or config.TRAIN_FILE))
     if sample is not None and sample < 1:
         df = df.sample(frac=sample, random_state=config.RANDOM_STATE).reset_index(drop=True)
     df["FlightDate"] = pd.to_datetime(df["FlightDate"])

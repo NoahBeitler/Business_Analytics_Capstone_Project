@@ -31,3 +31,19 @@ def hhmm_to_hour(hhmm):
     """
     hour = pd.Series(hhmm).astype("Int64") // 100
     return (hour % 24).astype("Int8")
+
+
+MISSING_DATA_HELP = (
+    "The model tables are not in Git, so they must be on your computer.\n"
+    "  Option A: get model_train.parquet and model_test.parquet from Nadav and put them in data/processed/\n"
+    "  Option B: build them: python -m src.data.download_bts, then src.data.load, "
+    "src.data.clean, src.features.build_features"
+)
+
+
+def require_file(path, help_text=MISSING_DATA_HELP):
+    """Stop with a short, clear message if a needed file is missing."""
+    path = Path(path)
+    if not path.exists():
+        raise SystemExit(f"Missing file: {path}\n{help_text}")
+    return path

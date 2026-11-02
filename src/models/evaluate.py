@@ -27,7 +27,7 @@ from sklearn.metrics import (
 )
 
 from src import config
-from src.utils import get_logger
+from src.utils import get_logger, require_file
 
 log = get_logger(__name__)
 
@@ -115,10 +115,10 @@ def evaluate(test_path=None, model_path=None, out_dir=None, sample=None):
     model_path = model_path or out_dir / "delay_model.joblib"
     metrics_path = out_dir / "model_metrics.json"
 
-    bundle = joblib.load(model_path)
+    bundle = joblib.load(require_file(model_path, "Train the model first: python -m src.models.train"))
     pipe, threshold, info = bundle["pipeline"], bundle["threshold"], bundle["info"]
 
-    test = pd.read_parquet(test_path or config.TEST_FILE)
+    test = pd.read_parquet(require_file(test_path or config.TEST_FILE))
     if sample is not None and sample < 1:
         test = test.sample(frac=sample, random_state=config.RANDOM_STATE).reset_index(drop=True)
     y = test[config.TARGET].astype(int)

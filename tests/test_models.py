@@ -181,3 +181,12 @@ def test_dropping_a_predictor_only_needs_config(monkeypatch):
     pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
     names = pipe.named_steps["preprocess"].get_feature_names_out()
     assert not any("IsWeekend" in name for name in names)
+
+
+def test_missing_data_gives_clear_message(tmp_path):
+    with pytest.raises(SystemExit, match="(?s)Missing file.*Nadav"):
+        train(train_path=tmp_path / "nope.parquet", model_path=tmp_path / "m.joblib",
+              metrics_path=tmp_path / "metrics.json")
+    with pytest.raises(SystemExit, match="python -m src.models.train"):
+        evaluate(test_path=tmp_path / "nope.parquet", model_path=tmp_path / "m.joblib",
+                 out_dir=tmp_path)
