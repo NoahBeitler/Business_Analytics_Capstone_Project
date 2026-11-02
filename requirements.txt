@@ -10,7 +10,7 @@
 pandas
 pyarrow
 numpy
-scikit-learn
+scikit-learn>=1.2
 plotly
 streamlit
 joblib

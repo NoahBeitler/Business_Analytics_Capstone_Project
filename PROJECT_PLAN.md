@@ -102,7 +102,7 @@ Only information known when the schedule is planned. Already tested on January 2
 | 5 | Feature engineering: build `DepHour`, `ArrHour`, `IsWeekend`, `Route`; train/test tables in `data/processed/` | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation: completeness, missing values, duplicates, response, transformations, split | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ⏭️ Next |
-| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | To do |
+| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | Code written and tested (`src/models/train.py`, `evaluate.py`, `predict.py`); run on the full data and `notebooks/06_modeling.ipynb` still to do |
 | 8 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
 | 9 | Report, findings, recommendations, presentation | `docs/04_findings_and_recs.md`, `reports/` | To do |
 
