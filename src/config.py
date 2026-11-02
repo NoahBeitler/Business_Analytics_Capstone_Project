@@ -1,13 +1,71 @@
 """Central project configuration: paths, scope, and thresholds."""
 
-# Owner: Noach
-# TODO:
-# - Define PROJECT_ROOT with pathlib (Path(__file__).resolve().parents[1]).
-# - Define DATA_RAW, DATA_INTERIM, DATA_PROCESSED, DATA_REFERENCE, MODELS_DIR, FIGURES_DIR.
-# - Define YEARS = range(2021, 2027) and MONTHS; note the latest month BTS has published.
-# - Define AIRLINES (carrier codes in scope, e.g. ['AA']) once the team picks the client airline.
-# - Optionally define AIRPORTS / ROUTES to limit data size.
-# - Define DELAY_THRESHOLD_MIN = 15 (BTS standard for 'on time') and the target column (ArrDel15 vs DepDel15).
-# - Define BTS column list to keep (see docs/02_data_dictionary.md) to reduce memory.
-# - Define RANDOM_STATE = 42 and train/validation/test date cutoffs for a time-based split.
-# - Read optional overrides from environment variables (.env.example).
+# Owner: Noach (scope and split agreed by the team, see PROJECT_PLAN.md)
+
+from pathlib import Path
+
+# ----- Paths -----
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data"
+DATA_RAW = DATA_DIR / "raw"              # original BTS zips, never modified
+DATA_INTERIM = DATA_DIR / "interim"      # combined data, same values as raw
+DATA_PROCESSED = DATA_DIR / "processed"  # clean data and model-ready tables
+DATA_REFERENCE = DATA_DIR / "reference"
+MODELS_DIR = PROJECT_ROOT / "models"
+FIGURES_DIR = PROJECT_ROOT / "reports" / "figures"
+DOCS_DIR = PROJECT_ROOT / "docs"
+
+# ----- Output files -----
+DOWNLOAD_LOG = DATA_RAW / "download_log.csv"
+COMBINED_FILE = DATA_INTERIM / "flights_combined.parquet"
+CLEAN_FILE = DATA_PROCESSED / "flights_clean.parquet"      # all flights, for the dashboard
+TRAIN_FILE = DATA_PROCESSED / "model_train.parquet"        # 2023-2024, valid ArrDel15 only
+TEST_FILE = DATA_PROCESSED / "model_test.parquet"          # 2025, valid ArrDel15 only
+VALIDATION_REPORT = DOCS_DIR / "data_validation_report.md"
+
+# ----- Scope: January 2023 to December 2025 (36 months, all carriers) -----
+YEARS = [2023, 2024, 2025]
+MONTHS = list(range(1, 13))
+TRAIN_YEARS = [2023, 2024]
+TEST_YEARS = [2025]
+
+# BTS "Reporting Carrier On-Time Performance (1987-present)" prezipped monthly files
+BTS_URL = (
+    "https://transtats.bts.gov/PREZIP/"
+    "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip"
+)
+
+# ----- Columns kept from the raw files (the raw files have 109) -----
+# Codes and names are read as text, times as hhmm integers, flags and minutes as numbers.
+TEXT_COLUMNS = [
+    "FlightDate", "Reporting_Airline", "Tail_Number", "Origin", "OriginCityName",
+    "OriginState", "Dest", "DestCityName", "DestState", "CancellationCode",
+]
+NUMBER_COLUMNS = [
+    "Year", "Month", "DayofMonth", "DayOfWeek", "Flight_Number_Reporting_Airline",
+    "CRSDepTime", "DepTime", "DepDelay", "DepDel15",
+    "CRSArrTime", "ArrTime", "ArrDelay", "ArrDel15",
+    "Cancelled", "Diverted", "CRSElapsedTime", "ActualElapsedTime", "Distance",
+    "CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay",
+]
+KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
+
+# ----- Model -----
+DELAY_THRESHOLD_MIN = 15
+TARGET = "ArrDel15"
+
+# Predictors known before departure (see docs/02_data_dictionary.md)
+CATEGORICAL_PREDICTORS = [
+    "Reporting_Airline", "Origin", "Dest", "Route", "Month", "DayOfWeek", "DepHour", "ArrHour",
+]
+NUMERIC_PREDICTORS = ["Distance", "CRSElapsedTime", "IsWeekend"]
+PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
+
+# Known only after the flight happens: must never be used as predictors
+LEAKAGE_COLUMNS = [
+    "DepTime", "DepDelay", "DepDel15", "ArrTime", "ArrDelay", "ActualElapsedTime",
+    "Cancelled", "CancellationCode", "Diverted",
+    "CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay",
+]
+
+RANDOM_STATE = 42
