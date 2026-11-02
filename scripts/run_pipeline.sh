@@ -10,26 +10,30 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-echo "1/7 Download 36 monthly BTS files into data/raw/ (skips files already there)"
+echo "1/8 Download 36 monthly BTS files into data/raw/ (skips files already there)"
 python -m src.data.download_bts
 
-echo "2/7 Combine the months into data/interim/flights_combined.parquet"
+echo "2/8 Combine the months into data/interim/flights_combined.parquet"
 python -m src.data.load
 
-echo "3/7 Clean and add predictors -> data/processed/flights_clean.parquet"
+echo "3/8 Clean and add predictors -> data/processed/flights_clean.parquet"
 python -m src.data.clean
 
-echo "4/7 Build model tables -> data/processed/model_train.parquet and model_test.parquet"
+echo "4/8 Build model tables -> data/processed/model_train.parquet and model_test.parquet"
 python -m src.features.build_features
 
-echo "5/7 Validate and write docs/data_validation_report.md"
+echo "5/8 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
-echo "6/7 Train the logistic regression on 2023-2024 -> models/delay_model.joblib"
+echo "6/8 Logistic regression one variable at a time, then combined (2023 -> 2024)"
+echo "    -> models/variable_by_variable.csv (add --sample 0.2 to run faster)"
+python -m src.models.univariate
+
+echo "7/8 Train the logistic regression on 2023-2024 -> models/delay_model.joblib"
 echo "    (add --sample 0.25 on laptops with less than 16 GB of RAM)"
 python -m src.models.train
 
-echo "7/7 Evaluate once on 2025 -> models/model_metrics.json, calibration.csv, odds_ratios.csv"
+echo "8/8 Evaluate once on 2025 -> models/model_metrics.json, calibration.csv, odds_ratios.csv"
 python -m src.models.evaluate
 
 echo "Done. Dashboard (when built): streamlit run dashboard/app.py"

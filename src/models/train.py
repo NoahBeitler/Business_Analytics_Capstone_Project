@@ -81,8 +81,20 @@ def as_categories(X):
     return X
 
 
-def build_pipeline(C=1.0, class_weight=None):
-    """Preprocessing + logistic regression, fitted on training data only."""
+def build_pipeline(C=1.0, class_weight=None, predictors=None):
+    """Preprocessing + logistic regression, fitted on training data only.
+
+    predictors: the columns to use (default: all of config.PREDICTORS). Pass a
+    subset, e.g. ["DepHour"], to fit a model on fewer variables.
+    """
+    predictors = config.PREDICTORS if predictors is None else predictors
+    categorical_cols = [p for p in config.CATEGORICAL_PREDICTORS if p in predictors]
+    scaled_cols = [p for p in config.SCALED_PREDICTORS if p in predictors]
+    binary_cols = [p for p in config.BINARY_PREDICTORS if p in predictors]
+    unknown = set(predictors) - set(categorical_cols + scaled_cols + binary_cols)
+    if unknown:
+        raise ValueError(f"Not predictors in src/config.py: {sorted(unknown)}")
+
     categorical = Pipeline([
         ("labels", FunctionTransformer(as_categories, feature_names_out="one-to-one")),
         ("onehot", OneHotEncoder(
@@ -91,11 +103,13 @@ def build_pipeline(C=1.0, class_weight=None):
             sparse_output=True,
         )),
     ])
-    blocks = [("cat", categorical, config.CATEGORICAL_PREDICTORS)]
-    if config.SCALED_PREDICTORS:
-        blocks.append(("num", StandardScaler(), config.SCALED_PREDICTORS))
-    if config.BINARY_PREDICTORS:
-        blocks.append(("bin", "passthrough", config.BINARY_PREDICTORS))
+    blocks = []
+    if categorical_cols:
+        blocks.append(("cat", categorical, categorical_cols))
+    if scaled_cols:
+        blocks.append(("num", StandardScaler(), scaled_cols))
+    if binary_cols:
+        blocks.append(("bin", "passthrough", binary_cols))
     preprocess = ColumnTransformer(blocks)
     model = LogisticRegression(
         C=C, class_weight=class_weight, solver="lbfgs", max_iter=1000,

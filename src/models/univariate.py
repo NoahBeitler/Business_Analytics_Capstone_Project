@@ -1,0 +1,155 @@
+"""Logistic regression one variable at a time, then all variables combined.
+
+Three stages, all fitted on 2023 and scored on 2024 (the 2025 test set is
+never used here; the final model is tested once in src/models/evaluate.py):
+
+1. One variable at a time: a separate logistic regression for each predictor
+   on its own (e.g. ArrDel15 ~ DepHour). Shows how much each predictor can
+   explain by itself.
+2. Combining step by step: start with the best single predictor, then add the
+   next best, and so on, refitting each time. Shows how much each extra
+   predictor adds once the others are already in the model.
+3. All variables combined: the last step of stage 2 is the full logistic
+   regression with every predictor, the same model src/models/train.py fits.
+
+Every model uses the same settings (C=1, no class weights) and the same
+preprocessing as train.py, so the numbers are comparable.
+
+Outputs (in models/):
+    variable_by_variable.csv        one row per model: stage, predictors, metrics on 2024
+    variable_by_variable.json       the same results, plus the run settings
+    univariate_odds_ratios.csv      odds ratios from each single-variable model
+
+Usage (from the repo root, after src.features.build_features):
+    python -m src.models.univariate                # all training flights
+    python -m src.models.univariate --sample 0.2   # 20% sample, much faster
+"""
+
+# Owner: Noach (Kobi uses the results for the predictor checks)
+
+import argparse
+import json
+import time
+
+import pandas as pd
+from sklearn.metrics import average_precision_score, brier_score_loss, log_loss, roc_auc_score
+
+from src import config
+from src.models.evaluate import odds_ratio_table
+from src.models.train import SELECTION_FIT_YEARS, SELECTION_VALIDATE_YEAR, build_pipeline, load_training_data
+from src.utils import ensure_dir, get_logger
+
+log = get_logger(__name__)
+
+
+def score(y_true, proba):
+    """Metrics on the 2024 flights for one model."""
+    return {
+        "roc_auc": float(roc_auc_score(y_true, proba)),
+        "pr_auc": float(average_precision_score(y_true, proba)),
+        "brier": float(brier_score_loss(y_true, proba)),
+        "log_loss": float(log_loss(y_true, proba, labels=[0, 1])),
+    }
+
+
+def fit_and_score(predictors, fit_part, val_part):
+    """Fit a logistic regression on the given predictors and score it on 2024."""
+    start = time.time()
+    pipe = build_pipeline(predictors=predictors)
+    pipe.fit(fit_part[predictors], fit_part[config.TARGET])
+    proba = pipe.predict_proba(val_part[predictors])[:, 1]
+    result = score(val_part[config.TARGET], proba)
+    result["coefficients"] = int(pipe.named_steps["model"].coef_.shape[1])
+    result["seconds"] = round(time.time() - start, 1)
+    return pipe, result
+
+
+def run(train_path=None, out_dir=None, sample=None, predictors=None):
+    """Run all three stages and write the result tables. Returns the results table."""
+    out_dir = ensure_dir(out_dir or config.MODELS_DIR)
+    predictors = list(predictors or config.PREDICTORS)
+
+    df = load_training_data(train_path, sample)
+    fit_part = df[df["Year"].isin(SELECTION_FIT_YEARS)]
+    val_part = df[df["Year"] == SELECTION_VALIDATE_YEAR]
+    if fit_part.empty or val_part.empty:
+        raise ValueError(f"Need flights from {SELECTION_FIT_YEARS} and {SELECTION_VALIDATE_YEAR}")
+    y_val = val_part[config.TARGET]
+    log.info("Fit on %s (%d flights), score on %s (%d flights)",
+             SELECTION_FIT_YEARS, len(fit_part), SELECTION_VALIDATE_YEAR, len(val_part))
+
+    # Baseline: the 2023 late rate for every 2024 flight (no predictors)
+    base_rate = float(fit_part[config.TARGET].mean())
+    baseline = score(y_val, pd.Series(base_rate, index=y_val.index))
+    baseline["roc_auc"] = 0.5  # every flight gets the same probability
+    rows = [{"stage": "0 baseline", "step": 0, "added": "(none)", "predictors": "(none)",
+             "n_predictors": 0, **baseline, "coefficients": 0, "seconds": 0.0}]
+
+    # Stage 1: one variable at a time
+    log.info("Stage 1: one variable at a time (%d models)", len(predictors))
+    single, odds_tables = {}, []
+    for p in predictors:
+        pipe, result = fit_and_score([p], fit_part, val_part)
+        single[p] = result
+        rows.append({"stage": "1 one variable", "step": 0, "added": p, "predictors": p,
+                     "n_predictors": 1, **result})
+        odds = odds_ratio_table(pipe)
+        odds.insert(0, "model_variable", p)
+        odds_tables.append(odds)
+        log.info("  %-18s ROC AUC %.4f  Brier %.4f", p, result["roc_auc"], result["brier"])
+
+    # Stage 2 and 3: add variables in order of their single-variable ROC AUC
+    order = sorted(predictors, key=lambda p: single[p]["roc_auc"], reverse=True)
+    log.info("Stage 2: combining in this order: %s", ", ".join(order))
+    used = []
+    for step, p in enumerate(order, start=1):
+        used.append(p)
+        if len(used) == 1:
+            result = single[p]  # same model as in stage 1
+        else:
+            _, result = fit_and_score(list(used), fit_part, val_part)
+        is_full = len(used) == len(order)
+        rows.append({
+            "stage": "3 all variables" if is_full else "2 combining",
+            "step": step, "added": p, "predictors": " + ".join(used),
+            "n_predictors": len(used), **result,
+        })
+        log.info("  step %2d  + %-18s ROC AUC %.4f  Brier %.4f", step, p,
+                 result["roc_auc"], result["brier"])
+
+    table = pd.DataFrame(rows)
+    table["roc_auc_gain_from_added"] = table["roc_auc"].diff().where(table["step"] > 1)
+    table["brier_improvement_over_baseline"] = baseline["brier"] - table["brier"]
+    table.to_csv(out_dir / "variable_by_variable.csv", index=False)
+    pd.concat(odds_tables, ignore_index=True).to_csv(out_dir / "univariate_odds_ratios.csv", index=False)
+
+    summary = {
+        "fit_years": SELECTION_FIT_YEARS,
+        "score_year": SELECTION_VALIDATE_YEAR,
+        "fit_rows": len(fit_part),
+        "score_rows": len(val_part),
+        "sample_fraction": sample or 1.0,
+        "settings": {"C": 1.0, "class_weight": None},
+        "baseline_late_rate": base_rate,
+        "single_variable_ranking": [{"predictor": p, **single[p]} for p in order],
+        "all_variables": rows[-1],
+        "models": rows,
+    }
+    (out_dir / "variable_by_variable.json").write_text(json.dumps(summary, indent=2) + "\n")
+    log.info("All variables combined: ROC AUC %.4f (best single variable: %s, %.4f)",
+             rows[-1]["roc_auc"], order[0], single[order[0]]["roc_auc"])
+    log.info("Wrote variable_by_variable.csv, variable_by_variable.json, "
+             "univariate_odds_ratios.csv to %s", out_dir)
+    return table
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("--sample", type=float, default=None,
+                        help="use this random fraction of the training flights (e.g. 0.2)")
+    args = parser.parse_args()
+    run(sample=args.sample)
+
+
+if __name__ == "__main__":
+    main()
