@@ -25,7 +25,7 @@ python -m src.features.build_features
 echo "5/8 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
-echo "6/8 Logistic regression one variable at a time, then combined (2023 -> 2024)"
+echo "6/8 Logistic regression on each variable alone, then all variables combined (2023 -> 2024)"
 echo "    -> models/variable_by_variable.csv (add --sample 0.2 to run faster)"
 python -m src.models.univariate
 

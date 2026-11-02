@@ -36,33 +36,40 @@ def test_build_pipeline_rejects_unknown_predictor():
 def test_one_model_per_predictor(results):
     table, _ = results
     single = table[table["stage"] == "1 one variable"]
-    assert sorted(single["added"]) == sorted(config.PREDICTORS)
+    assert sorted(single["model"]) == sorted(config.PREDICTORS)
     assert (single["n_predictors"] == 1).all()
+    assert single["roc_auc"].is_monotonic_decreasing  # best single variable first
 
 
-def test_combining_ends_with_all_predictors(results):
+def test_last_model_is_all_variables_combined(results):
     table, _ = results
+    assert table["stage"].tolist() == (["0 baseline"] + ["1 one variable"] * len(config.PREDICTORS)
+                                       + ["3 all variables"])
     last = table.iloc[-1]
-    assert last["stage"] == "3 all variables"
+    assert last["model"] == "All variables combined"
     assert last["n_predictors"] == len(config.PREDICTORS)
-    combined = table[table["step"] > 0]
-    assert combined["n_predictors"].tolist() == list(range(1, len(config.PREDICTORS) + 1))
+    assert sorted(last["predictors"].split(" + ")) == sorted(config.PREDICTORS)
 
 
-def test_best_single_variable_comes_first(results):
-    table, _ = results
-    single = table[table["stage"] == "1 one variable"]
-    first_added = table[table["step"] == 1]["added"].iloc[0]
-    assert first_added == single.sort_values("roc_auc", ascending=False)["added"].iloc[0]
-    # The synthetic delays depend on departure hour and airline
-    assert first_added in {"DepHour", "ArrHour", "Reporting_Airline"}
-
-
-def test_all_variables_beat_baseline(results):
+def test_all_variables_beat_baseline_and_best_single(results):
     table, _ = results
     assert table.iloc[0]["stage"] == "0 baseline"
-    assert table.iloc[-1]["brier_improvement_over_baseline"] > 0
-    assert table.iloc[-1]["roc_auc"] > 0.6
+    last = table.iloc[-1]
+    assert last["brier_improvement_over_baseline"] > 0
+    assert last["roc_auc"] > 0.6
+    # The synthetic delays depend on departure hour AND airline, so combining helps
+    assert last["roc_auc_vs_best_single"] > 0
+
+
+def test_step_by_step_builds_up_to_all_variables(tmp_path, monkeypatch):
+    monkeypatch.setattr(train_module, "MIN_CATEGORY_FLIGHTS", 10)
+    df = synthetic_model_table(n=2000)
+    df[df["Year"].isin(config.TRAIN_YEARS)].to_parquet(tmp_path / "train.parquet", index=False)
+    table = run(train_path=tmp_path / "train.parquet", out_dir=tmp_path, step_by_step=True)
+    steps = table[table["stage"] == "2 step by step"]
+    assert steps["n_predictors"].tolist() == list(range(2, len(config.PREDICTORS)))
+    assert table.iloc[-1]["model"] == "All variables combined"
+    assert table.iloc[-1]["n_predictors"] == len(config.PREDICTORS)
 
 
 def test_outputs_written(results):
@@ -72,3 +79,4 @@ def test_outputs_written(results):
     summary = json.loads((out / "variable_by_variable.json").read_text())
     assert summary["score_year"] == config.TRAIN_YEARS[-1]
     assert len(summary["single_variable_ranking"]) == len(config.PREDICTORS)
+    assert summary["all_variables_combined"]["model"] == "All variables combined"
