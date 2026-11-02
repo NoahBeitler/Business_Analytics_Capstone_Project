@@ -33,7 +33,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 - [ ] Individual updates #3 and #4
 
 ### App (11/18 – 11/30)
-- [ ] Review Noach's model and pipeline PRs against the model spec
+- [ ] Review Noach's model and pipeline code on `main` against the model spec
 - [ ] Individual update #5
 
 ### Dashboard (12/02 – 12/07)
@@ -85,7 +85,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 
 ### App (11/18 – 11/30)
 - [ ] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks
-- [ ] Review Noach's cleaning and feature PRs against the cleaning spec
+- [ ] Review Noach's cleaning and feature code on `main` against the cleaning spec
 - [ ] Individual update #5
 
 ### Dashboard (12/02 – 12/07)
@@ -105,9 +105,8 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 ## Noach: lead developer
 
 ### This week (10/12 – 10/19)
-- [x] Set up the GitHub repo, folder structure, member branches, and workflow docs
+- [x] Set up the GitHub repo, folder structure, and workflow docs (everyone works on `main`)
 - [ ] Add everyone as GitHub collaborators
-- [ ] Turn on branch protection for `main` (PR + 1 approval)
 - [ ] Individual update #1 (2–3 slides)
 
 ### Data collection (10/21 – 10/26)
@@ -130,16 +129,16 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 - [ ] Write `src/analysis/delay_causes.py`: delay minutes by cause
 - [ ] Produce the route, airport, and hourly summary tables for the dashboard
 - [ ] Write the aircraft-rotation code for Kobi's cascade notebook
-- [ ] Write `src/models/train.py` from Nadav's spec: baseline, logistic regression, optional comparison model
-- [ ] Write `src/models/evaluate.py`: AUC, precision/recall, calibration, comparison to baseline
+- [x] Write `src/models/train.py` from Nadav's spec: baseline, logistic regression, optional comparison model
+- [x] Write `src/models/evaluate.py`: AUC, precision/recall, calibration, comparison to baseline
 - [ ] Save `models/delay_model.joblib` and `models/model_metrics.json`
 - [ ] Individual updates #3 and #4
 
 ### App (11/18 – 11/30)
-- [ ] Write `src/models/predict.py`: delay probability for a planned flight
+- [x] Write `src/models/predict.py`: delay probability for a planned flight
 - [ ] Write `scripts/run_pipeline.sh` so the whole project runs from a fresh clone
 - [ ] Pin package versions in `requirements.txt`
-- [ ] Set up GitHub Actions to run the tests on every PR
+- [ ] Set up GitHub Actions to run the tests on every push to `main`
 - [ ] Individual update #5
 
 ### Dashboard (12/02 – 12/07)
@@ -158,7 +157,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 - [ ] Give the live dashboard demo in the presentation
 
 ### Ongoing
-- [ ] Keep GitHub organized: merge PRs, sync branches, maintain the PR template
+- [ ] Keep GitHub organized: check that `main` stays working after each push and help teammates with pull conflicts
 
 ---
 
@@ -185,7 +184,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 - [ ] Individual updates #3 and #4
 
 ### App (11/18 – 11/30)
-- [ ] Review Noach's metrics PRs against the KPIs you chose
+- [ ] Review Noach's metrics code on `main` against the KPIs you chose
 - [ ] Individual update #5
 
 ### Dashboard (12/02 – 12/07)
@@ -207,8 +206,8 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 
 ## Everyone
 
-- [ ] Clone the repo, check out your `<name>/dev` branch, and run `pip install -r requirements.txt`
+- [ ] Clone the repo, stay on `main`, and run `pip install -r requirements.txt`
 - [ ] Give a 2–3 slide individual update in class about every two weeks
-- [ ] Review at least one teammate's PR each week
+- [ ] Look over at least one teammate's pushed work each week
 - [ ] Log your own AI use in `docs/ai_usage_log.md`
 - [ ] Rehearse together and present your own part of the final presentation

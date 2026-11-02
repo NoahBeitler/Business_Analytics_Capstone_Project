@@ -116,7 +116,7 @@ The folder structure set up by Noach is kept as is:
 Business_Analytics_Capstone_Project/
 ├── PROJECT_PLAN.md        ← this plan
 ├── README.md              project summary
-├── CONTRIBUTING.md        Git workflow (work on <name>/dev, merge via PR)
+├── CONTRIBUTING.md        Git workflow (everyone works on main; pull before you push)
 ├── requirements.txt
 ├── data/
 │   ├── raw/               original BTS downloads, never modified (gitignored)
