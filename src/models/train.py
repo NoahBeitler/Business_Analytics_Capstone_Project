@@ -2,22 +2,23 @@
 
 Steps (see PROJECT_PLAN.md sections 4.3 and 4.4):
 1. Load data/processed/model_train.parquet (2023-2024, flights with a valid ArrDel15).
-2. Model selection inside the training years only: fit each candidate on
-   Jan 2023 - Sep 2024 and score it on Oct - Dec 2024 (a time-ordered hold-out,
-   so we never learn from the future). Candidates compare the default model
-   with class_weight="balanced" and a few regularization strengths (C).
-3. Pick the probability threshold that maximizes F1 on the same hold-out.
+2. Model selection inside the training years only (docs/modeling_day_plan.md):
+   fit each candidate on 2023 and score it on 2024, so we never learn from the
+   future. Candidates compare the default model with class_weight="balanced"
+   and regularization strengths C = 0.01, 0.1, 1.
+3. Pick the probability threshold that maximizes F1 on 2024.
 4. Refit the chosen model on all of 2023-2024 and save it with its threshold
    to models/delay_model.joblib. The 2025 test set is NOT touched here; it is
    used once in src/models/evaluate.py.
 
 Pipeline:
     categorical predictors -> one-hot; categories with fewer than
-        MIN_CATEGORY_SHARE of training flights (e.g. small routes) are grouped
-        into one "infrequent" column, and categories never seen in training
+        MIN_CATEGORY_FLIGHTS training flights (e.g. small routes) are grouped
+        into one "infrequent" column ("Other"), and categories never seen in training
         (e.g. a route new in 2025) fall into that same column
-    Distance, CRSElapsedTime -> standard scaling
-    IsWeekend -> passed through as 0/1
+    config.SCALED_PREDICTORS (Distance, CRSElapsedTime) -> standard scaling
+    config.BINARY_PREDICTORS (IsWeekend) -> passed through as 0/1
+The predictor lists live in src/config.py, so the final spec is changed there.
 
 Usage (from the repo root, after src.features.build_features):
     python -m src.models.train                 # full training data
@@ -46,18 +47,15 @@ from src.utils import ensure_dir, get_logger
 
 log = get_logger(__name__)
 
-SCALED_PREDICTORS = ["Distance", "CRSElapsedTime"]
-BINARY_PREDICTORS = ["IsWeekend"]
+# Categories with fewer training flights than this are grouped into "Other"
+MIN_CATEGORY_FLIGHTS = 1000
 
-# Categories seen in fewer than this share of training flights are grouped together.
-# 0.0001 of ~13 million training flights is about 1,300 flights over two years.
-MIN_CATEGORY_SHARE = 0.0001
+# Model selection inside the training years: fit on the earlier year(s), validate on the last
+SELECTION_FIT_YEARS = config.TRAIN_YEARS[:-1]   # 2023
+SELECTION_VALIDATE_YEAR = config.TRAIN_YEARS[-1]  # 2024
 
-# Time-ordered hold-out inside the training years, used only for model selection
-VALIDATION_START = "2024-10-01"
-
-# Candidates compared on the hold-out
-CANDIDATE_C = [0.1, 1.0]
+# Candidates compared on 2024
+CANDIDATE_C = [0.01, 0.1, 1.0]
 CANDIDATE_CLASS_WEIGHT = [None, "balanced"]
 DEFAULT_PARAMS = {"C": 1.0, "class_weight": None}
 
@@ -89,15 +87,16 @@ def build_pipeline(C=1.0, class_weight=None):
         ("labels", FunctionTransformer(as_categories, feature_names_out="one-to-one")),
         ("onehot", OneHotEncoder(
             handle_unknown="infrequent_if_exist",
-            min_frequency=MIN_CATEGORY_SHARE,
+            min_frequency=MIN_CATEGORY_FLIGHTS,
             sparse_output=True,
         )),
     ])
-    preprocess = ColumnTransformer([
-        ("cat", categorical, config.CATEGORICAL_PREDICTORS),
-        ("num", StandardScaler(), SCALED_PREDICTORS),
-        ("bin", "passthrough", BINARY_PREDICTORS),
-    ])
+    blocks = [("cat", categorical, config.CATEGORICAL_PREDICTORS)]
+    if config.SCALED_PREDICTORS:
+        blocks.append(("num", StandardScaler(), config.SCALED_PREDICTORS))
+    if config.BINARY_PREDICTORS:
+        blocks.append(("bin", "passthrough", config.BINARY_PREDICTORS))
+    preprocess = ColumnTransformer(blocks)
     model = LogisticRegression(
         C=C, class_weight=class_weight, solver="lbfgs", max_iter=1000,
     )
@@ -122,16 +121,17 @@ def best_f1_threshold(y_true, proba):
 
 
 def select_model(df, candidates):
-    """Fit each candidate on the earlier months and score it on Oct-Dec 2024."""
-    is_val = df["FlightDate"] >= pd.Timestamp(VALIDATION_START)
-    fit_part, val_part = df[~is_val], df[is_val]
+    """Fit each candidate on 2023 and score it on 2024."""
+    fit_part = df[df["Year"].isin(SELECTION_FIT_YEARS)]
+    val_part = df[df["Year"] == SELECTION_VALIDATE_YEAR]
     if fit_part.empty or val_part.empty or val_part[config.TARGET].nunique() < 2:
-        raise ValueError(f"Model selection needs flights before and after {VALIDATION_START}")
+        raise ValueError(f"Model selection needs flights from {SELECTION_FIT_YEARS} "
+                         f"and {SELECTION_VALIDATE_YEAR}")
 
     X_fit, y_fit = fit_part[config.PREDICTORS], fit_part[config.TARGET]
     X_val, y_val = val_part[config.PREDICTORS], val_part[config.TARGET]
-    log.info("Model selection: fit on %d flights, hold-out %d flights (from %s)",
-             len(fit_part), len(val_part), VALIDATION_START)
+    log.info("Model selection: fit on %s (%d flights), validate on %s (%d flights)",
+             SELECTION_FIT_YEARS, len(fit_part), SELECTION_VALIDATE_YEAR, len(val_part))
 
     results = []
     for params in candidates:
@@ -154,7 +154,7 @@ def select_model(df, candidates):
     near_top = [r for r in results if r["roc_auc"] >= top_auc - AUC_TIE]
     unweighted = [r for r in near_top if r["class_weight"] is None]
     chosen = max(unweighted or near_top, key=lambda r: r["roc_auc"])
-    return chosen, results, {"fit_rows": len(fit_part), "holdout_rows": len(val_part)}
+    return chosen, results, {"fit_rows": len(fit_part), "validate_rows": len(val_part)}
 
 
 def coefficient_count(pipe):
@@ -179,7 +179,8 @@ def train(train_path=None, model_path=None, metrics_path=None, sample=None, tuni
         chosen, results, sizes = select_model(df, candidates)
         params = {"C": chosen["C"], "class_weight": chosen["class_weight"]}
         threshold = chosen["threshold"]
-        selection = {"validation_start": VALIDATION_START, **sizes,
+        selection = {"fit_years": SELECTION_FIT_YEARS, "validate_year": SELECTION_VALIDATE_YEAR,
+                     **sizes,
                      "candidates": results, "chosen": params}
         log.info("Chosen: C=%s class_weight=%s, threshold %.3f",
                  params["C"], params["class_weight"], threshold)
@@ -209,10 +210,10 @@ def train(train_path=None, model_path=None, metrics_path=None, sample=None, tuni
         "train_late_rate": late_rate,
         "predictors": config.PREDICTORS,
         "categorical_predictors": config.CATEGORICAL_PREDICTORS,
-        "min_category_share": MIN_CATEGORY_SHARE,
+        "min_category_flights": MIN_CATEGORY_FLIGHTS,
         "params": params,
         "threshold": threshold,
-        "threshold_rule": "max F1 on the Oct-Dec 2024 hold-out" if tuning else "default 0.5",
+        "threshold_rule": f"max F1 on {SELECTION_VALIDATE_YEAR}" if tuning else "default 0.5",
         "coefficients": coefficient_count(pipe),
         "selection": selection,
     }

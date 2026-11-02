@@ -89,6 +89,7 @@ def odds_ratio_table(pipe):
 def results_by_group(test, proba, columns=GROUP_COLUMNS):
     """Actual vs predicted late rate (and ROC AUC) within each airline, month, and hour."""
     rows = []
+    columns = [c for c in columns if c in test]  # skip any dropped from the final spec
     frame = test[columns + [config.TARGET]].copy()
     frame["predicted"] = proba
     for col in columns:

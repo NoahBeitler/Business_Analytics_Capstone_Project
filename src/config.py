@@ -58,7 +58,9 @@ TARGET = "ArrDel15"
 CATEGORICAL_PREDICTORS = [
     "Reporting_Airline", "Origin", "Dest", "Route", "Month", "DayOfWeek", "DepHour", "ArrHour",
 ]
-NUMERIC_PREDICTORS = ["Distance", "CRSElapsedTime", "IsWeekend"]
+SCALED_PREDICTORS = ["Distance", "CRSElapsedTime"]  # standard-scaled in the model
+BINARY_PREDICTORS = ["IsWeekend"]                    # 0/1, passed through as is
+NUMERIC_PREDICTORS = SCALED_PREDICTORS + BINARY_PREDICTORS
 PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
 
 # Known only after the flight happens: must never be used as predictors

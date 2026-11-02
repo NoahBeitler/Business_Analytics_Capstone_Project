@@ -75,7 +75,9 @@ def unknown_values(flights_input, bundle):
     known = bundle["frequent_categories"]
     notes = {}
     for col in ("Reporting_Airline", "Origin", "Dest", "Route"):
-        values = set(flights_input[col].astype(str)) - set(known.get(col, []))
+        if col not in known or col not in flights_input:
+            continue  # not a predictor in the current model spec
+        values = set(flights_input[col].astype(str)) - set(known[col])
         if values:
             notes[col] = sorted(values)
     return notes
@@ -118,4 +120,4 @@ def predict_one(airline, origin, dest, flight_date, crs_dep_time, crs_arr_time,
 def known_options(model_path=DEFAULT_MODEL_PATH):
     """Airlines and airports the model knows well, for dashboard dropdowns."""
     known = load_model(model_path)["frequent_categories"]
-    return {col: sorted(known[col]) for col in ("Reporting_Airline", "Origin", "Dest")}
+    return {col: sorted(known[col]) for col in ("Reporting_Airline", "Origin", "Dest") if col in known}

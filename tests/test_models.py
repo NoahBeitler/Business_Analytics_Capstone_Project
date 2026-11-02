@@ -12,6 +12,7 @@ from src import config
 from src.features.build_features import add_predictors
 from src.models import predict
 from src.models.evaluate import calibration_table, classification_metrics, evaluate
+from src.models import train as train_module
 from src.models.train import as_categories, best_f1_threshold, build_pipeline, train
 
 AIRLINES = ["AA", "DL", "UA", "WN"]
@@ -45,8 +46,13 @@ def synthetic_model_table(n=4000, seed=0):
 
 
 @pytest.fixture
-def model_files(tmp_path):
-    """Write synthetic train (2023-2024) and test (2025) tables, then train a model."""
+def model_files(tmp_path, monkeypatch):
+    """Write synthetic train (2023-2024) and test (2025) tables, then train a model.
+
+    The synthetic data has only ~1,300 flights per year, so the 1,000-flight
+    minimum for a category is lowered to 10 here.
+    """
+    monkeypatch.setattr(train_module, "MIN_CATEGORY_FLIGHTS", 10)
     df = synthetic_model_table()
     train_df = df[df["Year"].isin(config.TRAIN_YEARS)]
     test_df = df[df["Year"].isin(config.TEST_YEARS)]
@@ -72,7 +78,7 @@ def test_as_categories_uses_text_labels():
 
 
 def test_pipeline_uses_only_predictors():
-    df = synthetic_model_table(n=500)
+    df = synthetic_model_table(n=500)  # few flights: every category is grouped as "Other"
     pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
     names = pipe.named_steps["preprocess"].get_feature_names_out()
     for leak in config.LEAKAGE_COLUMNS:
@@ -89,7 +95,7 @@ def test_best_f1_threshold_is_a_probability():
 def test_train_saves_model_and_selection(model_files):
     info = json.loads(model_files["metrics"].read_text())["training"]
     assert info["train_years"] == config.TRAIN_YEARS
-    assert len(info["selection"]["candidates"]) == 4
+    assert len(info["selection"]["candidates"]) == 6
     assert {"C", "class_weight"} <= set(info["selection"]["chosen"])
     assert 0 < info["threshold"] < 1
 
@@ -149,8 +155,27 @@ def test_evening_flights_score_higher_than_morning(model_files):
     assert proba.iloc[1] > proba.iloc[0]
 
 
+def test_rare_categories_are_grouped(monkeypatch):
+    monkeypatch.setattr(train_module, "MIN_CATEGORY_FLIGHTS", 50)
+    df = synthetic_model_table(n=600)
+    pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
+    names = list(pipe.named_steps["preprocess"].get_feature_names_out())
+    assert "cat__Route_infrequent_sklearn" in names  # ~36 routes with ~17 flights each
+    assert "cat__Reporting_Airline_WN" in names      # ~150 flights: kept
+
+
 def test_predict_rejects_bad_times(model_files):
     with pytest.raises(ValueError, match="hhmm"):
         predict.predict_one("DL", "ATL", "BOS", "2025-05-06", crs_dep_time=1275,
                             crs_arr_time=1400, crs_elapsed_time=120, distance=946,
                             model_path=model_files["model"])
+
+
+def test_dropping_a_predictor_only_needs_config(monkeypatch):
+    """The final spec may drop IsWeekend (it duplicates DayOfWeek); only config.py changes."""
+    monkeypatch.setattr(config, "BINARY_PREDICTORS", [])
+    monkeypatch.setattr(config, "PREDICTORS", [p for p in config.PREDICTORS if p != "IsWeekend"])
+    df = synthetic_model_table(n=500)
+    pipe = build_pipeline().fit(df[config.PREDICTORS], df[config.TARGET])
+    names = pipe.named_steps["preprocess"].get_feature_names_out()
+    assert not any("IsWeekend" in name for name in names)
