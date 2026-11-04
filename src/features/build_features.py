@@ -25,6 +25,10 @@ from src.utils import get_logger, hhmm_to_hour
 log = get_logger(__name__)
 
 ID_COLUMNS = ["FlightDate", "Year"]  # kept to identify rows, not used as predictors
+# Generated schedule columns kept in the model tables for analysis only (e.g. checking
+# what the model misses by not knowing the departure hour). Not predictors unless
+# they are also listed in config.PREDICTORS.
+ANALYSIS_COLUMNS = ["DepHour", "ArrHour", "IsWeekend", "Route"]
 
 
 def add_predictors(df):
@@ -39,7 +43,8 @@ def add_predictors(df):
 
 def make_model_table(df):
     """Keep flights with a valid response and only the model columns."""
-    model = df.loc[df[config.TARGET].notna(), ID_COLUMNS + config.PREDICTORS + [config.TARGET]]
+    extra = [c for c in ANALYSIS_COLUMNS if c in df.columns and c not in config.PREDICTORS]
+    model = df.loc[df[config.TARGET].notna(), ID_COLUMNS + config.PREDICTORS + extra + [config.TARGET]]
 
     leaked = set(model.columns) & set(config.LEAKAGE_COLUMNS)
     assert not leaked, f"After-the-fact columns must not be predictors: {leaked}"

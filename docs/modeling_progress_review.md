@@ -68,8 +68,7 @@ Cancelled and diverted flights (about 340,000) have no arrival delay, so they ar
 | `src/data/download_bts.py`, `load.py`, `clean.py`, `validate.py` | Download, combine, clean, and validate the 36 monthly BTS files |
 | `src/features/build_features.py` | Build the model tables and the time-based train/test split |
 | `src/config.py` | Predictors, variable types, years, and leakage rules in one place |
-| `notebooks/06_modeling.ipynb` | Step 1 (7 simple regressions) and Step 2 (all 7 combined), with odds-ratio tables |
-| `notebooks/06c_model_interpretation.ipynb` | Odds ratios of the combined model, calibration, and error analysis (charts in `reports/figures/`) |
+| `notebooks/06_modeling.ipynb` | **One group notebook** on every flight, using the same pipeline and settings as the scripts: Step 1 (7 simple regressions), Step 2 (all 7 combined), predictor checks, odds ratios in plain language, calibration, error analysis, departure-hour check, and the final 2025 test (charts in `reports/figures/`) |
 | `src/models/univariate.py` | The 8 models (7 single-predictor + all combined) on the full data, fit 2023 → check 2024 |
 | `src/models/train.py` | Tunes and fits the final model on 2023–2024 |
 | `src/models/evaluate.py` | Tests the final model once on 2025 against the baseline |
@@ -80,7 +79,7 @@ To reproduce: `python -m src.models.univariate`, `python -m src.models.train`, `
 
 ### Step 1: one predictor at a time (models 1–7)
 
-Each model fitted on **all 6,743,403 flights from 2023** and scored on **all 6,965,247 flights from 2024** (`src/models/univariate.py`). McFadden R² comes from the 1,000,000-flight 2023 sample in `notebooks/06_modeling.ipynb`. Every predictor is statistically significant (likelihood-ratio p < 0.001), but with millions of flights the size of the effect matters more than the p-value.
+Each model fitted on **all 6,743,403 flights from 2023** and scored on **all 6,965,247 flights from 2024** (`src/models/univariate.py`). McFadden R² comes from an earlier 1,000,000-flight 2023 sample; the group notebook `notebooks/06_modeling.ipynb` recomputes it on every flight. Every predictor is statistically significant (likelihood-ratio p < 0.001), but with millions of flights the size of the effect matters more than the p-value.
 
 | Model | Predictor | Type | Coefficients | McFadden R² | ROC AUC 2024 | Brier 2024 |
 |-------|-----------|------|--------------|-------------|--------------|------------|

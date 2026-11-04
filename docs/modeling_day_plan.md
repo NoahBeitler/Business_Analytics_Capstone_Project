@@ -2,7 +2,9 @@
 
 **Goal for today:** run the logistic regression for `ArrDel15` (arrived 15+ minutes late) on our 2023–2024 training data, evaluate it on 2025, and understand what it says. Model rules are in [PROJECT_PLAN.md](../PROJECT_PLAN.md), sections 4.2–4.5.
 
-Everyone works directly on `main` (no other branches). Each person works in **their own file**, so nobody edits the same thing and pulls don't conflict.
+Everyone works directly on `main` (no other branches). > **Update:** the modeling notebooks are now combined into one group notebook, `notebooks/06_modeling.ipynb`, so everyone trains and tests on the same flights, split, model, and settings. Each person's work is a section of it (Nadav: sections 1–3 and 8, Kobi: section 4, Ron: sections 5–7). The file names below are from the original plan.
+
+Each person works in **their own file**, so nobody edits the same thing and pulls don't conflict.
 
 | Person | Job | Your file |
 |--------|-----|-----------|

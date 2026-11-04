@@ -40,3 +40,10 @@ def test_time_based_split(flights):
     train, test = split_train_test(make_model_table(add_predictors(flights)))
     assert set(train["Year"]) <= {2023, 2024}
     assert set(test["Year"]) == {2025}
+
+
+def test_model_table_keeps_analysis_columns(flights):
+    """DepHour etc. stay in the model tables for analysis, but are not predictors."""
+    model = make_model_table(add_predictors(flights))
+    assert {"DepHour", "ArrHour", "IsWeekend", "Route"} <= set(model.columns)
+    assert not {"DepHour", "ArrHour", "IsWeekend", "Route"} & set(config.PREDICTORS)
