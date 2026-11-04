@@ -69,6 +69,7 @@ Cancelled and diverted flights (about 340,000) have no arrival delay, so they ar
 | `src/features/build_features.py` | Build the model tables and the time-based train/test split |
 | `src/config.py` | Predictors, variable types, years, and leakage rules in one place |
 | `notebooks/06_modeling.ipynb` | Step 1 (7 simple regressions) and Step 2 (all 7 combined), with odds-ratio tables |
+| `notebooks/06c_model_interpretation.ipynb` | Odds ratios of the combined model, calibration, and error analysis (charts in `reports/figures/`) |
 | `src/models/univariate.py` | The 8 models (7 single-predictor + all combined) on the full data, fit 2023 → check 2024 |
 | `src/models/train.py` | Tunes and fits the final model on 2023–2024 |
 | `src/models/evaluate.py` | Tests the final model once on 2025 against the baseline |
@@ -101,7 +102,21 @@ No single schedule variable explains much alone (all R² near 0.01, AUC 0.52–0
 - **Departure airport** (vs Atlanta): Fort Lauderdale 1.92, Orlando 1.74, Miami 1.71, Las Vegas 1.64.
 - **Distance** 1.015 per 100 miles; **scheduled flight time** 1.066 per hour.
 
-### Step 2: all 7 predictors combined (model 8), final test on 2025
+### Step 2: all 7 predictors combined (model 8)
+
+**Checked on 2024** (same 1M / 500k samples as Step 1):
+
+| Measure | Model 8 | Best single predictor (Month) | Baseline |
+|---------|---------|-------------------------------|----------|
+| ROC AUC | **0.595** | 0.553 | 0.500 |
+| PR AUC | **0.271** | | 0.209 |
+| Brier score | **0.163** | | 0.165 |
+
+**Largest effects with all 7 predictors held fixed (odds ratios):** July 2.20 and June 2.02 compared with October; Hawaiian 1.68 and Frontier 1.47 compared with Southwest; Republic 0.52, Endeavor 0.62, and Delta 0.71; flights leaving Honolulu 0.50 compared with Atlanta. `Distance` and `CRSElapsedTime` are almost the same variable (correlation 0.983) and together have almost no effect (odds ratio 1.01 for a trip 500 miles longer).
+
+**Calibration:** in every tenth of flights ranked by predicted risk, predicted and actual late rates are within 3.7 percentage points. The riskiest tenth is late 2.5 times as often as the safest tenth (31.7% vs 12.8%). The model is worst in May (under-predicts by 8.5 points) and December (6.1 points), and over-predicts Hawaiian by 8.5 points.
+
+**Final test on 2025** (model 8 refitted on all 13.7 million flights from 2023–2024, tested once):
 
 | Measure (2025 test, 6,879,484 flights) | Model 8 | Baseline |
 |----------------------------------------|---------|----------|
@@ -111,20 +126,18 @@ No single schedule variable explains much alone (all R² near 0.01, AUC 0.52–0
 
 At the chosen threshold (flag a flight as high risk if its predicted probability is ≥ 16.8%): precision 0.246, recall 0.736, F1 0.369.
 
-Full-data results for 2023 → 2024 and the chosen settings are in `models/variable_by_variable.csv` and `models/model_metrics.json`: model 8 AUC on 2024 = ______, chosen C = ______, class weight = ______.
-
 ### What the results mean so far
 
-- Combining the 7 predictors beats every single predictor and the baseline, and the result holds on 2025, a year the model never saw.
+- Combining the 7 predictors beats every single predictor (2024 AUC 0.595 vs 0.553 for month alone) and the baseline, and still beats the baseline on 2025, a year the model never saw.
 - The model is **modest** (AUC 0.574). That is expected for schedule-only predictors: weather, air-traffic control, and a late incoming aircraft cause many delays and are not known in advance. 2025 was also a worse year (22.3% late vs about 20.7%), which the model slightly under-predicts.
 - At this stage the model is most useful for **identifying risky parts of the schedule** (low-cost carriers, summer months, Florida and Las Vegas airports, Fridays and Sundays) rather than predicting individual flights. Its precision (25%) is only a little above the 22% late rate.
-- **We also tested scheduled departure and arrival hour** (built from the scheduled times). They were the strongest single predictors (AUC 0.62 on 2024; flights after 5 pm have about 3.3–3.7 times the odds of arriving late compared with 6 am departures), but they are not in the current 7-predictor model.
+- **The biggest gap is time of day.** The 7-predictor model predicts about 20% late at every hour, but actual late rates rise from 9.2% at 5 am to 30.5% at 8 pm. Scheduled departure hour (known when the schedule is made) was the strongest single predictor (AUC 0.62 on 2024), and adding it to model 8 raises the 2024 ROC AUC from 0.595 to 0.651 and lowers the Brier score from 0.163 to 0.158.
 
 ### Next steps
 
-1. Decide whether to add scheduled departure hour as an 8th predictor. It is the most actionable lever for schedulers and should raise the AUC.
-2. Calibration check and error analysis by airline, month, and day of week (`models/calibration.csv`, `models/results_by_group.csv`).
-3. Plain-language interpretation of the combined model's odds ratios for the scheduling recommendations.
+1. Decide whether to add scheduled departure hour as an 8th predictor (AUC 0.595 → 0.651 on 2024), or report it as the main limitation. It is also the most actionable lever for schedulers.
+2. Consider dropping one of `Distance` / `CRSElapsedTime`, which carry the same information.
+3. Turn the odds ratios into plain-language scheduling recommendations.
 4. Dashboard pages (route, airport, time of day, delay reasons, delay-risk predictor).
 
 ---
