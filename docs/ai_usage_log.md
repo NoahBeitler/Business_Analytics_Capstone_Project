@@ -12,6 +12,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-10-28 | Nadav | Claude Code | Created the Excel sample of transformed flights and explained the 110 vs. 109 column count | `docs/BTS_Predictor_Sample_2023-2025.xlsx`, `src/data/export_sample_excel.py` |
 | 2026-11-02 | Noach | Claude Code | Wrote the model code (training with model selection, evaluation against the baseline, prediction for the dashboard) and its tests | `src/models/train.py`, `src/models/evaluate.py`, `src/models/predict.py`, `tests/test_models.py` |
 | 2026-11-02 | Noach | Claude Code | Wrote the one-variable-at-a-time and step-by-step combined logistic regression comparison and its tests | `src/models/univariate.py`, `tests/test_univariate.py` |
+| 2026-11-04 | Ron | Claude Code | Wrote and ran the model interpretation notebook (odds ratios, calibration, error analysis, departure-hour check) and drafted the individual update | `notebooks/06c_model_interpretation.ipynb`, `reports/figures/06c_*.html`, `docs/individual_updates/ron/2026-11-04_update.md` |
 
 ## TODO
 
