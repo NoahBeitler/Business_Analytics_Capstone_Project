@@ -46,7 +46,7 @@ Cancelled and diverted flights (about 340,000) have no arrival delay, so they ar
 - Python with pandas and scikit-learn (`LogisticRegression`).
 - Qualitative predictors are turned into 0/1 dummy variables, with the most common category as the reference (Southwest for airlines, October for month, Friday for day of week, Atlanta for airports). Airports with very few flights are grouped into one "infrequent" category. Quantitative predictors are rescaled (per 100 miles, per hour).
 - **Time-based split:** models are fitted on earlier flights and checked on later flights. Step 1 and the tuning of model 8 fit on 2023 and check on 2024. The final model 8 is fitted on 2023–2024 and tested once on 2025.
-- **Tuning model 8:** six versions compared on 2023 → 2024 (regularization C = 0.01, 0.1, 1, each with and without balanced class weights); the best by AUC was refitted on all of 2023–2024. The probability threshold for "high risk" was chosen to maximize F1 on 2024.
+- **Tuning model 8:** six versions compared on 2023 → 2024 (regularization C = 0.01, 0.1, 1, each with and without balanced class weights); the best by AUC was refitted on all of 2023–2024, preferring the unweighted model when AUCs are within 0.001 because its probabilities match real delay rates. The probability threshold for "high risk" was chosen to maximize F1 on 2024.
 - **Measures:** ROC AUC (ranking, 0.5 = coin flip), PR AUC, Brier score (accuracy of the probabilities; lower is better), McFadden R², likelihood-ratio test, and precision / recall / F1 at the threshold.
 
 ## c. Why we took these steps
@@ -80,17 +80,17 @@ To reproduce: `python -m src.models.univariate`, `python -m src.models.train`, `
 
 ### Step 1: one predictor at a time (models 1–7)
 
-Fitted on 1,000,000 flights from 2023, checked on 500,000 flights from 2024. Every predictor is statistically significant (likelihood-ratio p < 0.001), but with a million flights the size of the effect matters more than the p-value.
+Each model fitted on **all 6,743,403 flights from 2023** and scored on **all 6,965,247 flights from 2024** (`src/models/univariate.py`). McFadden R² comes from the 1,000,000-flight 2023 sample in `notebooks/06_modeling.ipynb`. Every predictor is statistically significant (likelihood-ratio p < 0.001), but with millions of flights the size of the effect matters more than the p-value.
 
-| Model | Predictor | Coefficients | McFadden R² | AUC 2023 | AUC 2024 |
-|-------|-----------|--------------|-------------|----------|----------|
-| 1 | Month | 11 | 0.0122 | 0.578 | 0.553 |
-| 2 | Reporting_Airline | 14 | 0.0123 | 0.575 | 0.550 |
-| 3 | Origin | 279 | 0.0081 | 0.563 | 0.545 |
-| 4 | DayOfWeek | 6 | 0.0018 | 0.530 | 0.531 |
-| 5 | Dest | 280 | 0.0055 | 0.551 | 0.531 |
-| 6 | Distance | 1 | 0.0013 | 0.532 | 0.518 |
-| 7 | CRSElapsedTime | 1 | 0.0010 | 0.527 | 0.516 |
+| Model | Predictor | Type | Coefficients | McFadden R² | ROC AUC 2024 | Brier 2024 |
+|-------|-----------|------|--------------|-------------|--------------|------------|
+| 1 | Month | Qualitative | 11 | 0.0122 | 0.557 | 0.1637 |
+| 2 | Reporting_Airline | Qualitative | 14 | 0.0123 | 0.550 | 0.1644 |
+| 3 | Origin | Qualitative | 279 | 0.0081 | 0.546 | 0.1643 |
+| 4 | Dest | Qualitative | 280 | 0.0055 | 0.532 | 0.1647 |
+| 5 | DayOfWeek | Qualitative | 6 | 0.0018 | 0.530 | 0.1645 |
+| 6 | Distance | Quantitative | 1 | 0.0013 | 0.517 | 0.1649 |
+| 7 | CRSElapsedTime | Quantitative | 1 | 0.0010 | 0.515 | 0.1649 |
 
 No single schedule variable explains much alone (all R² near 0.01, AUC 0.52–0.55); season (month) and airline matter most.
 
@@ -104,13 +104,26 @@ No single schedule variable explains much alone (all R² near 0.01, AUC 0.52–0
 
 ### Step 2: all 7 predictors combined (model 8)
 
-**Checked on 2024** (same 1M / 500k samples as Step 1):
+**Checked on 2024** (fitted on all 2023 flights, scored on all 2024 flights):
 
-| Measure | Model 8 | Best single predictor (Month) | Baseline |
-|---------|---------|-------------------------------|----------|
-| ROC AUC | **0.595** | 0.553 | 0.500 |
-| PR AUC | **0.271** | | 0.209 |
-| Brier score | **0.163** | | 0.165 |
+| Measure | Model 8 (all 7) | Best single predictor (Month) | Baseline |
+|---------|-----------------|-------------------------------|----------|
+| ROC AUC | **0.597** | 0.557 | 0.500 |
+
+On Ron's 1M / 500k samples model 8 gave the same picture (ROC AUC 0.595, PR AUC 0.271 vs 0.209 for the baseline, Brier 0.163 vs 0.165).
+
+**Tuning (2023 → 2024, full data):**
+
+| C | Class weight | ROC AUC | Log loss | Best F1 (threshold) |
+|---|--------------|---------|----------|---------------------|
+| 0.01 | none | 0.5968 | 0.5032 | 0.362 (0.168) |
+| **0.1** | **none** | **0.5969** | **0.5033** | **0.362 (0.168)** |
+| 1 | none | 0.5967 | 0.5033 | 0.362 (0.168) |
+| 0.01 | balanced | 0.5972 | 0.6728 | 0.363 (0.440) |
+| 0.1 | balanced | 0.5973 | 0.6726 | 0.363 (0.441) |
+| 1 | balanced | 0.5971 | 0.6729 | 0.363 (0.439) |
+
+All six versions rank flights almost identically (AUC within 0.0006), so the settings barely matter. Balanced class weights give no real gain in AUC or F1 but make the probabilities much worse (log loss 0.673 vs 0.503), so we kept the **unweighted model with C = 0.1** and a high-risk threshold of 0.168. The final model has 658 coefficients and was fitted on all 13,708,650 flights from 2023–2024.
 
 **Largest effects with all 7 predictors held fixed (odds ratios):** July 2.20 and June 2.02 compared with October; Hawaiian 1.68 and Frontier 1.47 compared with Southwest; Republic 0.52, Endeavor 0.62, and Delta 0.71; flights leaving Honolulu 0.50 compared with Atlanta. `Distance` and `CRSElapsedTime` are almost the same variable (correlation 0.983) and together have almost no effect (odds ratio 1.01 for a trip 500 miles longer).
 
@@ -128,10 +141,10 @@ At the chosen threshold (flag a flight as high risk if its predicted probability
 
 ### What the results mean so far
 
-- Combining the 7 predictors beats every single predictor (2024 AUC 0.595 vs 0.553 for month alone) and the baseline, and still beats the baseline on 2025, a year the model never saw.
+- Combining the 7 predictors beats every single predictor (2024 AUC 0.597 vs 0.557 for month alone) and the baseline, and still beats the baseline on 2025, a year the model never saw.
 - The model is **modest** (AUC 0.574). That is expected for schedule-only predictors: weather, air-traffic control, and a late incoming aircraft cause many delays and are not known in advance. 2025 was also a worse year (22.3% late vs about 20.7%), which the model slightly under-predicts.
 - At this stage the model is most useful for **identifying risky parts of the schedule** (low-cost carriers, summer months, Florida and Las Vegas airports, Fridays and Sundays) rather than predicting individual flights. Its precision (25%) is only a little above the 22% late rate.
-- **The biggest gap is time of day.** The 7-predictor model predicts about 20% late at every hour, but actual late rates rise from 9.2% at 5 am to 30.5% at 8 pm. Scheduled departure hour (known when the schedule is made) was the strongest single predictor (AUC 0.62 on 2024), and adding it to model 8 raises the 2024 ROC AUC from 0.595 to 0.651 and lowers the Brier score from 0.163 to 0.158.
+- **The biggest gap is time of day.** The 7-predictor model predicts about 20% late at every hour, but actual late rates rise from 9.2% at 5 am to 30.5% at 8 pm. Scheduled departure hour (known when the schedule is made) was the strongest single predictor (AUC 0.62 on 2024), and adding it to model 8 raises the 2024 ROC AUC from 0.595 to 0.651 (on the 1M / 500k samples) and lowers the Brier score from 0.163 to 0.158.
 
 ### Next steps
 
