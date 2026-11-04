@@ -46,7 +46,8 @@ Cancelled and diverted flights (340,445) have no arrival delay, so they are excl
 **Method**
 
 - Python (pandas, scikit-learn, SciPy). Each qualitative predictor becomes 0/1 dummy variables, with its most common category as the reference. Airports with fewer than 1,000 flights in 2023 are grouped into one "infrequent" dummy, leaving 232 origin and 232 destination dummies.
-- **Statistical regressions (models 1–8):** plain maximum-likelihood logistic regression (no penalty), fitted with Newton's method on all 6.7 million 2023 flights. Standard errors come from the inverse information matrix, exactly as in a statistics package; our test confirms the coefficients, standard errors, and p-values match `statsmodels` to six significant digits.
+- **Statistical regressions (models 1–8):** plain maximum-likelihood logistic regression (no penalty), fitted with Newton's method on all 6.7 million 2023 flights. Standard errors come from the inverse information matrix, exactly as in a statistics package; our test confirms the coefficients, standard errors, and p-values match `statsmodels` to six significant digits, and a team member independently reran model 8 and got the same log-likelihood, coefficients, and AUC.
+- **Two versions of model 8, clearly labeled:** the *textbook* model 8 (no penalty, fit 2023, checked 2024) gives the coefficient table and statistical tests; the *final* model 8 (C = 0.1, fit on 2023–2024) is the one tested on 2025 and interpreted. They give the same picture.
 - **Time-based split:** fit on 2023, check on 2024; the final model is fitted on 2023–2024 and tested once on 2025.
 - **Tuning the final model:** six versions compared on 2023 → 2024 (regularization C = 0.01, 0.1, 1, each with and without balanced class weights). The probability threshold for "high risk" maximizes F1 on 2024.
 - **Measures:** McFadden R², likelihood-ratio χ², AIC/BIC (fit); ROC AUC (ranking, 0.5 = coin flip), PR AUC, Brier score (accuracy of the probabilities, lower is better), precision / recall / F1 (prediction).
@@ -72,6 +73,7 @@ Cancelled and diverted flights (340,445) have no arrival delay, so they are excl
 | `src/config.py` | Predictors, variable types, years, and leakage rules in one place |
 | `src/models/logistic_regression.py` | **Models 1–8 with full statistical output** (coefficients, SE, z, p, CI, odds ratios, LR test, R², AIC, BIC) |
 | `src/models/univariate.py`, `train.py`, `evaluate.py` | Model comparison on 2024, tuning and final fit on 2023–2024, the one test on 2025 |
+| `docs/individual_updates/ron/dephour_lr_test.py` | Likelihood-ratio test of adding departure hour to model 8 |
 | `notebooks/06_modeling.ipynb` | **One group notebook** with every step on every flight: models 1–8, predictor checks, plain-language odds ratios, calibration, error analysis, final 2025 test |
 | `tests/` | 39 automated tests |
 
@@ -124,7 +126,7 @@ Odds ratio vs the reference category, other 6 predictors held fixed, with 95% co
 | CRSElapsedTime | per hour | −0.597 (0.009) | 0.55 [0.54, 0.56] |
 
 - With 6.7 million flights almost every effect is statistically significant; 87 of the 497 coefficients are not (p ≥ 0.05), mostly small airports and Sunday.
-- **`Distance` and `CRSElapsedTime` change sign when combined** (alone: 1.015 per 100 miles and 1.066 per hour). They are almost the same variable (correlation 0.983), so the model splits their shared effect into large opposite coefficients; together a trip 500 miles (about an hour) longer has an odds ratio of about 1.0. One of the two should be dropped.
+- **`Distance` and `CRSElapsedTime` change sign when combined** (alone: 1.015 per 100 miles and 1.066 per hour). They are almost the same variable (correlation 0.983), so the model splits their shared effect into large opposite coefficients; together a trip 500 miles (about an hour) longer has an odds ratio of about 1.0. Dropping either one lowers the 2024 ROC AUC by only 0.0015, so one of the two should be dropped.
 - Some effects change when combined: Hawaiian Airlines goes from 1.12 alone to 1.72, because its low-delay Hawaiian airports are now held fixed.
 
 ### Final model: the one test on 2025
@@ -148,11 +150,22 @@ At the threshold: precision 0.246, recall 0.736, F1 0.369.
 - The combined model beats every single predictor and the baseline, and still beats the baseline on 2025, a year it never saw.
 - The model is **modest** (AUC 0.574 on 2025), which is expected for schedule-only predictors: weather, air-traffic control, and a late incoming aircraft cause many delays and are not known in advance.
 - It is most useful for **identifying risky parts of the schedule** (summer and early spring, low-cost and Hawaiian carriers, South Florida, New York, San Francisco and Las Vegas, Fridays) rather than predicting individual flights.
-- **The biggest gap is time of day.** The model predicts about 20–22% late at every hour, but actual 2025 late rates rise from 8.9% at 5 am to 32.6% at 7 pm. Adding scheduled departure hour (known when the schedule is made) raises the 2024 ROC AUC from 0.597 to 0.652 and lowers the Brier score from 0.162 to 0.157.
+- **The biggest gap is time of day.** The model predicts about 20–22% late at every hour, but actual 2025 late rates rise from 8.9% at 5 am to 32.6% at 7 pm. Scheduled departure hour is known when the schedule is made, so we tested adding it to model 8 (same 2023 fit, 2024 check):
+
+| | Model 8 | Model 8 + departure hour |
+|---|---|---|
+| Coefficients | 497 | 519 |
+| Log-likelihood | −3,309,023 | −3,216,331 |
+| McFadden R² | 0.0343 | **0.0613** |
+| AIC | 6,619,041 | **6,433,703** |
+| ROC AUC (2024) | 0.597 | **0.652** |
+| Brier (2024) | 0.1621 | **0.1569** |
+
+  The likelihood-ratio test of the nested models gives χ² = 185,383 with 22 degrees of freedom (p < 0.001), and AIC and BIC both prefer the model with departure hour. With the other 7 predictors held fixed, a 7 pm departure has **3.79 times** the odds of arriving late compared with a 6 am departure (95% CI 3.74–3.84), a 5 pm departure 3.61 times, and a noon departure 2.20 times.
 
 ### Next steps
 
-1. Decide whether to add scheduled departure hour as a predictor (AUC 0.597 → 0.652 on 2024), or report it as the main limitation. It is also the most actionable lever for schedulers.
+1. Decide whether to add scheduled departure hour as a predictor (likelihood-ratio test p < 0.001; AUC 0.597 → 0.652 on 2024), or report it as the main limitation. It is also the most actionable lever for schedulers.
 2. Drop one of `Distance` / `CRSElapsedTime`, which carry the same information.
 3. Turn the odds ratios into plain-language scheduling recommendations, and build the dashboard (route, airport, time of day, delay reasons, delay-risk predictor).
 
