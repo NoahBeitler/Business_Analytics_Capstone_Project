@@ -1,0 +1,27 @@
+{
+ "fit_year": 2023,
+ "check_year": 2024,
+ "fit_flights": 6743403,
+ "check_flights": 6965247,
+ "lr_chi2": 185382.75401084032,
+ "lr_df": 22,
+ "lr_p_value": 0.0,
+ "model_8": {
+  "coefficients": 497,
+  "log_likelihood": -3309022.678682939,
+  "mcfadden_r2": 0.03427217259518023,
+  "aic": 6619041.357365878,
+  "bic": 6625875.946841182,
+  "auc_check": 0.5972126030501583,
+  "brier_check": 0.16206759428446246
+ },
+ "model_8_plus_dephour": {
+  "coefficients": 519,
+  "log_likelihood": -3216331.301677519,
+  "mcfadden_r2": 0.06132385849363842,
+  "aic": 6433702.603355038,
+  "bic": 6440839.122485877,
+  "auc_check": 0.6516214319632156,
+  "brier_check": 0.15689127751282056
+ }
+}
