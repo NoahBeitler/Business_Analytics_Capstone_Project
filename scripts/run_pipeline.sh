@@ -29,6 +29,10 @@ echo "6/8 Logistic regression on each variable alone, then all variables combine
 echo "    -> models/variable_by_variable.csv (add --sample 0.2 to run faster)"
 python -m src.models.univariate
 
+echo "    Full regression tables (standard errors, p-values, confidence intervals):"
+echo "    python -m src.models.logistic_regression -> models/logistic_regression/"
+python -m src.models.logistic_regression
+
 echo "7/8 Train the logistic regression on 2023-2024 -> models/delay_model.joblib"
 echo "    (add --sample 0.25 on laptops with less than 16 GB of RAM)"
 python -m src.models.train

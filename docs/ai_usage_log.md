@@ -15,6 +15,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-04 | Noach | Claude Code | Drafted the group's statistical-modeling project review from our model outputs | `docs/modeling_progress_review.md` |
 | 2026-11-04 | Ron | Claude Code | Wrote and ran the model interpretation notebook (odds ratios, calibration, error analysis, departure-hour check) and drafted the individual update | `notebooks/06c_model_interpretation.ipynb`, `reports/figures/06c_*.html`, `docs/individual_updates/ron/2026-11-04_update.md` |
 | 2026-11-04 | Noach | Claude Code | Combined the modeling notebooks into one group notebook (shared data, split, model, and settings; every flight) and kept DepHour/ArrHour/IsWeekend/Route in the model tables for analysis | `notebooks/06_modeling.ipynb`, `src/features/build_features.py`, `tests/test_features.py` |
+| 2026-11-04 | Noach | Claude Code | Wrote the full logistic regressions (coefficients, standard errors, z, p-values, confidence intervals, odds ratios, model statistics) for each predictor and all combined, checked against statsmodels | `src/models/logistic_regression.py`, `tests/test_logistic_regression.py` |
 
 ## TODO
 
