@@ -1,0 +1,26 @@
+﻿Measure,Final model,Baseline,Difference,
+ROC AUC (0.5 = coin flip),0.573855,0.5,0.073855,
+PR AUC,0.272796,0.223075,0.049721,
+Brier score (lower is better),0.17212,0.173573,-0.001453,
+Log loss (lower is better),0.528217,0.531552,-0.003334,
+At the threshold,Value,,,
+High-risk threshold,0.168438,,,
+Precision,0.246224,,,
+Recall,0.735745,,,
+F1,0.36897,,,
+Share of flights flagged high risk,0.666571,,,
+Confusion matrix,Predicted on time,Predicted late,,
+Actually on time,1888284,3456562,,
+Actually late,405535,1129103,,
+Risk tenth (1 = safest),Flights,Predicted late rate,Actual late rate,Gap (predicted - actual)
+1,687949,0.104284,0.155426,-0.051142
+2,687948,0.133846,0.178057,-0.044211
+3,687948,0.153575,0.190232,-0.036658
+4,687949,0.17131,0.199944,-0.028633
+5,687948,0.18867,0.21017,-0.0215
+6,687948,0.206521,0.221789,-0.015268
+7,687949,0.225938,0.23599,-0.010052
+8,687948,0.248983,0.251278,-0.002295
+9,687948,0.280057,0.272806,0.007252
+10,687949,0.343948,0.315055,0.028892
+"Source: models/model_metrics.json and models/calibration.csv (python -m src.models.train, python -m src.models.evaluate).",,,,

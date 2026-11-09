@@ -17,6 +17,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-04 | Noach | Claude Code | Combined the modeling notebooks into one group notebook (shared data, split, model, and settings; every flight) and kept DepHour/ArrHour/IsWeekend/Route in the model tables for analysis | `notebooks/06_modeling.ipynb`, `src/features/build_features.py`, `tests/test_features.py` |
 | 2026-11-04 | Noach | Claude Code | Wrote the full logistic regressions (coefficients, standard errors, z, p-values, confidence intervals, odds ratios, model statistics) for each predictor and all combined, checked against statsmodels | `src/models/logistic_regression.py`, `tests/test_logistic_regression.py` |
 | 2026-11-04 | Noach | Claude Code | Updated the group project review with the full-data regression results | `docs/modeling_progress_review.md` |
+| 2026-11-09 | Noach | Claude Code | Built the formatted results workbook and CSV tables from the model outputs | `reports/tables/` |
 
 ## TODO
 
