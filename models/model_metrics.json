@@ -1,0 +1,63 @@
+{
+  "target": "LateArrival",
+  "late_rule": "15+ min late, or 7.7%+ of the scheduled flight time on flights of 180+ min",
+  "training": {
+    "years": [
+      2023,
+      2024
+    ],
+    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + Distance + CRSElapsedTime",
+    "n_flights": 1370865,
+    "coefficients": 302,
+    "log_likelihood": -663959.7161584612,
+    "null_log_likelihood": -684886.1821821748,
+    "lr_chi2": 41852.932047427166,
+    "lr_p_value": 0.0,
+    "mcfadden_r2": 0.030554662319274617,
+    "aic": 1328525.4323169223,
+    "bic": 1332201.1109200062,
+    "newton_iterations": 5,
+    "late_rate": 0.19942299205246322
+  },
+  "test": {
+    "years": [
+      2025
+    ],
+    "flights": 687948,
+    "late_rate": 0.21612970747789076,
+    "model": {
+      "roc_auc": 0.5776614191345182,
+      "pr_auc": 0.26750230060304203,
+      "brier": 0.16804582873707,
+      "log_loss": 0.5188340539616492,
+      "threshold": 0.16525555826230587,
+      "precision": 0.24178086846218316,
+      "recall": 0.7178819794735214,
+      "f1": 0.36173147438982234,
+      "flagged_share": 0.6417200137219674,
+      "confusion_matrix": {
+        "true_negative": 204531,
+        "false_positive": 334731,
+        "false_negative": 41947,
+        "true_positive": 106739
+      }
+    },
+    "baseline": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.21612970747789076,
+      "brier": 0.16969677136371825,
+      "log_loss": 0.522822219619628,
+      "threshold": 0.16525555826230587,
+      "precision": 0.21612970747789076,
+      "recall": 1.0,
+      "f1": 0.3554385788767848,
+      "flagged_share": 1.0,
+      "confusion_matrix": {
+        "true_negative": 0,
+        "false_positive": 539262,
+        "false_negative": 0,
+        "true_positive": 148686
+      }
+    }
+  }
+}
