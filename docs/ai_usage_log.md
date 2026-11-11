@@ -20,6 +20,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-09 | Noach | Claude Code | Built the formatted results workbook and CSV tables from the model outputs | `reports/tables/` |
 | 2026-11-11 | Noach | Claude Code | Researched a "longer flight" definition (IATA), rebuilt the target as LateArrival (15 min, or 7.7% of scheduled time on 3+ hour flights), and simplified the model code into logit.py, run.py, predict.py with tests and a rebuilt group notebook | `src/config.py`, `src/features/build_features.py`, `src/models/`, `tests/test_models.py`, `notebooks/06_modeling.ipynb`, `models/archive_15min/` |
 | 2026-11-11 | Noach | Claude Code | Built the EDA notebook (late rate by every candidate predictor, hour x weekday, worst routes and airports, distance vs flight time correlation, new candidates: airport busyness and holidays, evidence table and predictor decisions) and the late-rate summary functions with tests | `notebooks/03_eda.ipynb`, `src/analysis/metrics.py`, `tests/test_metrics.py` |
+| 2026-11-11 | Ron | Claude Code | Rewrote the business question, client, and success criteria for the new client (a travel agency that books flights for its customers), after the team agreed to change it | `README.md`, `PROJECT_PLAN.md`, `docs/01_project_proposal.md` |
 
 ## TODO
 

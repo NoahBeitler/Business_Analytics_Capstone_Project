@@ -8,14 +8,14 @@ This is the single summary of what we are building, with what data, and how. Who
 
 ## 1. Objective
 
-**Business question:** Can an airline use historical flight data to identify problem areas in its schedule and make better scheduling decisions?
+**Business question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late, and warn them about risky ones?
 
-**Client:** A U.S. airline's operations and scheduling department.
+**Client:** A U.S. travel agency that books flights for its customers. (Changed on 2026-11-11 from an airline's scheduling department, by team decision.) The agency's customers benefit through the agency: fewer missed connections and disrupted trips.
 
 **What "success" looks like:**
-- A scheduler can open the dashboard and quickly see which airports, routes, times of day, and months have the worst delay and cancellation rates.
-- The model predicts late arrivals better than a simple baseline (higher ROC AUC than guessing), and its coefficients can be explained in plain language.
-- We turn the findings into concrete scheduling recommendations.
+- A travel agent can open the dashboard and quickly see which airlines, airports, routes, times of day, and months have the worst delay and cancellation rates.
+- The model ranks scheduled flights by their risk of arriving late better than a simple baseline (higher ROC AUC than guessing), so an agent can compare the flights a customer is choosing between, and its coefficients can be explained in plain language.
+- We turn the findings into concrete booking recommendations for agents and their customers (which airlines, airports, departure times, and months to prefer or avoid, and when to allow extra time for connections).
 
 ## 2. Deliverables
 

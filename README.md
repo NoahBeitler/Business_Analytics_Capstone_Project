@@ -1,8 +1,8 @@
 # Business Analytics Capstone Project
 
-**Question:** Can an airline use historical flight data to find problem areas in its schedule and make better scheduling decisions?
+**Question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late, and warn them about risky ones?
 
-**Client:** A U.S. airline's operations / scheduling department.
+**Client:** A U.S. travel agency that books flights for its customers.
 
 **Data:** U.S. Bureau of Transportation Statistics Reporting Carrier On-Time Performance data, January 2023 – December 2025 (36 months, all carriers): https://www.transtats.bts.gov/ONTIME/
 
