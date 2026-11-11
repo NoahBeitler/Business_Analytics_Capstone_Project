@@ -169,7 +169,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 
 ### Data collection (10/21 – 10/26)
 - [ ] Fill in `data/reference/airports.csv` (code, name, city, state, latitude, longitude) for the maps
-- [ ] Fill in `data/reference/delay_cause_definitions.csv` (description and controllable flag for each cause)
+- [x] Fill in `data/reference/delay_cause_definitions.csv` (description and controllable flag for each cause)
 - [ ] Individual update #2
 
 ### Cleaning (10/28 – 11/02)
@@ -177,7 +177,7 @@ Everyone does an equal share of the work. Noach writes most of the code (about 7
 
 ### Analysis (11/04 – 11/16)
 - [ ] Lead `notebooks/03_eda.ipynb`: worst airports, routes, and departure times; trends by month; first graphs and tables
-- [ ] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline can control
+- [x] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline can control
 - [ ] Decide which KPIs and groupings the dashboard summary tables need
 - [ ] Write `tests/test_metrics.py`
 - [ ] Help Nadav explain the model results in plain language

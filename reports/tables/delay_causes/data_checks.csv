@@ -1,0 +1,9 @@
+check,flights
+Scheduled flights (2023-2024),13926960
+Arrived (not cancelled or diverted),13708651
+Arrived 15+ minutes late,2836665
+Late flights with cause minutes,2836662
+Late flights WITHOUT cause minutes,3
+On-time flights WITH cause minutes,0
+Late flights whose causes don't add up to the delay,1
+Cancelled or diverted flights with cause minutes,0

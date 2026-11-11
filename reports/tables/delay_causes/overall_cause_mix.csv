@@ -1,0 +1,6 @@
+cause,group,share_of_delay_minutes,share_of_late_flights_as_main_cause
+"Airline (crew, maintenance, ...)",Airline's own,0.35432520508766174,0.3201009919761297
+Extreme weather,Outside the airline,0.05616850405931473,0.03584249228229951
+Air traffic system (NAS),Outside the airline,0.18512941896915436,0.2492148339191747
+Security,Outside the airline,0.0019379393197596073,0.0028346707625620405
+Late incoming aircraft,Knock-on from earlier flight,0.4024389684200287,0.3920070110598341

@@ -1,6 +1,6 @@
-cause,column,controllable,description
-carrier,CarrierDelay,yes,
-weather,WeatherDelay,no,
-nas,NASDelay,partly,
-security,SecurityDelay,no,
-late_aircraft,LateAircraftDelay,yes,
+cause,column,cancellation_code,controllable,description,traveler_takeaway
+carrier,CarrierDelay,A,yes,"Circumstances within the airline's control, such as maintenance or crew problems, aircraft cleaning, baggage loading or fueling.",Depends on the airline: compare airlines' records when choosing a flight.
+weather,WeatherDelay,B,no,"Significant meteorological conditions (actual or forecast) that, in the airline's judgment, delay or prevent the flight from operating.",Depends on the season and the airports: allow extra time in stormy or winter months.
+nas,NASDelay,C,partly,"Delays attributable to the national aviation system: non-extreme weather, airport operations, heavy traffic volume and air traffic control. Weather that slows the system but does not stop flying is counted here, not under weather.","Depends on how busy the airports are: busy hubs at peak hours are riskier."
+security,SecurityDelay,D,no,"Delays caused by security events, such as evacuation of a terminal or concourse, re-boarding because of a security breach, or long lines at screening.",Rare: not a useful basis for choosing a flight.
+late_aircraft,LateAircraftDelay,,partly,"A previous flight with the same aircraft arrived late, causing this flight to depart late. It passes on earlier delays of any cause; the airline can reduce it with more time between flights.",Builds up during the day: earlier departures are safer than evening ones.
