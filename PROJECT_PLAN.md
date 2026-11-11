@@ -22,7 +22,7 @@ This is the single summary of what we are building, with what data, and how. Who
 | # | Deliverable | Where it lives |
 |---|-------------|----------------|
 | 1 | **Streamlit dashboard**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `dashboard/` |
-| 2 | **Binary logistic regression model** predicting `ArrDel15` (arrived 15+ minutes late) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
+| 2 | **Binary logistic regression model** predicting `LateArrival` (15+ minutes late, or 7.7%+ of the scheduled time on flights of 3+ hours) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
 | 3 | Written report with code appendix | `reports/final_report.ipynb` |
 | 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
 | 5 | Individual updates (2–3 slides, about every two weeks) | `docs/individual_updates/<name>/` |
@@ -45,7 +45,11 @@ This is the single summary of what we are building, with what data, and how. Who
 ## 4. Methodology
 
 ### 4.1 Target variable
-- `ArrDel15` = 1 if the flight arrived 15 or more minutes late, else 0 (BTS standard definition).
+- `LateArrival` = 1 if the flight arrived late, else 0, where late depends on flight length (since Nov 11, 2026; before that the target was BTS's `ArrDel15`):
+  - **Short flight** (scheduled for under 3 hours): late if it arrived **15+ minutes** late, the U.S. DOT / BTS on-time standard.
+  - **Longer flight** (scheduled for **3+ hours**, `CRSElapsedTime` ≥ 180): late if it arrived **7.7%+ of its scheduled flight time** late, never less than 15 minutes (e.g. 23 minutes on a 5-hour flight).
+  - Why: IATA counts flights under 3 hours as short-haul (3–6 h medium-haul, 6+ h long-haul), and longer flights can make up delay in the air (OAG), so a fixed 15 minutes is a smaller share of a long trip. 7.7% equals 15 minutes at 195 minutes. Settings in `src/config.py`; the rule is tested in `tests/test_models.py`.
+  - `ArrDelay` (minutes late) builds the outcome only; it is never a predictor.
 - **Cancelled and diverted flights have no arrival delay**, so they are excluded from the model. They stay in the data for the dashboard's cancellation and diversion rates.
 
 ### 4.2 Predictors
@@ -61,7 +65,7 @@ Only information known when the schedule is planned. Already tested on January 2
 | `Distance` | Numeric (miles) | BTS |
 | `CRSElapsedTime` | Numeric (scheduled minutes) | BTS |
 
-**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (`src/models/univariate.py`); the combined model is the final model (`src/models/train.py`).
+**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (`src/models/run.py`, using the model class in `src/models/logit.py`); the combined model, refitted on 2023–2024, is the final model.
 
 The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arrival), `IsWeekend`, and `Route` are still built for the dashboard (delays by time of day, weekday vs weekend, route performance), but they are **not model predictors**.
 
@@ -74,10 +78,10 @@ The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arri
 - This mimics real use: learn from the past, predict the future.
 
 ### 4.4 Model
-- **Binary logistic regression** (scikit-learn), with a simple preprocessing pipeline:
-  - One-hot encoding for categorical predictors. Rare categories (for example, routes with very few flights) are grouped into "Other" so the model stays a manageable size. Categories are learned from the training data only; categories that appear only in 2025 fall into "Other".
-  - Standard scaling for `Distance` and `CRSElapsedTime`.
-- **Class imbalance:** roughly 1 in 5 flights is late. We compare the default model with `class_weight="balanced"` and choose a sensible probability threshold.
+- **Binary logistic regression**, plain maximum likelihood with full statistical output (one class, `src/models/logit.py`; matches statsmodels):
+  - Dummy variables for qualitative predictors, with the most common category as the reference. Categories with fewer than 1,000 fitting flights share one "infrequent" dummy, which also scores categories first seen in 2025.
+  - `Distance` per 100 miles and `CRSElapsedTime` per hour.
+- **Probability threshold** for "high risk": the one that maximizes F1 on 2024.
 - **Baseline for comparison:** predict the training-set late-arrival rate for every flight.
 
 ### 4.5 Evaluation
@@ -85,7 +89,7 @@ The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arri
 - Interpret the largest coefficients as odds ratios in plain language (e.g. "evening departures have X times the odds of arriving late").
 
 ### 4.6 Dashboard KPIs
-- **Delay rate** = late arrivals (`ArrDel15` = 1) ÷ completed flights
+- **Delay rate** = late arrivals (`LateArrival` = 1) ÷ completed flights
 - **Average arrival delay** (minutes) for completed flights
 - **Cancellation rate** = cancelled flights ÷ scheduled flights
 - Broken down by airline, airport, route, hour of day, day of week, and month; delay causes from the BTS cause fields (dashboard only, never in the model).
@@ -102,7 +106,7 @@ The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arri
 | 5 | Feature engineering: build `DepHour`, `ArrHour`, `IsWeekend`, `Route`; train/test tables in `data/processed/` | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation: completeness, missing values, duplicates, response, transformations, split | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ⏭️ Next |
-| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | Code written and tested (`src/models/train.py`, `evaluate.py`, `predict.py`); run on the full data and `notebooks/06_modeling.ipynb` still to do |
+| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | Done for the 15-minute target (results in `models/archive_15min/`); rebuilt Nov 11 for `LateArrival` with simpler code (`src/models/logit.py`, `run.py`, `predict.py`): rerun with `python -m src.models.run` |
 | 8 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
 | 9 | Report, findings, recommendations, presentation | `docs/04_findings_and_recs.md`, `reports/` | To do |
 

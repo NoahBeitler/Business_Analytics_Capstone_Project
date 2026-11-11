@@ -6,6 +6,8 @@
 
 **Question:** Can an airline use historical flight data to find problem areas in its schedule and make better scheduling decisions? We model the probability that a scheduled flight arrives 15 or more minutes late.
 
+> **Note (Nov 11, 2026):** the results below use the original definition of a late arrival (BTS's `ArrDel15`: 15+ minutes late). The models have since been rebuilt with a new definition, `LateArrival`: 15+ minutes late, or 7.7%+ of the scheduled flight time on flights of 3+ hours. The code was also simplified to `src/models/logit.py` and `src/models/run.py`. The results files referenced below are archived in `models/archive_15min/`; new results come from `python -m src.models.run`.
+
 ---
 
 ## a. What we have accomplished so far

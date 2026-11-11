@@ -1,0 +1,159 @@
+"""The team's logistic regression: one class used by every model in the project.
+
+    model = Logit(["Month", "Distance"]).fit(flights)
+    model.coefficients()        # coef, std. error, z, p-value, 95% CI, odds ratio (+ CI)
+    model.stats()               # N, log-likelihood, LR test, McFadden R², AIC, BIC
+    model.predict_proba(other_flights)
+
+How predictors enter:
+    qualitative (anything not in NUMERIC_UNITS) -> 0/1 dummies; the most common
+        category is the reference (left out); categories with fewer than
+        MIN_CATEGORY_FLIGHTS fitting flights share one "infrequent" dummy, which
+        also scores categories never seen when fitting
+    Distance -> per 100 miles, CRSElapsedTime -> per hour
+
+Estimation is plain maximum likelihood (no penalty) by Newton's method on a sparse
+design matrix, so millions of flights fit in memory. Standard errors come from the
+inverse information matrix X'WX, exactly as in statsmodels' Logit (tested).
+
+This file is a library and never run as a script, so saved models load anywhere.
+"""
+
+# Owner: Noach
+
+import warnings
+
+import numpy as np
+import pandas as pd
+from scipy import sparse
+from scipy.special import expit
+from scipy.stats import chi2, norm
+from sklearn.preprocessing import OneHotEncoder
+
+from src import config
+
+MIN_CATEGORY_FLIGHTS = 1000
+NUMERIC_UNITS = {"Distance": (100.0, "per 100 miles"), "CRSElapsedTime": (60.0, "per hour")}
+
+
+def as_categories(X):
+    """Text labels for qualitative predictors, e.g. Month 7 -> "7" (the same in every data set)."""
+    X = pd.DataFrame(X).copy()
+    for col in X.columns:
+        values = X[col]
+        if pd.api.types.is_numeric_dtype(values) and not isinstance(values.dtype, pd.CategoricalDtype):
+            values = values.astype("Int64")
+        values = values.astype("category")
+        X[col] = values.cat.rename_categories([str(c) for c in values.cat.categories])
+    return X
+
+
+class Logit:
+    """Logistic regression of config.TARGET on the given predictors."""
+
+    def __init__(self, predictors, min_flights=None):
+        self.predictors = list(predictors)
+        self.numeric = [p for p in self.predictors if p in NUMERIC_UNITS]
+        self.categorical = [p for p in self.predictors if p not in NUMERIC_UNITS]
+        self.min_flights = MIN_CATEGORY_FLIGHTS if min_flights is None else min_flights
+
+    # ---- design matrix: intercept + dummies + numeric columns
+    def _design(self, df):
+        blocks = [sparse.csr_matrix(np.ones((len(df), 1)))]
+        if self.categorical:
+            with warnings.catch_warnings():  # categories never seen when fitting are scored as "infrequent"
+                warnings.filterwarnings("ignore", message="Found unknown categories")
+                blocks.append(self.encoder.transform(as_categories(df[self.categorical])).tocsr())
+        for col in self.numeric:
+            values = df[col].astype(float).to_numpy().reshape(-1, 1) / NUMERIC_UNITS[col][0]
+            blocks.append(sparse.csr_matrix(values))
+        return sparse.hstack(blocks, format="csr")
+
+    def fit(self, df, max_iter=50, tol=1e-8):
+        y = df[config.TARGET].to_numpy(dtype=float)
+        labels = as_categories(df[self.categorical]) if self.categorical else None
+        self.references = {c: str(labels[c].value_counts().index[0]) for c in self.categorical}
+        if self.categorical:
+            self.encoder = OneHotEncoder(drop=[self.references[c] for c in self.categorical],
+                                         min_frequency=self.min_flights, handle_unknown="infrequent_if_exist",
+                                         sparse_output=True).fit(labels)
+        X = self._design(df)
+
+        beta = np.zeros(X.shape[1])
+        beta[0] = np.log(y.mean() / (1 - y.mean()))  # start at the intercept-only model
+        for self.iterations in range(1, max_iter + 1):
+            p = expit(X @ beta)
+            info = (X.T @ X.multiply((p * (1 - p))[:, None])).toarray()  # information matrix X'WX
+            step = np.linalg.solve(info, X.T @ (y - p))
+            beta += step
+            if np.max(np.abs(step)) < tol:
+                break
+        p = expit(X @ beta)
+        self.beta = beta
+        self.cov = np.linalg.inv((X.T @ X.multiply((p * (1 - p))[:, None])).toarray())
+
+        self.n = len(y)
+        self.late_rate = float(y.mean())
+        self.log_likelihood = _log_likelihood(y, p)
+        self.null_log_likelihood = _log_likelihood(y, np.full(len(y), y.mean()))
+        self.counts = {c: (labels[c].astype(str).value_counts(),
+                           df[config.TARGET].groupby(labels[c].astype(str), observed=True).mean())
+                       for c in self.categorical}
+        return self
+
+    def predict_proba(self, df):
+        """Probability that each flight is late."""
+        return expit(self._design(df) @ self.beta)
+
+    def coefficients(self):
+        """One row per coefficient: what it compares, estimate, std. error, z, p, 95% CI, odds ratio."""
+        rows = [{"term": "Intercept", "predictor": "Intercept", "level": "", "reference": "all references"}]
+        if self.categorical:
+            for name in self.encoder.get_feature_names_out(self.categorical):
+                predictor = next(c for c in self.categorical if name.startswith(c + "_"))
+                level = name[len(predictor) + 1:].replace("infrequent_sklearn", "(all infrequent)")
+                rows.append({"term": name, "predictor": predictor, "level": level,
+                             "reference": self.references[predictor]})
+        for col in self.numeric:
+            rows.append({"term": col, "predictor": col, "level": NUMERIC_UNITS[col][1], "reference": ""})
+        t = pd.DataFrame(rows)
+
+        se = np.sqrt(np.diag(self.cov))
+        z95 = norm.ppf(0.975)
+        t["coef"], t["std_err"], t["z"] = self.beta, se, self.beta / se
+        t["p_value"] = 2 * norm.sf(np.abs(t["z"]))
+        t["ci_low"], t["ci_high"] = self.beta - z95 * se, self.beta + z95 * se
+        t["odds_ratio"], t["or_ci_low"], t["or_ci_high"] = np.exp(t["coef"]), np.exp(t["ci_low"]), np.exp(t["ci_high"])
+        t.loc[0,["odds_ratio", "or_ci_low", "or_ci_high"]] = np.nan  # the intercept is not an odds ratio
+
+        for predictor, (flights, late) in self.counts.items():  # flights and late rate behind each dummy
+            rows = t["predictor"] == predictor
+            t.loc[rows, "flights"] = t.loc[rows, "level"].map(flights)
+            t.loc[rows, "late_rate"] = t.loc[rows, "level"].map(late)
+        return t
+
+    def stats(self):
+        """Model fit: N, coefficients, log-likelihood, LR test vs the intercept-only model, R², AIC, BIC."""
+        k = len(self.beta) - 1
+        lr = 2 * (self.log_likelihood - self.null_log_likelihood)
+        return {
+            "predictors": " + ".join(self.predictors), "n_flights": self.n, "coefficients": k,
+            "log_likelihood": self.log_likelihood, "null_log_likelihood": self.null_log_likelihood,
+            "lr_chi2": lr, "lr_p_value": float(chi2.sf(lr, k)),
+            "mcfadden_r2": 1 - self.log_likelihood / self.null_log_likelihood,
+            "aic": 2 * (k + 1) - 2 * self.log_likelihood,
+            "bic": np.log(self.n) * (k + 1) - 2 * self.log_likelihood,
+            "newton_iterations": self.iterations,
+        }
+
+    def known_levels(self, predictor):
+        """Categories with their own dummy (plus the reference); others are scored as "infrequent"."""
+        infrequent = self.encoder.infrequent_categories_[self.categorical.index(predictor)]
+        rare = set(infrequent) if infrequent is not None else set()
+        categories = self.encoder.categories_[self.categorical.index(predictor)]
+        return sorted(str(c) for c in categories if c not in rare)
+
+
+def _log_likelihood(y, p):
+    p = np.clip(p, 1e-15, 1 - 1e-15)
+    return float(np.sum(y * np.log(p) + (1 - y) * np.log(1 - p)))

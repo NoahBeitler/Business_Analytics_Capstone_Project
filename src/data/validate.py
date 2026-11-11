@@ -149,7 +149,7 @@ def check_missing(combined, report):
 
 
 def check_response(combined, report, results):
-    y = combined[config.TARGET]
+    y = combined[config.BTS_LATE]
     no_outcome = (combined["Cancelled"] == 1) | (combined["Diverted"] == 1)
     missing_completed = int((y.isna() & ~no_outcome).sum())
     has_outcome = y.notna()
@@ -266,7 +266,7 @@ def check_split(report, results):
     split = pd.DataFrame({
         "Years": ["2023-2024", "2025"],
         "Flights": [len(train), len(test)],
-        "Late (ArrDel15 = 1)": [int(train[config.TARGET].sum()), int(test[config.TARGET].sum())],
+        f"Late ({config.TARGET} = 1)": [int(train[config.TARGET].sum()), int(test[config.TARGET].sum())],
         "Late rate": [f"{train[config.TARGET].mean():.1%}", f"{test[config.TARGET].mean():.1%}"],
     }, index=pd.Index(["Train", "Test"], name="Set"))
 
@@ -299,7 +299,7 @@ def check_jan_2025(combined, report, results):
         return
     ours = {
         "Flight records": len(jan),
-        "Missing ArrDel15": int(jan[config.TARGET].isna().sum()),
+        "Missing ArrDel15": int(jan[config.BTS_LATE].isna().sum()),
         "Airlines": int(jan["Reporting_Airline"].nunique()),
         "Airports (Origin)": int(jan["Origin"].nunique()),
         "CRSElapsedTime min": int(jan["CRSElapsedTime"].min()),

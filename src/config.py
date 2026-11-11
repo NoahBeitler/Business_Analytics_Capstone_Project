@@ -19,8 +19,8 @@ DOCS_DIR = PROJECT_ROOT / "docs"
 DOWNLOAD_LOG = DATA_RAW / "download_log.csv"
 COMBINED_FILE = DATA_INTERIM / "flights_combined.parquet"
 CLEAN_FILE = DATA_PROCESSED / "flights_clean.parquet"      # all flights, for the dashboard
-TRAIN_FILE = DATA_PROCESSED / "model_train.parquet"        # 2023-2024, valid ArrDel15 only
-TEST_FILE = DATA_PROCESSED / "model_test.parquet"          # 2025, valid ArrDel15 only
+TRAIN_FILE = DATA_PROCESSED / "model_train.parquet"        # 2023-2024, flights with an arrival result
+TEST_FILE = DATA_PROCESSED / "model_test.parquet"          # 2025, flights with an arrival result
 VALIDATION_REPORT = DOCS_DIR / "data_validation_report.md"
 
 # ----- Scope: January 2023 to December 2025 (36 months, all carriers) -----
@@ -51,8 +51,18 @@ NUMBER_COLUMNS = [
 KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
 
 # ----- Model -----
+# What counts as a late arrival (the dependent variable, built in src/features/build_features.py):
+#   short flight  -> late if it arrives 15+ minutes late (the U.S. DOT / BTS on-time standard)
+#   longer flight -> late if it arrives 7.7%+ of its scheduled flight time late (never less than 15 min)
+# A "longer flight" is scheduled for 3 hours or more: IATA counts flights under 3 hours as short-haul
+# (3-6 h medium-haul, 6+ h long-haul). Set LONG_FLIGHT_MIN = 360 to use IATA's long-haul line instead.
+# Why scale with length: longer flights can make up delay in the air (OAG analysis of arrival delays),
+# so a fixed 15 minutes is a smaller share of a long trip. 7.7% of 195 minutes = 15 minutes.
 DELAY_THRESHOLD_MIN = 15
-TARGET = "ArrDel15"
+LONG_FLIGHT_MIN = 180          # scheduled gate-to-gate minutes (CRSElapsedTime) for a "longer flight"
+LONG_FLIGHT_LATE_SHARE = 0.077 # share of the scheduled flight time that counts as late on a longer flight
+TARGET = "LateArrival"         # 1 = late by the rule above, 0 = not
+BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison and data checks
 
 # Predictors known before departure: the 7 "Predictor" variables taken directly from
 # BTS (see docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx). This gives
