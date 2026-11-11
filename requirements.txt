@@ -12,6 +12,7 @@ pyarrow
 numpy
 scikit-learn>=1.2
 plotly
+matplotlib
 streamlit
 joblib
 jupyter
