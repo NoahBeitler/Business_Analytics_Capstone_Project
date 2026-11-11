@@ -30,12 +30,14 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `Dest` | Predictor | Categorical | Three-letter code of the destination airport (e.g. LAX). |
 | `Month` | Predictor | Categorical (1–12) | Month of the flight. |
 | `DayOfWeek` | Predictor | Categorical (1–7) | Day of the week, 1 = Monday … 7 = Sunday. |
-| `Distance` | Predictor | Numeric (miles) | Distance between the two airports. |
-| `CRSElapsedTime` | Predictor | Numeric (minutes) | Scheduled flight duration, gate to gate. |
-| `DepHour` | Dashboard only (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
+| `Distance` | Not a predictor | Numeric (miles) | Distance between the two airports. Dropped: correlation 0.98 with `CRSElapsedTime`. |
+| `CRSElapsedTime` | Builds `FlightLength` and the late bar | Numeric (minutes) | Scheduled flight duration, gate to gate. |
+| `DepHour` | Predictor (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
+| `FlightLength` | Predictor (generated) | Categorical | Scheduled flight time band: <1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+. |
+| `ScheduledDepartures` | Candidate predictor (generated) | Numeric | Flights scheduled to leave the same airport in the same hour of the same day (cancelled flights included), i.e. airport busyness. |
 | `ArrHour` | Dashboard only (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
 | `IsWeekend` | Dashboard only (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
-| `Route` | Dashboard only (generated) | Categorical | Origin and destination together, e.g. `JFK-LAX`. Direction matters (`LAX-JFK` is a different route). |
+| `Route` | Candidate predictor (as its past late rate) + dashboard | Categorical | Origin and destination together, e.g. `JFK-LAX`. Direction matters (`LAX-JFK` is a different route). |
 
 ## Derived fields
 
@@ -45,6 +47,8 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `ArrHour` | `CRSArrTime` (hhmm) | `CRSArrTime // 100`, with 2400 → 0 | Model + dashboard |
 | `IsWeekend` | `DayOfWeek` | 1 if `DayOfWeek` ∈ {6, 7}, else 0 | Model + dashboard |
 | `Route` | `Origin`, `Dest` | `Origin + "-" + Dest` | Model + dashboard |
+| `FlightLength` | `CRSElapsedTime` | Bands at 60, 120, 180, 240, 360 minutes | Model |
+| `ScheduledDepartures` | `Origin`, `FlightDate`, `DepHour` | Count of scheduled flights in that airport-day-hour | Model candidate |
 | `FlightDate` | `Year`, `Month`, `DayofMonth` | Real date (checked against the raw `FlightDate` text) | Dashboard, sorting |
 | `FlightStatus` | `Cancelled`, `Diverted` | "Cancelled", "Diverted", or "Completed" | Dashboard |
 | `CancellationReason` | `CancellationCode` | A → Carrier, B → Weather, C → National Air System, D → Security | Dashboard |
@@ -79,7 +83,7 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/raw/bts_ontime_YYYY_MM.zip` | one month each | Original BTS files, never modified | No |
 | `data/interim/flights_combined.parquet` | all flights | 33 kept columns, same types for every month, values unchanged | No |
 | `data/processed/flights_clean.parquet` | all flights, incl. cancelled/diverted | Clean table + derived fields, for the dashboard | No |
-| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `DepHour`/`ArrHour`/`IsWeekend`/`Route` (analysis only), `LateArrival`, `ArrDel15`, `IsLongFlight`, `LateThresholdMin` | No |
+| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `IsLongFlight`, `LateThresholdMin` | No |
 | `data/processed/model_test.parquet` | 2025, flights with an arrival result | Same columns as train | No |
 | `docs/BTS_Predictor_Sample_2023-2025.xlsx` | 30 sample flights | Real transformed flights (10 per year) and flights per year, for presenting. Rebuilt with `python -m src.data.export_sample_excel` | Yes |
 | `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` | 11 variables | Original Excel Data Dictionary (January 2025): planned use, description, range, categorical levels, missing values | Yes |

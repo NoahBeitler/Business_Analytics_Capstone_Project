@@ -16,6 +16,7 @@ from pandas.tseries.holiday import USFederalHolidayCalendar
 from scipy.stats import chi2_contingency
 
 from src import config
+from src.features.build_features import scheduled_departures  # noqa: F401  (used by the EDA notebook)
 
 MIN_FLIGHTS = 1000   # smaller groups are left out of rankings, so a tiny route can't top a list by chance
 
@@ -63,14 +64,6 @@ def year_overview(clean):
         "bts_15min_late_rate": completed.groupby("Year")[config.BTS_LATE].mean(),
     })
     return out.reset_index()
-
-
-def scheduled_departures(clean):
-    """How busy the origin airport is: flights scheduled to leave it in the same hour of the same day.
-
-    Counted from the schedule (cancelled flights included), so it is known before departure.
-    """
-    return clean.groupby(["Origin", "FlightDate", "DepHour"], observed=True)["Origin"].transform("size")
 
 
 def near_holiday(dates, days=3):

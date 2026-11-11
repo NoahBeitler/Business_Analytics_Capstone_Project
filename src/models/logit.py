@@ -6,11 +6,15 @@
     model.predict_proba(other_flights)
 
 How predictors enter:
-    qualitative (anything not in NUMERIC_UNITS) -> 0/1 dummies; the most common
+    qualitative (anything not listed below) -> 0/1 dummies; the most common
         category is the reference (left out); categories with fewer than
         MIN_CATEGORY_FLIGHTS fitting flights share one "infrequent" dummy, which
         also scores categories never seen when fitting
-    Distance -> per 100 miles, CRSElapsedTime -> per hour
+    numeric (NUMERIC_UNITS), e.g. ScheduledDepartures -> per 10 departures in the hour
+    Route (TARGET_ENCODED) -> one number: the route's past late rate, learned from the
+        fitting flights only (smoothed toward the average for routes with few flights, and
+        cross-fitted, so a flight's own outcome never feeds its own value). New flights use
+        the rates learned when fitting; unseen routes get the average.
 
 Estimation is plain maximum likelihood (no penalty) by Newton's method on a sparse
 design matrix, so millions of flights fit in memory. Standard errors come from the
@@ -28,12 +32,14 @@ import pandas as pd
 from scipy import sparse
 from scipy.special import expit
 from scipy.stats import chi2, norm
-from sklearn.preprocessing import OneHotEncoder
+from sklearn.preprocessing import OneHotEncoder, TargetEncoder
 
 from src import config
 
 MIN_CATEGORY_FLIGHTS = 1000
-NUMERIC_UNITS = {"Distance": (100.0, "per 100 miles"), "CRSElapsedTime": (60.0, "per hour")}
+NUMERIC_UNITS = {"ScheduledDepartures": (10.0, "per 10 scheduled departures in the hour"),
+                 "Distance": (100.0, "per 100 miles"), "CRSElapsedTime": (60.0, "per hour")}
+TARGET_ENCODED = {"Route": (0.1, "per 10 points of past route late rate")}
 
 
 def as_categories(X):
@@ -54,11 +60,12 @@ class Logit:
     def __init__(self, predictors, min_flights=None):
         self.predictors = list(predictors)
         self.numeric = [p for p in self.predictors if p in NUMERIC_UNITS]
-        self.categorical = [p for p in self.predictors if p not in NUMERIC_UNITS]
+        self.encoded = [p for p in self.predictors if p in TARGET_ENCODED]
+        self.categorical = [p for p in self.predictors if p not in NUMERIC_UNITS and p not in TARGET_ENCODED]
         self.min_flights = MIN_CATEGORY_FLIGHTS if min_flights is None else min_flights
 
-    # ---- design matrix: intercept + dummies + numeric columns
-    def _design(self, df):
+    # ---- design matrix: intercept + dummies + numeric columns + past late rates
+    def _design(self, df, encoded_values=None):
         blocks = [sparse.csr_matrix(np.ones((len(df), 1)))]
         if self.categorical:
             with warnings.catch_warnings():  # categories never seen when fitting are scored as "infrequent"
@@ -67,6 +74,11 @@ class Logit:
         for col in self.numeric:
             values = df[col].astype(float).to_numpy().reshape(-1, 1) / NUMERIC_UNITS[col][0]
             blocks.append(sparse.csr_matrix(values))
+        if self.encoded:
+            if encoded_values is None:
+                encoded_values = self.target_encoder.transform(df[self.encoded].astype(str))
+            units = np.array([TARGET_ENCODED[c][0] for c in self.encoded])
+            blocks.append(sparse.csr_matrix(encoded_values / units))
         return sparse.hstack(blocks, format="csr")
 
     def fit(self, df, max_iter=50, tol=1e-8):
@@ -77,7 +89,14 @@ class Logit:
             self.encoder = OneHotEncoder(drop=[self.references[c] for c in self.categorical],
                                          min_frequency=self.min_flights, handle_unknown="infrequent_if_exist",
                                          sparse_output=True).fit(labels)
-        X = self._design(df)
+        encoded_values = None
+        if self.encoded:
+            with warnings.catch_warnings():  # newer scikit-learn prefers a CV object; same result
+                warnings.simplefilter("ignore", FutureWarning)
+                self.target_encoder = TargetEncoder(target_type="binary", cv=5, shuffle=True,
+                                                    random_state=config.RANDOM_STATE)
+                encoded_values = self.target_encoder.fit_transform(df[self.encoded].astype(str), y)
+        X = self._design(df, encoded_values)
 
         beta = np.zeros(X.shape[1])
         beta[0] = np.log(y.mean() / (1 - y.mean()))  # start at the intercept-only model
@@ -116,6 +135,8 @@ class Logit:
                              "reference": self.references[predictor]})
         for col in self.numeric:
             rows.append({"term": col, "predictor": col, "level": NUMERIC_UNITS[col][1], "reference": ""})
+        for col in self.encoded:
+            rows.append({"term": col, "predictor": col, "level": TARGET_ENCODED[col][1], "reference": ""})
         t = pd.DataFrame(rows)
 
         se = np.sqrt(np.diag(self.cov))

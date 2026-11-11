@@ -64,24 +64,37 @@ LONG_FLIGHT_LATE_SHARE = 0.077 # share of the scheduled flight time that counts 
 TARGET = "LateArrival"         # 1 = late by the rule above, 0 = not
 BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison and data checks
 
-# Predictors known before departure: the 7 "Predictor" variables taken directly from
-# BTS (see docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx). This gives
-# 8 models: one simple logistic regression per predictor, plus all 7 combined.
-# The generated columns DepHour, ArrHour, IsWeekend, and Route are still built in
-# src/features/build_features.py for the dashboard, but are not model predictors.
-CATEGORICAL_PREDICTORS = ["Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek"]
-SCALED_PREDICTORS = ["Distance", "CRSElapsedTime"]  # standard-scaled in the model
-BINARY_PREDICTORS = []                              # 0/1 predictors, passed through as is
-NUMERIC_PREDICTORS = SCALED_PREDICTORS + BINARY_PREDICTORS
+# Predictors known before departure, chosen in notebooks/03_eda.ipynb (2023-2024 data only):
+#   kept from BTS: airline, origin, destination, month, day of week
+#   added:   DepHour (scheduled departure hour; the strongest link with being late)
+#   changed: scheduled flight time enters as length bands (FlightLength), because the late
+#            rate is flat up to ~3 hours and then falls, which one straight-line term misses
+#   dropped: Distance (correlation 0.98 with flight time, a near-duplicate)
+# This gives 8 models: one logistic regression per predictor, plus all 7 combined (model 8).
+CATEGORICAL_PREDICTORS = ["Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek", "DepHour", "FlightLength"]
+NUMERIC_PREDICTORS = []
 PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
 
-# Variable types in course terms. Month and DayOfWeek are stored as numbers but
+# Scheduled flight time bands for FlightLength (minutes; the last band is open-ended)
+FLIGHT_LENGTH_BANDS = [0, 60, 120, 180, 240, 360]
+FLIGHT_LENGTH_LABELS = ["<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+"]
+
+# Extra predictors tested one at a time on top of model 8 (src/models/run.py, step 2).
+# A candidate joins the final model if the likelihood-ratio test is significant AND it raises
+# the 2024 AUC by at least MIN_AUC_GAIN.
+#   ScheduledDepartures = flights scheduled to leave the same airport in the same hour of the
+#                         same day (airport busyness; counted from the schedule)
+#   Route               = the route's past late rate, learned from the fitting years only
+CANDIDATE_PREDICTORS = ["ScheduledDepartures", "Route"]
+MIN_AUC_GAIN = 0.002
+
+# Variable types in course terms. Month, DayOfWeek and DepHour are stored as numbers but
 # used as categories, so each value gets its own coefficient (e.g. the model can
 # learn that July is high risk and October low risk).
 VARIABLE_TYPES = {
     **{p: "Qualitative" for p in CATEGORICAL_PREDICTORS},
-    **{p: "Quantitative" for p in SCALED_PREDICTORS},
-    **{p: "Qualitative (binary)" for p in BINARY_PREDICTORS},
+    "ScheduledDepartures": "Quantitative",
+    "Route": "Qualitative (entered as its past late rate)",
     TARGET: "Qualitative (binary dependent variable)",
 }
 

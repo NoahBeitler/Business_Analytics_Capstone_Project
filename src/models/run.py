@@ -3,10 +3,15 @@
 1. The 8 models (fit on 2023, checked on 2024):
        models 1-7: LateArrival ~ one predictor;   model 8: LateArrival ~ all 7 predictors
    -> models/logistic_regression/summary.csv, model_<k>_<name>.csv, alone_vs_combined.csv
-2. Extra check: does adding the scheduled departure hour to model 8 help? (likelihood-ratio test)
-   -> models/departure_hour_test.json
-3. The final model: model 8 fitted on all of 2023-2024, tested once on 2025 against a baseline
-   (every flight gets the 2023-2024 late rate). High-risk threshold = best F1 on 2024 in step 1.
+2. Extra predictors, each added to model 8 on its own (likelihood-ratio test + 2024 AUC):
+   airport busyness and the route's past late rate. A candidate joins the final model if
+   the test is significant and the 2024 AUC rises by at least config.MIN_AUC_GAIN.
+   -> models/candidate_tests.csv, candidate_tests.json
+3. Comparison: gradient-boosted trees on the same predictors as the final model. If the trees
+   are not much better, the modest AUC comes from the data, not from logistic regression.
+   -> models/tree_comparison.json
+4. The final model fitted on all of 2023-2024, tested once on 2025 against a baseline
+   (every flight gets the 2023-2024 late rate). High-risk threshold = best F1 on 2024 in step 2.
    -> models/model_metrics.json, final_model_coefficients.csv, calibration.csv,
       results_by_group.csv, delay_model.joblib (used by src/models/predict.py)
 
@@ -23,11 +28,12 @@ import joblib
 import numpy as np
 import pandas as pd
 from scipy.stats import chi2
+from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import (average_precision_score, brier_score_loss, confusion_matrix, f1_score,
                              log_loss, precision_recall_curve, precision_score, recall_score, roc_auc_score)
 
 from src import config
-from src.models.logit import Logit
+from src.models.logit import NUMERIC_UNITS, Logit
 from src.utils import ensure_dir, get_logger, require_file
 
 log = get_logger(__name__)
@@ -35,12 +41,16 @@ log = get_logger(__name__)
 FIT_YEAR, CHECK_YEAR = config.TRAIN_YEARS[0], config.TRAIN_YEARS[-1]   # 2023, 2024
 OUT = config.MODELS_DIR
 REGRESSIONS = OUT / "logistic_regression"
-GROUPS = ["Reporting_Airline", "Month", "DayOfWeek", "DepHour"]
+GROUPS = ["Reporting_Airline", "Month", "DayOfWeek", "DepHour", "FlightLength"]
 
 
 def load(sample=None):
     """The 2023-2024 and 2025 model tables (optionally a random sample of each)."""
     tables = [pd.read_parquet(require_file(f)) for f in (config.TRAIN_FILE, config.TEST_FILE)]
+    missing = set(config.PREDICTORS + config.CANDIDATE_PREDICTORS) - set(tables[0].columns)
+    if missing:
+        raise SystemExit(f"The model tables have no {sorted(missing)}: rebuild them with "
+                         "python -m src.features.build_features")
     if sample:
         tables = [t.sample(frac=sample, random_state=config.RANDOM_STATE).reset_index(drop=True) for t in tables]
     return tables
@@ -72,24 +82,28 @@ def best_f1_threshold(y, p):
     return float(thresholds[int(np.nanargmax(f1[:-1]))])
 
 
+def fit_and_check(predictors, fit, check):
+    """Fit on `fit`, score `check`: the model, its 2024 probabilities, and one summary row."""
+    model = Logit(predictors).fit(fit)
+    p = model.predict_proba(check)
+    row = {**model.stats(), "auc_check": float(roc_auc_score(check[config.TARGET], p)),
+           "brier_check": float(brier_score_loss(check[config.TARGET], p))}
+    return model, p, row
+
+
 def compare_models(fit, check):
     """Step 1: models 1-7 (one predictor each) and model 8 (all combined), fit 2023 -> check 2024."""
     ensure_dir(REGRESSIONS)
     rows, tables = [], {}
-    names = config.PREDICTORS + ["All 7 combined"]
+    names = config.PREDICTORS + [f"All {len(config.PREDICTORS)} combined"]
     for k, name in enumerate(names, start=1):
         predictors = config.PREDICTORS if k == len(names) else [name]
-        model = Logit(predictors).fit(fit)
-        p_check = model.predict_proba(check)
-        rows.append({"model": k, "name": name,
-                     "variable_type": config.VARIABLE_TYPES.get(name, "Mixed"), **model.stats(),
-                     "auc_fit": float(roc_auc_score(fit[config.TARGET], model.predict_proba(fit))),
-                     "auc_check": float(roc_auc_score(check[config.TARGET], p_check)),
-                     "brier_check": float(brier_score_loss(check[config.TARGET], p_check))})
+        model, _, row = fit_and_check(predictors, fit, check)
+        row["auc_fit"] = float(roc_auc_score(fit[config.TARGET], model.predict_proba(fit)))
+        rows.append({"model": k, "name": name, "variable_type": config.VARIABLE_TYPES.get(name, "Mixed"), **row})
         tables[name] = model.coefficients()
         tables[name].to_csv(REGRESSIONS / f"model_{k}_{name.lower().replace(' ', '_')}.csv", index=False)
-        log.info("Model %d %-18s McFadden R2 %.4f  AUC %d %.4f", k, name, rows[-1]["mcfadden_r2"],
-                 CHECK_YEAR, rows[-1]["auc_check"])
+        log.info("Model %d %-18s McFadden R2 %.4f  AUC %d %.4f", k, name, row["mcfadden_r2"], CHECK_YEAR, row["auc_check"])
     baseline = np.full(len(check), fit[config.TARGET].mean())
     rows.append({"model": "-", "name": "Baseline (no predictors)", "auc_check": 0.5,
                  "brier_check": float(brier_score_loss(check[config.TARGET], baseline))})
@@ -98,41 +112,102 @@ def compare_models(fit, check):
 
     # Each odds ratio alone (models 1-7) next to the same one in model 8
     alone = pd.concat([tables[p].iloc[1:] for p in config.PREDICTORS])
-    compare = alone.merge(tables["All 7 combined"][["term", "odds_ratio", "p_value"]], on="term",
+    compare = alone.merge(tables[names[-1]][["term", "odds_ratio", "p_value"]], on="term",
                           suffixes=("_alone", "_combined"))
     compare["combined_vs_alone"] = compare["odds_ratio_combined"] / compare["odds_ratio_alone"]
     compare.to_csv(REGRESSIONS / "alone_vs_combined.csv", index=False)
-
-    threshold = best_f1_threshold(check[config.TARGET], p_check)  # p_check of model 8 (last in the loop)
-    return summary, threshold
+    return summary
 
 
-def departure_hour_test(fit, check):
-    """Step 2: likelihood-ratio test of adding DepHour (known when the schedule is made) to model 8."""
-    if "DepHour" not in fit:
-        log.info("No DepHour column in the model tables: skipping the departure-hour test")
-        return None
-    results = {}
-    for name, predictors in [("model_8", config.PREDICTORS), ("model_8_plus_dephour", config.PREDICTORS + ["DepHour"])]:
-        model = Logit(predictors).fit(fit)
-        p = model.predict_proba(check)
-        results[name] = {**model.stats(), "auc_check": float(roc_auc_score(check[config.TARGET], p)),
-                         "brier_check": float(brier_score_loss(check[config.TARGET], p))}
-        if name == "model_8_plus_dephour":
-            hours = model.coefficients().query("predictor == 'DepHour'")
-            results["dephour_odds_ratios"] = hours[["level", "reference", "odds_ratio", "or_ci_low",
-                                                    "or_ci_high", "p_value"]].to_dict("records")
-    a, b = results["model_8"], results["model_8_plus_dephour"]
-    lr, df = 2 * (b["log_likelihood"] - a["log_likelihood"]), b["coefficients"] - a["coefficients"]
-    results.update({"lr_chi2": lr, "lr_df": df, "lr_p_value": float(chi2.sf(lr, df))})
-    (OUT / "departure_hour_test.json").write_text(json.dumps(results, indent=2) + "\n")
-    log.info("Departure hour: LR chi2 %.0f (df %d), AUC %d %.4f -> %.4f", lr, df, CHECK_YEAR,
-             a["auc_check"], b["auc_check"])
+def lr_test(base, bigger):
+    """Likelihood-ratio test: does the bigger model fit the fitting data significantly better?"""
+    lr, df = 2 * (bigger["log_likelihood"] - base["log_likelihood"]), bigger["coefficients"] - base["coefficients"]
+    return {"lr_chi2": lr, "lr_df": df, "lr_p_value": float(chi2.sf(lr, df))}
+
+
+def added_predictor_test(fit, check, base_predictors, extra):
+    """Model `base_predictors` vs the same model plus `extra`: LR test, AUC and Brier on 2024,
+    and the coefficients of the extra predictor."""
+    _, _, base = fit_and_check(base_predictors, fit, check)
+    model, _, bigger = fit_and_check(base_predictors + [extra], fit, check)
+    coefs = model.coefficients().query("predictor == @extra")
+    return {"added": extra, "base": base, "with_added": bigger, **lr_test(base, bigger),
+            "auc_gain": bigger["auc_check"] - base["auc_check"],
+            "coefficients": coefs[["level", "reference", "coef", "odds_ratio", "or_ci_low", "or_ci_high",
+                                   "p_value"]].to_dict("records")}
+
+
+def candidate_tests(fit, check):
+    """Step 2: add each candidate to model 8 on its own; keep those that pass; refit model 8 + kept.
+
+    Returns the final predictors and the high-risk threshold (best F1 on 2024 for that model)."""
+    model_8, p8, base = fit_and_check(config.PREDICTORS, fit, check)
+    rows, details = [], {}
+    for extra in config.CANDIDATE_PREDICTORS:
+        _, _, bigger = fit_and_check(config.PREDICTORS + [extra], fit, check)
+        test = lr_test(base, bigger)
+        gain = bigger["auc_check"] - base["auc_check"]
+        keep = test["lr_p_value"] < 0.05 and gain >= config.MIN_AUC_GAIN
+        rows.append({"candidate": extra, "lr_chi2": test["lr_chi2"], "lr_df": test["lr_df"],
+                     "lr_p_value": test["lr_p_value"], "auc_check_model_8": base["auc_check"],
+                     "auc_check_with_candidate": bigger["auc_check"], "auc_gain": gain,
+                     "brier_check_model_8": base["brier_check"], "brier_check_with_candidate": bigger["brier_check"],
+                     "joins_final_model": keep})
+        details[extra] = {**test, "auc_gain": gain, "with_candidate": bigger}
+        log.info("Candidate %-20s LR chi2 %.0f (df %d)  AUC %d %.4f -> %.4f  %s", extra, test["lr_chi2"],
+                 test["lr_df"], CHECK_YEAR, base["auc_check"], bigger["auc_check"], "JOINS" if keep else "left out")
+
+    final_predictors = config.PREDICTORS + [r["candidate"] for r in rows if r["joins_final_model"]]
+    if final_predictors == config.PREDICTORS:
+        final_row, p_final = base, p8
+    else:
+        _, p_final, final_row = fit_and_check(final_predictors, fit, check)
+    threshold = best_f1_threshold(check[config.TARGET], p_final)
+    results = {"model_8": base, "candidates": details, "final_predictors": final_predictors,
+               "final_model_check": final_row, "threshold": threshold, "rule":
+               f"joins if LR p < 0.05 and the {CHECK_YEAR} AUC rises by at least {config.MIN_AUC_GAIN}"}
+    pd.DataFrame(rows).to_csv(OUT / "candidate_tests.csv", index=False)
+    (OUT / "candidate_tests.json").write_text(json.dumps(results, indent=2, default=float) + "\n")
+    log.info("Final model: %s  (AUC %d %.4f)", " + ".join(final_predictors), CHECK_YEAR, final_row["auc_check"])
+    return final_predictors, threshold
+
+
+def tree_inputs(fit, check, predictors):
+    """Numbers a tree can split on: each category becomes its late rate on the fitting flights
+    (unseen categories get the average); numeric predictors stay as they are."""
+    average = fit[config.TARGET].mean()
+    X_fit, X_check = pd.DataFrame(index=fit.index), pd.DataFrame(index=check.index)
+    for col in predictors:
+        if col in NUMERIC_UNITS:
+            X_fit[col], X_check[col] = fit[col].astype(float), check[col].astype(float)
+        else:
+            rates = fit.groupby(fit[col].astype(str), observed=True)[config.TARGET].mean()
+            X_fit[col] = fit[col].astype(str).map(rates).astype(float)
+            X_check[col] = check[col].astype(str).map(rates).fillna(average).astype(float)
+    return X_fit, X_check
+
+
+def tree_comparison(fit, check, predictors):
+    """Step 3: gradient-boosted trees (learn curves and interactions by themselves) vs the logit."""
+    _, p_logit, _ = fit_and_check(predictors, fit, check)
+    X_fit, X_check = tree_inputs(fit, check, predictors)
+    tree = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.1, max_leaf_nodes=63, early_stopping=True,
+                                          validation_fraction=0.1, random_state=config.RANDOM_STATE)
+    tree.fit(X_fit, fit[config.TARGET])
+    p_tree = tree.predict_proba(X_check)[:, 1]
+    y = check[config.TARGET]
+    results = {"predictors": predictors, "fit_year": FIT_YEAR, "check_year": CHECK_YEAR,
+               "logistic_regression": scores(y, p_logit), "gradient_boosted_trees": scores(y, p_tree),
+               "trees_used": int(tree.n_iter_)}
+    results["auc_difference"] = results["gradient_boosted_trees"]["roc_auc"] - results["logistic_regression"]["roc_auc"]
+    (OUT / "tree_comparison.json").write_text(json.dumps(results, indent=2) + "\n")
+    log.info("AUC %d: logistic regression %.4f, gradient-boosted trees %.4f", CHECK_YEAR,
+             results["logistic_regression"]["roc_auc"], results["gradient_boosted_trees"]["roc_auc"])
     return results
 
 
 def by_group(test, p):
-    """Actual vs predicted late rate (and AUC) within each airline, month, weekday and departure hour."""
+    """Actual vs predicted late rate (and AUC) within each airline, month, weekday, hour, flight length."""
     rows = []
     for col in [c for c in GROUPS if c in test]:
         frame = pd.DataFrame({"value": test[col].astype(str).to_numpy(), "y": test[config.TARGET].to_numpy(), "p": p})
@@ -143,9 +218,15 @@ def by_group(test, p):
     return pd.DataFrame(rows)
 
 
-def final_test(train, test, threshold):
-    """Step 3: fit model 8 on all of 2023-2024, test it once on 2025, save it for the dashboard."""
-    model = Logit(config.PREDICTORS).fit(train)
+def busyness_lookup(train):
+    """Typical scheduled departures per airport and hour, so the dashboard can fill busyness in."""
+    return train.groupby(["Origin", "DepHour"], observed=True)["ScheduledDepartures"].mean().round(1)
+
+
+def final_test(train, test, threshold, predictors=None):
+    """Step 4: fit the final model on all of 2023-2024, test it once on 2025, save it for the dashboard."""
+    predictors = predictors or config.PREDICTORS
+    model = Logit(predictors).fit(train)
     p = model.predict_proba(test)
     baseline = np.full(len(test), model.late_rate)
     y = test[config.TARGET]
@@ -167,8 +248,10 @@ def final_test(train, test, threshold):
                  "model": scores(y, p, threshold), "baseline": scores(y, baseline, threshold)},
     }
     (OUT / "model_metrics.json").write_text(json.dumps(metrics, indent=2, default=float) + "\n")
-    joblib.dump({"model": model, "threshold": threshold, "info": metrics["training"]},
-                OUT / "delay_model.joblib", compress=3)
+    bundle = {"model": model, "threshold": threshold, "info": metrics["training"]}
+    if "ScheduledDepartures" in predictors:
+        bundle["busyness"] = busyness_lookup(train)
+    joblib.dump(bundle, OUT / "delay_model.joblib", compress=3)
     m, b = metrics["test"]["model"], metrics["test"]["baseline"]
     log.info("2025 test: ROC AUC %.4f (baseline 0.5), Brier %.4f (baseline %.4f), F1 %.3f at %.3f",
              m["roc_auc"], m["brier"], b["brier"], m["f1"], threshold)
@@ -185,9 +268,10 @@ def main():
     log.info("Late rate (%s): fit %d %.1f%%, check %d %.1f%%, test 2025 %.1f%%", config.TARGET,
              FIT_YEAR, 100 * fit[config.TARGET].mean(), CHECK_YEAR, 100 * check[config.TARGET].mean(),
              100 * test[config.TARGET].mean())
-    _, threshold = compare_models(fit, check)
-    departure_hour_test(fit, check)
-    final_test(train, test, threshold)
+    compare_models(fit, check)
+    predictors, threshold = candidate_tests(fit, check)
+    tree_comparison(fit, check, predictors)
+    final_test(train, test, threshold, predictors)
 
 
 if __name__ == "__main__":

@@ -56,7 +56,7 @@ def synthetic_flights(n=6000, seed=0):
         "Distance": rng.integers(200, 2600, n)})
     df["CRSElapsedTime"] = (df["Distance"] * 0.12 + 45).round().astype(int)
     risk = (-1.6 + 0.9 * (df["Reporting_Airline"] == "F9") + 0.8 * df["Month"].isin([6, 7])
-            + 0.08 * (dep // 100 - 14))
+            + 0.08 * (dep // 100 - 14) + 0.7 * ((df["Origin"] == "ORD") & (df["Dest"] == "LAX")))
     late = rng.random(n) < 1 / (1 + np.exp(-risk))
     df["ArrDelay"] = np.where(late, rng.integers(25, 120, n), rng.integers(-20, 10, n)).astype(float)
     df[config.BTS_LATE] = (df["ArrDelay"] >= 15).astype(float)
@@ -100,6 +100,17 @@ def test_reference_is_most_common_category(tables):
     assert f"Reporting_Airline_{most_common}" not in set(model.coefficients()["term"])
 
 
+def test_route_enters_as_past_late_rate():
+    train, test = split_train_test(make_model_table(synthetic_flights(40000)))   # ~1,000 flights per route
+    model = Logit(["Month", "Route"]).fit(train)
+    route = model.coefficients().query("predictor == 'Route'")
+    assert len(route) == 1 and route["odds_ratio"].iloc[0] > 1   # routes late before are late again
+    test = test.copy()
+    test["Route"] = test["Route"].astype(str)
+    test.loc[test.index[0], "Route"] = "ZZZ-YYY"                 # unseen route gets the average
+    assert np.isfinite(model.predict_proba(test)).all()
+
+
 def test_unseen_airport_is_scored(tables):
     train, test = tables
     model = Logit(config.PREDICTORS).fit(train)
@@ -117,11 +128,12 @@ def outputs(tables, tmp_path, monkeypatch):
     monkeypatch.setattr(run, "REGRESSIONS", tmp_path / "logistic_regression")
     train, test = tables
     fit, check = train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
-    summary, threshold = run.compare_models(fit, check)
-    hour = run.departure_hour_test(fit, check)
-    metrics = run.final_test(train, test, threshold)
+    summary = run.compare_models(fit, check)
+    predictors, threshold = run.candidate_tests(fit, check)
+    trees = run.tree_comparison(fit, check, predictors)
+    metrics = run.final_test(train, test, threshold, predictors)
     predict.load_model.cache_clear()
-    return summary, hour, metrics, tmp_path
+    return summary, (predictors, trees), metrics, tmp_path
 
 
 def test_eight_models(outputs):
@@ -129,16 +141,33 @@ def test_eight_models(outputs):
     models = summary[summary["model"] != "-"]
     assert len(models) == 8
     assert models["name"].tolist()[-1] == "All 7 combined"
+    assert "DepHour" in models["name"].tolist() and "Distance" not in models["name"].tolist()
     assert models.iloc[-1]["mcfadden_r2"] > models.iloc[:7]["mcfadden_r2"].max()
     for name in ["summary.csv", "alone_vs_combined.csv", "model_8_all_7_combined.csv"]:
         assert (out / "logistic_regression" / name).exists()
 
 
-def test_departure_hour_test(outputs):
-    _, hour, _, out = outputs
-    assert hour["lr_df"] == hour["model_8_plus_dephour"]["coefficients"] - hour["model_8"]["coefficients"]
-    assert hour["lr_p_value"] < 0.05   # the synthetic delays depend on the hour
-    assert json.loads((out / "departure_hour_test.json").read_text())["lr_chi2"] > 0
+def test_candidate_tests(outputs):
+    _, (predictors, _), _, out = outputs
+    table = pd.read_csv(out / "candidate_tests.csv")
+    assert table["candidate"].tolist() == config.CANDIDATE_PREDICTORS
+    assert predictors[:len(config.PREDICTORS)] == config.PREDICTORS
+    assert set(predictors[len(config.PREDICTORS):]) == set(table.loc[table["joins_final_model"], "candidate"])
+    assert json.loads((out / "candidate_tests.json").read_text())["final_predictors"] == predictors
+
+
+def test_added_predictor_test(tables):
+    train, _ = tables
+    fit, check = train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
+    hour = run.added_predictor_test(fit, check, ["Reporting_Airline", "Month"], "DepHour")
+    assert hour["lr_df"] == hour["with_added"]["coefficients"] - hour["base"]["coefficients"]
+    assert hour["lr_p_value"] < 0.05 and hour["auc_gain"] > 0   # the synthetic delays depend on the hour
+
+
+def test_tree_comparison(outputs):
+    _, (_, trees), _, out = outputs
+    assert 0.5 < trees["logistic_regression"]["roc_auc"] < 1 and 0.5 < trees["gradient_boosted_trees"]["roc_auc"] < 1
+    assert (out / "tree_comparison.json").exists()
 
 
 def test_final_model_beats_baseline(outputs):
@@ -155,11 +184,14 @@ def test_final_model_beats_baseline(outputs):
 
 def test_predict_one(outputs):
     *_, out = outputs
-    summer_f9 = predict.predict_one("F9", "ATL", "BOS", "2025-07-10", 150, 946, model_path=out / "delay_model.joblib")
-    autumn_dl = predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 150, 946, model_path=out / "delay_model.joblib")
+    path = out / "delay_model.joblib"
+    summer_f9 = predict.predict_one("F9", "ATL", "BOS", "2025-07-10", 1900, 150, model_path=path)
+    autumn_dl = predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, model_path=path)
     assert 0 < autumn_dl["delay_probability"] < summer_f9["delay_probability"] < 1
     assert summer_f9["risk_label"] in {"Low", "Medium", "High"}
-    unseen = predict.predict_one("DL", "ZZZ", "BOS", "2025-10-14", 150, 946, model_path=out / "delay_model.joblib")
+    busy = predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, scheduled_departures=12, model_path=path)
+    assert 0 < busy["delay_probability"] < 1
+    unseen = predict.predict_one("DL", "ZZZ", "BOS", "2025-10-14", 700, 150, model_path=path)
     assert unseen["rarely_seen_in_training"] == {"Origin": "ZZZ"}
 
 

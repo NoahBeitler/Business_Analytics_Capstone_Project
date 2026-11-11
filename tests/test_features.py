@@ -5,7 +5,7 @@
 import pandas as pd
 
 from src import config
-from src.features.build_features import add_predictors, make_model_table, split_train_test
+from src.features.build_features import add_predictors, flight_length, make_model_table, split_train_test
 from src.utils import hhmm_to_hour
 
 
@@ -43,7 +43,19 @@ def test_time_based_split(flights):
 
 
 def test_model_table_keeps_analysis_columns(flights):
-    """DepHour etc. stay in the model tables for analysis, but are not predictors."""
+    """Candidate predictors and schedule fields stay in the model tables."""
     model = make_model_table(add_predictors(flights))
-    assert {"DepHour", "ArrHour", "IsWeekend", "Route"} <= set(model.columns)
-    assert not {"DepHour", "ArrHour", "IsWeekend", "Route"} & set(config.PREDICTORS)
+    assert {"ArrHour", "IsWeekend", "Route", "ScheduledDepartures", "CRSElapsedTime"} <= set(model.columns)
+    assert {"DepHour", "FlightLength"} <= set(config.PREDICTORS)
+    assert not {"ArrHour", "Distance"} & set(config.PREDICTORS)
+
+
+def test_flight_length_bands():
+    assert flight_length([59, 60, 179, 180, 359, 360, 700]).astype(str).tolist() == [
+        "<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+", "6h+"]
+
+
+def test_scheduled_departures_counts_cancelled_flights(flights):
+    """Busyness comes from the schedule, so the cancelled flight still counts."""
+    model = make_model_table(add_predictors(flights))
+    assert (model["ScheduledDepartures"] >= 1).all()

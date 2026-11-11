@@ -1,7 +1,10 @@
 """Build the generated predictors and the model-ready train/test tables.
 
-Generated predictors (all known before departure):
+Generated columns (all known before departure):
     DepHour   = hour of the scheduled departure time CRSDepTime (2400 -> 0)
+    FlightLength = scheduled flight time band, e.g. "2-3h" (config.FLIGHT_LENGTH_BANDS)
+    ScheduledDepartures = flights scheduled to leave the same airport in the same hour of the
+                same day (airport busyness; counted before cancelled flights are removed)
     ArrHour   = hour of the scheduled arrival time CRSArrTime (2400 -> 0)
     IsWeekend = 1 if DayOfWeek is 6 (Saturday) or 7 (Sunday), else 0
     Route     = Origin + "-" + Dest, e.g. "JFK-LAX"
@@ -31,10 +34,10 @@ from src.utils import get_logger, hhmm_to_hour
 log = get_logger(__name__)
 
 ID_COLUMNS = ["FlightDate", "Year"]  # kept to identify rows, not used as predictors
-# Generated schedule columns kept in the model tables for analysis only (e.g. checking
-# what the model misses by not knowing the departure hour). Not predictors unless
-# they are also listed in config.PREDICTORS.
-ANALYSIS_COLUMNS = ["DepHour", "ArrHour", "IsWeekend", "Route"]
+# Columns kept in the model tables besides the predictors: candidate predictors and
+# schedule fields for analysis. Not used by a model unless it is given them.
+ANALYSIS_COLUMNS = ["DepHour", "ArrHour", "IsWeekend", "Route", "ScheduledDepartures",
+                    "CRSDepTime", "CRSElapsedTime", "Distance"]
 # How each flight's outcome was decided, kept for checking (never predictors)
 OUTCOME_COLUMNS = ["IsLongFlight", "LateThresholdMin", config.BTS_LATE]
 
@@ -61,10 +64,22 @@ def add_target(df):
     return df
 
 
+def flight_length(scheduled_minutes):
+    """Scheduled flight time band, e.g. 150 minutes -> "2-3h"."""
+    edges = config.FLIGHT_LENGTH_BANDS + [np.inf]
+    return pd.cut(pd.Series(scheduled_minutes, dtype="float"), edges, labels=config.FLIGHT_LENGTH_LABELS, right=False)
+
+
+def scheduled_departures(flights):
+    """Flights scheduled to leave the same airport in the same hour of the same day."""
+    return flights.groupby(["Origin", "FlightDate", "DepHour"], observed=True)["Origin"].transform("size")
+
+
 def add_predictors(df):
-    """Add DepHour, ArrHour, IsWeekend, and Route to a flight table."""
+    """Add DepHour, ArrHour, IsWeekend, Route, and FlightLength to a flight table."""
     df = df.copy()
     df["DepHour"] = hhmm_to_hour(df["CRSDepTime"]).to_numpy()
+    df["FlightLength"] = flight_length(df["CRSElapsedTime"]).to_numpy()
     df["ArrHour"] = hhmm_to_hour(df["CRSArrTime"]).to_numpy()
     df["IsWeekend"] = df["DayOfWeek"].isin([6, 7]).astype("int8")
     df["Route"] = (df["Origin"].astype(str) + "-" + df["Dest"].astype(str)).astype("category")
@@ -74,7 +89,8 @@ def add_predictors(df):
 def make_model_table(df):
     """Keep flights with an arrival result and only the model columns."""
     df = add_target(df)
-    extra = [c for c in ANALYSIS_COLUMNS + OUTCOME_COLUMNS if c in df.columns and c not in config.PREDICTORS]
+    df["ScheduledDepartures"] = scheduled_departures(df).to_numpy()  # before cancelled flights go
+    extra = [c for c in dict.fromkeys(ANALYSIS_COLUMNS + OUTCOME_COLUMNS) if c in df.columns and c not in config.PREDICTORS]
     model = df.loc[df[config.TARGET].notna(), ID_COLUMNS + config.PREDICTORS + extra + [config.TARGET]]
 
     leaked = set(model.columns) & set(config.LEAKAGE_COLUMNS)

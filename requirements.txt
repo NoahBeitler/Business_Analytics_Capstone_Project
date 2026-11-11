@@ -10,7 +10,7 @@
 pandas
 pyarrow
 numpy
-scikit-learn>=1.2
+scikit-learn>=1.3
 plotly
 matplotlib
 streamlit

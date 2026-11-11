@@ -53,21 +53,27 @@ This is the single summary of what we are building, with what data, and how. Who
 - **Cancelled and diverted flights have no arrival delay**, so they are excluded from the model. They stay in the data for the dashboard's cancellation and diversion rates.
 
 ### 4.2 Predictors
-Only information known when the schedule is planned. Already tested on January 2025 data.
+Only information known when the schedule is planned. Chosen with evidence in `notebooks/03_eda.ipynb` (2023–2024 data only; see `reports/tables/eda/predictor_evidence.csv`).
 
-| Predictor | Type | From BTS data or generated |
-|-----------|------|----------------------------|
-| `Reporting_Airline` | Categorical | BTS |
-| `Origin` | Categorical | BTS |
-| `Dest` | Categorical | BTS |
-| `Month` | Categorical (1–12) | BTS |
-| `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS |
-| `Distance` | Numeric (miles) | BTS |
-| `CRSElapsedTime` | Numeric (scheduled minutes) | BTS |
+| Predictor | Type | From BTS data or generated | Why |
+|-----------|------|----------------------------|-----|
+| `Reporting_Airline` | Categorical | BTS | late rate 13.5% (YX) to 29.3% (F9) |
+| `Origin` | Categorical | BTS | strong spread between airports |
+| `Dest` | Categorical | BTS | strong spread between airports |
+| `Month` | Categorical (1–12) | BTS | 13.5% (Nov) to 28.3% (Jul) |
+| `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS | 17.1% (Tue) to 22.2% (Fri) |
+| `DepHour` | Categorical (0–23) | generated from `CRSDepTime` | strongest link: 8.7% at 5:00 to 29.4% at 20:00 |
+| `FlightLength` | Categorical (<1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+) | generated from `CRSElapsedTime` | late rate flat to ~3 h, then falls: bands, not a straight line |
 
-**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (`src/models/run.py`, using the model class in `src/models/logit.py`); the combined model, refitted on 2023–2024, is the final model.
+`Distance` is **not** a predictor: correlation 0.98 with scheduled flight time (a near-duplicate).
 
-The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arrival), `IsWeekend`, and `Route` are still built for the dashboard (delays by time of day, weekday vs weekend, route performance), but they are **not model predictors**.
+**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (model 8).
+
+**Extra candidates**, each added to model 8 on its own: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day) and `Route` entered as its past late rate (learned from the fitting years only). A candidate joins the final model if the likelihood-ratio test is significant and the 2024 AUC rises by at least 0.002.
+
+**Comparison model:** gradient-boosted trees on the final model's predictors, to show whether a more flexible method finds much more than the logistic regression. Logistic regression stays the main model because it can be explained.
+
+All of this runs with `python -m src.models.run` (model class in `src/models/logit.py`).
 
 **Leakage rule (never use as predictors):** actual departure/arrival times, actual delay minutes, `DepDel15`, taxi and wheels times, delay-cause minutes, cancellation and diversion fields. These describe what happened *after* the schedule was made.
 
@@ -80,7 +86,7 @@ The generated columns `DepHour`, `ArrHour` (hour of the scheduled departure/arri
 ### 4.4 Model
 - **Binary logistic regression**, plain maximum likelihood with full statistical output (one class, `src/models/logit.py`; matches statsmodels):
   - Dummy variables for qualitative predictors, with the most common category as the reference. Categories with fewer than 1,000 fitting flights share one "infrequent" dummy, which also scores categories first seen in 2025.
-  - `Distance` per 100 miles and `CRSElapsedTime` per hour.
+  - `ScheduledDepartures` per 10 departures; `Route` as its past late rate, per 10 percentage points (smoothed toward the average for routes with few flights, and cross-fitted so a flight's own outcome never feeds its own value).
 - **Probability threshold** for "high risk": the one that maximizes F1 on 2024.
 - **Baseline for comparison:** predict the training-set late-arrival rate for every flight.
 
