@@ -195,6 +195,14 @@ def test_predict_one(outputs):
     assert unseen["rarely_seen_in_training"] == {"Origin": "ZZZ"}
 
 
+@pytest.mark.parametrize("dep_time, minutes", [(2575, 150), (1275, 150), (None, 150), ("soon", 150), (900, None), (900, 0)])
+def test_predict_one_rejects_bad_input(outputs, dep_time, minutes):
+    """A wrong or missing time must stop with a message, not quietly return a probability."""
+    *_, out = outputs
+    with pytest.raises(ValueError, match="CRSDepTime|CRSElapsedTime"):
+        predict.predict_one("DL", "ATL", "BOS", "2025-10-14", dep_time, minutes, model_path=out / "delay_model.joblib")
+
+
 def test_missing_data_message(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TRAIN_FILE", tmp_path / "nope.parquet")
     with pytest.raises(SystemExit, match="Missing file"):

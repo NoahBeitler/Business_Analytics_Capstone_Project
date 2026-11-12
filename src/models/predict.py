@@ -36,8 +36,13 @@ def model_input(flights, busyness=None):
     df = flights.copy()
     for col in ("Reporting_Airline", "Origin", "Dest"):
         df[col] = df[col].astype(str).str.strip().str.upper()
-    if (pd.to_numeric(df["CRSElapsedTime"]) <= 0).any():
+    minutes = pd.to_numeric(df["CRSElapsedTime"], errors="coerce")
+    if not (minutes > 0).all():
         raise ValueError("CRSElapsedTime must be a positive number of minutes")
+    dep = pd.to_numeric(df["CRSDepTime"], errors="coerce")
+    if not (dep.between(0, 2400) & (dep % 100 < 60) & (dep % 1 == 0)).all():
+        raise ValueError("CRSDepTime must be a time written as hhmm, e.g. 1730 for 5:30 pm")
+    df["CRSElapsedTime"], df["CRSDepTime"] = minutes, dep.astype(int)
     dates = pd.to_datetime(df["FlightDate"])
     df["Month"] = dates.dt.month
     df["DayOfWeek"] = dates.dt.day_of_week + 1  # BTS: 1 = Monday ... 7 = Sunday

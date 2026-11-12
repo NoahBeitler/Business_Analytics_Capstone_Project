@@ -39,14 +39,24 @@ python -m venv .venv
 .venv\Scripts\activate.bat
 pip install -r requirements.txt
 
-python -m src.data.download_bts       & REM 1. 36 monthly zips -> data/raw/ (~1 GB; skips files you already have)
-python -m src.data.load               & REM 2. combine -> data/interim/flights_combined.parquet
-python -m src.data.clean              & REM 3. clean + generated columns -> data/processed/flights_clean.parquet
-python -m src.features.build_features & REM 4. model tables -> data/processed/model_train.parquet (2023-24), model_test.parquet (2025)
-python -m src.data.validate           & REM 5. checks -> docs/data_validation_report.md
-python -m src.models.run              & REM 6. every model and test -> models/  (add --sample 0.1 if memory is short)
-pytest                                & REM unit tests
+python -m src.data.download_bts
+python -m src.data.load
+python -m src.data.clean
+python -m src.features.build_features
+python -m src.data.validate
+python -m src.models.run
+pytest
 ```
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `src.data.download_bts` | 36 monthly zips into `data/raw/` (about 1 GB; skips files you already have) |
+| 2 | `src.data.load` | Combines them into `data/interim/flights_combined.parquet` |
+| 3 | `src.data.clean` | Cleans and adds generated columns: `data/processed/flights_clean.parquet` |
+| 4 | `src.features.build_features` | Model tables: `model_train.parquet` (2023–24) and `model_test.parquet` (2025) |
+| 5 | `src.data.validate` | Checks, written to `docs/data_validation_report.md` |
+| 6 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` if memory is short) |
+| | `pytest` | Unit tests |
 
 Or run all six steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
 

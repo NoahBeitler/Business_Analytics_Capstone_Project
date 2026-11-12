@@ -55,10 +55,15 @@ def test_flight_length_bands():
         "<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+", "6h+"]
 
 
-def test_scheduled_departures_counts_cancelled_flights(flights):
-    """Busyness comes from the schedule, so the cancelled flight still counts."""
-    model = make_model_table(add_predictors(flights))
-    assert (model["ScheduledDepartures"] >= 1).all()
+def test_scheduled_departures_counts_cancelled_flights():
+    """Busyness comes from the schedule, so a cancelled flight in the same airport-hour still counts."""
+    flights = pd.DataFrame({
+        "FlightDate": ["2024-03-01"] * 3, "Year": 2024, "Month": 3, "DayOfWeek": 5, "Reporting_Airline": "AA",
+        "Origin": ["JFK", "JFK", "BOS"], "Dest": "LAX", "CRSDepTime": [905, 950, 905], "CRSArrTime": 1200,
+        "CRSElapsedTime": 300, "Distance": 2475, "ArrDelay": [5.0, None, 30.0], "ArrDel15": [0, None, 1]})
+    model = make_model_table(add_predictors(flights))          # the second JFK flight was cancelled
+    assert model["Origin"].tolist() == ["JFK", "BOS"]
+    assert model["ScheduledDepartures"].tolist() == [2, 1]
 
 
 def test_model_table_from_older_clean_file(flights):
