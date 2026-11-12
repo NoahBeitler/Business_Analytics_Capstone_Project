@@ -1,0 +1,87 @@
+{
+  "model_8": {
+    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength",
+    "n_flights": 674290,
+    "coefficients": 254,
+    "log_likelihood": -315244.7008061569,
+    "null_log_likelihood": -335839.716841319,
+    "lr_chi2": 41190.032070324174,
+    "lr_p_value": 0.0,
+    "mcfadden_r2": 0.06132394413878406,
+    "aic": 630999.4016123138,
+    "bic": 633911.8625812405,
+    "newton_iterations": 6,
+    "auc_check": 0.6519959585384083,
+    "brier_check": 0.15321791011645178
+  },
+  "candidates": {
+    "ScheduledDepartures": {
+      "lr_chi2": 259.02432583470363,
+      "lr_df": 1,
+      "lr_p_value": 2.8002146174085274e-58,
+      "auc_gain": 0.0003726576771356793,
+      "with_candidate": {
+        "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + ScheduledDepartures",
+        "n_flights": 674290,
+        "coefficients": 255,
+        "log_likelihood": -315115.18864323955,
+        "null_log_likelihood": -335839.716841319,
+        "lr_chi2": 41449.05639615888,
+        "lr_p_value": 0.0,
+        "mcfadden_r2": 0.061709580966183286,
+        "aic": 630742.3772864791,
+        "bic": 633666.2596709703,
+        "newton_iterations": 6,
+        "auc_check": 0.652368616215544,
+        "brier_check": 0.15317387820102052
+      }
+    },
+    "Route": {
+      "lr_chi2": 796.4713681576541,
+      "lr_df": 1,
+      "lr_p_value": 3.156830855393305e-175,
+      "auc_gain": 0.0009137558055238859,
+      "with_candidate": {
+        "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + Route",
+        "n_flights": 674290,
+        "coefficients": 255,
+        "log_likelihood": -314846.4651220781,
+        "null_log_likelihood": -335839.716841319,
+        "lr_chi2": 41986.50343848183,
+        "lr_p_value": 0.0,
+        "mcfadden_r2": 0.06250973505066415,
+        "aic": 630204.9302441562,
+        "bic": 633128.8126286473,
+        "newton_iterations": 6,
+        "auc_check": 0.6529097143439322,
+        "brier_check": 0.1531663531575731
+      }
+    }
+  },
+  "final_predictors": [
+    "Reporting_Airline",
+    "Origin",
+    "Dest",
+    "Month",
+    "DayOfWeek",
+    "DepHour",
+    "FlightLength"
+  ],
+  "final_model_check": {
+    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength",
+    "n_flights": 674290,
+    "coefficients": 254,
+    "log_likelihood": -315244.7008061569,
+    "null_log_likelihood": -335839.716841319,
+    "lr_chi2": 41190.032070324174,
+    "lr_p_value": 0.0,
+    "mcfadden_r2": 0.06132394413878406,
+    "aic": 630999.4016123138,
+    "bic": 633911.8625812405,
+    "newton_iterations": 6,
+    "auc_check": 0.6519959585384083,
+    "brier_check": 0.15321791011645178
+  },
+  "threshold": 0.19289561692144228,
+  "rule": "joins if LR p < 0.05 and the 2024 AUC rises by at least 0.002"
+}
