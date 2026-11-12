@@ -1,8 +1,6 @@
 """Shared pytest fixtures."""
 
 # Owner: Noach
-# TODO:
-# - Fixture: expected values (delay rate, avg delay, cancellation rate) computed by hand.
 
 import pandas as pd
 import pytest

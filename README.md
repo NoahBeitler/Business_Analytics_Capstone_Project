@@ -4,51 +4,56 @@
 
 **Client:** A U.S. travel agency that books flights for its customers.
 
-**Data:** U.S. Bureau of Transportation Statistics Reporting Carrier On-Time Performance data, January 2023 – December 2025 (36 months, all carriers): https://www.transtats.bts.gov/ONTIME/
+**Data:** U.S. Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance, January 2023 – December 2025 (36 months, all carriers, 20,928,579 flights): https://www.transtats.bts.gov/ONTIME/
 
-**Deliverables:** A dashboard (delay rate by route/airport, average delay, cancellation rate, delays by time of day, delay reasons) and a simple model estimating the probability a flight is delayed.
+**Deliverables:** a dashboard (delay rates by airline, airport, route, time of day and month; cancellations; delay causes; a delay-risk page) and a logistic regression that estimates the probability a flight arrives late.
 
-**Plan:** See [PROJECT_PLAN.md](PROJECT_PLAN.md) for objectives, data, methodology, and steps.
+**Plan and methods:** [PROJECT_PLAN.md](PROJECT_PLAN.md) and [docs/03_methodology.md](docs/03_methodology.md). Who does what: [docs/TODO.md](docs/TODO.md).
+
+## The model in one paragraph
+
+A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or, on a flight scheduled for 3+ hours, 7.7%+ of its scheduled flight time late. Binary logistic regression with 7 predictors known when the flight is booked, chosen with evidence in the EDA: airline, origin, destination, month, day of week, scheduled departure hour, and flight length band. Models 1–7 use one predictor each; model 8 combines all 7. Fit on 2023, compared on 2024; the final model is fitted on 2023–2024 and tested once on 2025. Latest results (10% random sample): model 8 AUC 0.652 on 2024; final model AUC 0.647 on 2025 (baseline 0.5). Gradient-boosted trees on the same predictors score only 0.003 higher, so the limit is the data (the schedule cannot see weather or the day's events), not the method.
 
 ## Structure
-- `docs/` – proposal, data dictionary, methodology, findings, timeline, AI usage log, `individual_updates/`
-- `data/` – raw, interim, processed, reference data
-- `notebooks/` – acquisition, cleaning, EDA, delay causes, cascade analysis, modeling
-- `src/` – reusable pipeline code (data, features, analysis, models)
-- `models/` – saved model and metrics
-- `dashboard/` – Streamlit app
-- `reports/` – figures, `final_report.ipynb` (written report with code appendix), `presentation/` (deck + technical Q&A appendix)
-- `tests/`, `scripts/`
-- `CONTRIBUTING.md` – group workflow
 
-## Setup and reproducing the data
+| Folder | Contents |
+|---|---|
+| `src/data/` | Download, combine, clean, and validate the BTS files |
+| `src/features/` | Outcome (`LateArrival`), generated predictors, model tables, time-based split |
+| `src/analysis/` | Late-rate summaries (`metrics.py`) and delay causes (`delay_causes.py`) |
+| `src/models/` | `logit.py` (the logistic regression), `run.py` (every model and test), `predict.py` (score one flight) |
+| `notebooks/` | `02_cleaning`, `03_eda`, `04_delay_causes`, `06_modeling` (group notebook) |
+| `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
+| `reports/` | Figures and tables from the notebooks, final report, presentation |
+| `dashboard/` | Streamlit app (to be built) |
+| `docs/` | Proposal, data dictionary, methodology, findings, timeline, AI usage log, individual updates |
+| `tests/` | Automated tests (`pytest`), on small made-up tables; no real data needed |
+| `archive/` | Earlier results and files kept as a record (see `archive/README.md`) |
 
-The flight data (about 20 million rows) is **not stored in GitHub**. Everyone rebuilds it locally with the same scripts. From the repo root:
+## Setup and reproducing the results
 
-```bash
+The flight data (about 20 million rows) is **not stored in GitHub**. Everyone rebuilds it locally with the same scripts. From the repo root (Windows Command Prompt shown):
+
+```
 python -m venv .venv
-.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+.venv\Scripts\activate.bat
 pip install -r requirements.txt
 
-python -m src.data.download_bts       # 1. download 36 monthly zips into data/raw/ (~1 GB; skips files you already have)
-python -m src.data.load               # 2. combine them -> data/interim/flights_combined.parquet
-python -m src.data.clean              # 3. clean + add predictors -> data/processed/flights_clean.parquet
-python -m src.features.build_features # 4. model tables -> data/processed/model_train.parquet (2023-24), model_test.parquet (2025)
-python -m src.data.validate           # 5. checks -> docs/data_validation_report.md
-pytest                                # unit tests (use a tiny hand-made table, no real data needed)
+python -m src.data.download_bts       & REM 1. 36 monthly zips -> data/raw/ (~1 GB; skips files you already have)
+python -m src.data.load               & REM 2. combine -> data/interim/flights_combined.parquet
+python -m src.data.clean              & REM 3. clean + generated columns -> data/processed/flights_clean.parquet
+python -m src.features.build_features & REM 4. model tables -> data/processed/model_train.parquet (2023-24), model_test.parquet (2025)
+python -m src.data.validate           & REM 5. checks -> docs/data_validation_report.md
+python -m src.models.run              & REM 6. every model and test -> models/  (add --sample 0.1 if memory is short)
+pytest                                & REM unit tests
 ```
 
-Optional: `python -m src.data.export_full_excel` writes every flight to 36 monthly Excel files in `data/excel_exports/<year>/` (about 1 GB, not in Git) for reviewing the predictors in Excel. The model uses the Parquet files.
+Or run all six steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
 
-Or run all five steps with `bash scripts/run_pipeline.sh`. The raw zips are never modified; every later step writes new files. The BTS server is slow (about 0.25 MB/s per connection), so the first download takes roughly 30–60 minutes.
+Notebooks: open them from the repo root and use *Restart & Run All*, then commit them with their outputs so the results show on GitHub.
 
-Results of the checks: [docs/data_validation_report.md](docs/data_validation_report.md). Variable definitions: [docs/02_data_dictionary.md](docs/02_data_dictionary.md).
+Data checks: [docs/data_validation_report.md](docs/data_validation_report.md). Variable definitions: [docs/02_data_dictionary.md](docs/02_data_dictionary.md). Group workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## TODO
+## Team
 
-- [x] Add setup instructions (clone, create virtual env, pip install -r requirements.txt).
-- [x] Add how to run the data pipeline (scripts/run_pipeline.sh).
-- [ ] Add how to run the dashboard (streamlit run dashboard/app.py) once it is built.
-- [ ] Add a results summary and dashboard screenshots at the end of the project.
-- [ ] List team members and roles.
-- [ ] See docs/TODO.md for what each person is doing; each file also has its own TODOs.
+Nadav Yehuda Ohayon (project lead), Kobi Luzhanskiy (data and cleaning rules), Noach Beitler (lead developer), Ron Meir Edery (analysis and visualization).

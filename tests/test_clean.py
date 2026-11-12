@@ -1,8 +1,6 @@
 """Tests for src/data/clean.py."""
 
 # Owner: Kobi (uses the fixture from conftest.py)
-# TODO:
-# - Add checks for any new cleaning rules Kobi specifies.
 
 from src.data.clean import clean
 
@@ -24,4 +22,4 @@ def test_flight_date_built_from_parts(flights):
 
 
 def test_generated_predictors_added(flights):
-    assert {"DepHour", "ArrHour", "IsWeekend", "Route"} <= set(clean(flights).columns)
+    assert {"DepHour", "ArrHour", "IsWeekend", "Route", "FlightLength"} <= set(clean(flights).columns)

@@ -2,7 +2,7 @@
 
 **Owner:** Nadav (with Ron)
 
-Key findings and what the airline's scheduling team should do about them.
+Key findings and what the travel agency (and its customers) should do about them. To be written from `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` and `06_modeling.ipynb`; starting points: `reports/tables/eda/headline_findings.md` and `reports/tables/delay_causes/findings.txt`.
 
 ## Key Findings
 
@@ -24,10 +24,6 @@ _TBD_
 
 _TBD_
 
-## Cascade Effects
-
-_TBD_
-
 ## Model Results
 
 _TBD_
@@ -36,12 +32,3 @@ _TBD_
 
 _TBD_
 
-## TODO
-
-- [ ] Summarize the 5 most important findings in plain language.
-- [ ] List problem routes, airports, and departure times with supporting numbers.
-- [ ] Explain which delay causes are controllable.
-- [ ] Quantify cascade effects and recommended turnaround buffers.
-- [ ] Summarize model performance and how schedulers could use it.
-- [ ] Write concrete, prioritized scheduling recommendations.
-- [ ] Note what the airline should monitor going forward.

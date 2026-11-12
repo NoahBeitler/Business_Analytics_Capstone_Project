@@ -35,8 +35,8 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `DepHour` | Predictor (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
 | `FlightLength` | Predictor (generated) | Categorical | Scheduled flight time band: <1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+. |
 | `ScheduledDepartures` | Candidate predictor (generated) | Numeric | Flights scheduled to leave the same airport in the same hour of the same day (cancelled flights included), i.e. airport busyness. |
-| `ArrHour` | Dashboard only (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
-| `IsWeekend` | Dashboard only (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
+| `ArrHour` | Analysis only (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
+| `IsWeekend` | Analysis only (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
 | `Route` | Candidate predictor (as its past late rate) + dashboard | Categorical | Origin and destination together, e.g. `JFK-LAX`. Direction matters (`LAX-JFK` is a different route). |
 
 ## Derived fields
@@ -44,9 +44,9 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | Field | Built from | Rule | Used for |
 |-------|-----------|------|----------|
 | `DepHour` | `CRSDepTime` (hhmm) | `CRSDepTime // 100`, with 2400 (midnight) → 0 | Model + dashboard |
-| `ArrHour` | `CRSArrTime` (hhmm) | `CRSArrTime // 100`, with 2400 → 0 | Model + dashboard |
-| `IsWeekend` | `DayOfWeek` | 1 if `DayOfWeek` ∈ {6, 7}, else 0 | Model + dashboard |
-| `Route` | `Origin`, `Dest` | `Origin + "-" + Dest` | Model + dashboard |
+| `ArrHour` | `CRSArrTime` (hhmm) | `CRSArrTime // 100`, with 2400 → 0 | Analysis + dashboard |
+| `IsWeekend` | `DayOfWeek` | 1 if `DayOfWeek` ∈ {6, 7}, else 0 | Analysis + dashboard |
+| `Route` | `Origin`, `Dest` | `Origin + "-" + Dest` | Model candidate + dashboard |
 | `FlightLength` | `CRSElapsedTime` | Bands at 60, 120, 180, 240, 360 minutes | Model |
 | `ScheduledDepartures` | `Origin`, `FlightDate`, `DepHour` | Count of scheduled flights in that airport-day-hour | Model candidate |
 | `FlightDate` | `Year`, `Month`, `DayofMonth` | Real date (checked against the raw `FlightDate` text) | Dashboard, sorting |
@@ -63,7 +63,7 @@ These describe what happened **after** the schedule was set, so using them in th
 |-------|-------------|
 | `Year`, `DayofMonth` | Calendar parts of the flight date. `Year` decides the train/test split. |
 | `Flight_Number_Reporting_Airline` | Airline's flight number |
-| `Tail_Number` | Aircraft registration (for the optional cascade analysis) |
+| `Tail_Number` | Aircraft registration (not used: the optional cascade analysis was dropped) |
 | `OriginCityName`, `OriginState`, `DestCityName`, `DestState` | Airport city and state, for dashboard labels |
 | `CRSDepTime`, `CRSArrTime` | Scheduled local times (hhmm). Used to build `DepHour` and `ArrHour`. |
 | `DepTime`, `ArrTime` | Actual local times (hhmm) |
@@ -85,7 +85,6 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/processed/flights_clean.parquet` | all flights, incl. cancelled/diverted | Clean table + derived fields, for the dashboard | No |
 | `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `IsLongFlight`, `LateThresholdMin` | No |
 | `data/processed/model_test.parquet` | 2025, flights with an arrival result | Same columns as train | No |
-| `docs/BTS_Predictor_Sample_2023-2025.xlsx` | 30 sample flights | Real transformed flights (10 per year) and flights per year, for presenting. Rebuilt with `python -m src.data.export_sample_excel` | Yes |
 | `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` | 11 variables | Original Excel Data Dictionary (January 2025): planned use, description, range, categorical levels, missing values | Yes |
 
 ## Reference Tables

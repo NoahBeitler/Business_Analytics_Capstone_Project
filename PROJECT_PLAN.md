@@ -1,6 +1,6 @@
 # Project Plan: Airline Schedule Reliability and Flight Delay Prediction
 
-**Owner:** Nadav (project lead) · **Last updated:** 2026-10-28
+**Owner:** Nadav (project lead) · **Last updated:** 2026-11-12
 
 This is the single summary of what we are building, with what data, and how. Who does each task is in [docs/TODO.md](docs/TODO.md); dates are in [docs/project_timeline.md](docs/project_timeline.md); the Git workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -78,9 +78,9 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 **Leakage rule (never use as predictors):** actual departure/arrival times, actual delay minutes, `DepDel15`, taxi and wheels times, delay-cause minutes, cancellation and diversion fields. These describe what happened *after* the schedule was made.
 
 ### 4.3 Train / test split (time-based)
-- **Train:** all completed flights from 2023–2024.
-- **Test:** all completed flights from 2025.
-- The test set is only used once, at the end. If we need to tune anything, we use cross-validation inside the training years.
+- **Fit:** 2023 flights (models 1–8, candidate tests, tree comparison). **Check:** 2024 flights (compare models, choose predictors and the threshold).
+- **Final model:** refitted on all of 2023–2024. **Test:** 2025 flights, used only once, at the end.
+- Only flights with an arrival result are used (cancelled and diverted flights have none).
 - This mimics real use: learn from the past, predict the future.
 
 ### 4.4 Model
@@ -105,22 +105,23 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | Step | What | Main files | Status |
 |------|------|------------|--------|
 | 0 | Project setup, structure, plan | this file, `CONTRIBUTING.md` | ✅ Done |
-| 1 | Data Dictionary (January 2025), extended to all 36 months | `docs/02_data_dictionary.md` | ✅ Done |
-| 2 | **Data acquisition:** download all 36 months into `data/raw/`, with a download log (checksum, row count) | `src/data/download_bts.py` | ✅ Done |
-| 3 | Load and combine: read monthly files, keep needed columns, set data types, save to `data/interim/` | `src/data/load.py` | ✅ Done |
-| 4 | Cleaning: handle cancelled/diverted flights, missing values, duplicates; record row counts | `src/data/clean.py` | ✅ Done (`notebooks/02_cleaning.ipynb` walkthrough still to do) |
-| 5 | Feature engineering: build `DepHour`, `ArrHour`, `IsWeekend`, `Route`; train/test tables in `data/processed/` | `src/features/build_features.py` | ✅ Done |
-| 5b | Validation: completeness, missing values, duplicates, response, transformations, split | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
-| 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ⏭️ Next |
-| 7 | Modeling: baseline + logistic regression on 2023–2024, evaluate on 2025 | `src/models/`, `notebooks/06_modeling.ipynb` | Done for the 15-minute target (results in `models/archive_15min/`); rebuilt Nov 11 for `LateArrival` with simpler code (`src/models/logit.py`, `run.py`, `predict.py`): rerun with `python -m src.models.run` |
-| 8 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
-| 9 | Report, findings, recommendations, presentation | `docs/04_findings_and_recs.md`, `reports/` | To do |
+| 1 | Data dictionary (January 2025), extended to all 36 months | `docs/02_data_dictionary.md` | ✅ Done |
+| 2 | Data acquisition: all 36 months into `data/raw/`, with a download log | `src/data/download_bts.py` | ✅ Done |
+| 3 | Load and combine: same columns and types for every month | `src/data/load.py` | ✅ Done |
+| 4 | Cleaning: cancelled/diverted flights, duplicates, status labels | `src/data/clean.py` | ✅ Done (`notebooks/02_cleaning.ipynb` walkthrough still to do) |
+| 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
+| 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
+| 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
+| 7 | Modeling: models 1–8, candidates, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; group notebook to be run with outputs) |
+| 8 | Results write-up: review, results tables, findings and recommendations | `docs/`, `reports/tables/` | ⏭️ Next |
+| 9 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
+| 10 | Report and presentation | `reports/` | To do |
 
-Optional, only if time allows: cascade analysis of late aircraft (`notebooks/05_cascade_analysis.ipynb`) and historical delay-rate predictors.
+Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.
 
 ## 6. Project Structure
 
-The folder structure set up by Noach is kept as is:
+
 
 ```
 Business_Analytics_Capstone_Project/
@@ -135,33 +136,23 @@ Business_Analytics_Capstone_Project/
 │   └── reference/         airports, carriers, delay cause lookups
 ├── docs/                  proposal, data dictionary, methodology, findings,
 │                          timeline, TODO, AI usage log, individual updates
-├── notebooks/             01 acquisition → 06 modeling
+├── notebooks/             02 cleaning, 03 EDA, 04 delay causes, 06 modeling
 ├── src/                   reusable code: data/, features/, analysis/, models/
 ├── models/                saved model and metrics
 ├── dashboard/             Streamlit app and pages
 ├── reports/               final report, figures, presentation
 ├── tests/                 pytest tests
-└── scripts/               run_pipeline.sh
+├── scripts/               run_pipeline.sh
+└── archive/               earlier results and files, kept as a record
 ```
 
-## 7. Open Items to Align
-
-These files still describe the earlier plan and should be updated by their owners to match this one:
-
-- [x] `README.md` and `src/config.py` updated to **2023–2025**.
-- [ ] `docs/project_timeline.md`, `docs/01_project_proposal.md`, `notebooks/01_data_acquisition.ipynb`, and `.env.example` still say **2021–2026**.
-- [ ] `docs/TODO.md` gives an example split of train / validate / test. The new split is **train 2023–2024, test 2025**.
-- [x] Data Dictionary written into `docs/02_data_dictionary.md`.
-- [x] Original Excel dictionary saved as `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` for the record.
-- [x] Predictor transformations are tested in `tests/test_features.py` and checked on the full data in `docs/data_validation_report.md`.
-
-## 8. Risks
+## 7. Risks
 
 | Risk | How we handle it |
 |------|------------------|
 | Data size (~20M rows) slows laptops | Keep only needed columns, use Parquet, sample for EDA if needed |
 | Missing or incomplete months | Download log with row counts per month |
-| Data leakage | Leakage rule in 4.2 and a test in `tests/test_features.py` |
-| Many routes make the model large | Group rare routes into "Other" |
+| Data leakage | Leakage rule in 4.2, a check that stops the build, and tests |
+| Many airports make the model large | Airports with under 1,000 flights share one "infrequent" group |
 | Weather and air-traffic events not in our predictors | State it as a limitation; the model is about schedule-level risk |
 | Scope creep | Finish the core dashboard and logistic regression before any optional work |

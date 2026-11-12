@@ -7,7 +7,8 @@ definition: model 8 without DepHour vs model 8 (run.added_predictor_test).
     python docs/individual_updates/ron/dephour_lr_test.py      -> models/departure_hour_test.json
 
 The results from Nov 4, 2026 (original 15-minute definition) are kept in dephour_lr_test.json
-and model_8_plus_dephour.csv beside this file.
+and model_8_plus_dephour.csv beside this file. The current result is also in section 4 of
+notebooks/06_modeling.ipynb.
 """
 
 import json

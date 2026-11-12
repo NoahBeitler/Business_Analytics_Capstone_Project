@@ -166,7 +166,7 @@ def check_response(combined, report, results):
                     int(has_outcome.sum())],
     }, index=pd.Index(["Cancelled", "Diverted", "Completed with valid ArrDel15"], name="Group"))
     report += [
-        "## 4. Response variable (ArrDel15)",
+        "## 4. BTS late flag (ArrDel15; our response LateArrival is built from ArrDelay, see the model tables)",
         md_table(status),
         "",
         f"- Missing `ArrDel15`: **{int(y.isna().sum()):,}** "
@@ -187,7 +187,7 @@ def check_duplicates(combined, clean, report, results):
     key = ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline", "Origin", "Dest", "CRSDepTime"]
     key_dupes = int(clean.duplicated(subset=key).sum())
     results["No exact duplicates remain after cleaning"] = int(clean.drop(columns=[
-        "DepHour", "ArrHour", "IsWeekend", "Route"]).duplicated().sum()) == 0
+        "DepHour", "ArrHour", "IsWeekend", "Route", "FlightLength"], errors="ignore").duplicated().sum()) == 0
     report += [
         "## 5. Duplicates",
         f"- Exact duplicate rows in the imported data: **{exact:,}** (removed in `src/data/clean.py`)",
@@ -285,7 +285,7 @@ def check_split(report, results):
         "`FlightDate` and `Year` identify rows and are not predictors.",
         "",
         "Categories that appear in 2025 but never in 2023-2024 (the model cannot learn them; "
-        "they will go into an \"Other\" group when we encode the predictors):",
+        "it scores them with the shared \"infrequent\" group, see `src/models/logit.py`):",
         "",
         md_table(unseen),
         "",
