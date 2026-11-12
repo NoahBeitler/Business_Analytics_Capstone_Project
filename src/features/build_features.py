@@ -89,6 +89,8 @@ def add_predictors(df):
 def make_model_table(df):
     """Keep flights with an arrival result and only the model columns."""
     df = add_target(df)
+    if "FlightLength" not in df:  # clean files built before FlightLength existed
+        df["FlightLength"] = flight_length(df["CRSElapsedTime"]).to_numpy()
     df["ScheduledDepartures"] = scheduled_departures(df).to_numpy()  # before cancelled flights go
     extra = [c for c in dict.fromkeys(ANALYSIS_COLUMNS + OUTCOME_COLUMNS) if c in df.columns and c not in config.PREDICTORS]
     model = df.loc[df[config.TARGET].notna(), ID_COLUMNS + config.PREDICTORS + extra + [config.TARGET]]
