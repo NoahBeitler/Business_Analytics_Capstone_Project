@@ -1,0 +1,14 @@
+Measure (2025 test),Final model,Baseline
+ROC AUC,0.6533,0.5
+PR AUC,0.3458,0.2236811503195009
+Brier score (lower is better),0.1648,0.17387103015440392
+Log loss (lower is better),0.5073,0.5321918045072211
+Precision at threshold,0.3041,0.2236811503195009
+Recall at threshold,0.654,1.0
+F1 at threshold,0.4152,0.3655873104870467
+Share of flights flagged,0.481,1.0
+Flights tested,687948.0,
+Late rate,0.2237,
+High-risk threshold,0.1986,
+"AUC 2024, gradient-boosted trees (comparison)",0.6603,
+"AUC 2024, logistic regression (same predictors)",0.6572,

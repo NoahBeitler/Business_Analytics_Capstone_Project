@@ -74,7 +74,7 @@ All steps run with `python -m src.models.explore`, `python -m src.models.subset_
 ## Limitations
 
 - The schedule cannot see the day's weather, air-traffic restrictions, crew problems or a late incoming aircraft, which cause most delays. This caps the AUC (the tree model scores only slightly higher), so the model ranks risk; it does not predict individual flights with certainty.
-- The probabilities depend on the year's overall delay level: 2025 was a worse year (21.6% late vs 19.9% in training), so the 2025 predictions run 1–3 points low.
-- The current results use a 10% random sample of flights (1.37 million in training); estimates at that size are stable, but the full run is the final reference.
+- The probabilities depend on the year's overall delay level: 2025 was a worse year (22.4% late vs 20.9% in training), so the 2025 predictions run 1–3 points low.
+- The results use a 10% random sample of flights (1.37 million in training); estimates at that size are stable, and the leading models were confirmed on every 2023–2024 flight (all 7 predictors: AUC 0.660 on 2024).
 - Small airports share one "infrequent" group, so their individual risk is not estimated.
 - Delay-cause minutes are only recorded for flights 15+ minutes late, so cause shares describe late flights only.

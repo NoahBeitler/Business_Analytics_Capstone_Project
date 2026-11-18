@@ -12,9 +12,9 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 ## Nadav: project lead and modeling lead
 
-- [ ] Run `notebooks/06_modeling.ipynb` top to bottom and commit it with its outputs
-- [ ] Write the modeling results into the new project review (models 1–8, candidates, tree comparison, 2025 test)
-- [ ] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations
+- [x] Run `notebooks/06_modeling.ipynb` top to bottom and commit it with its outputs (Noach, Nov 18)
+- [x] Write the modeling results into the new project review (drafted by Noach, Nov 18: `docs/modeling_progress_review.md`; Nadav to review)
+- [x] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations (drafted by Noach, Nov 18; Nadav and Ron to review)
 - [ ] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels
 - [ ] User-test the dashboard as a travel agent would, with Ron
 - [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections
@@ -35,7 +35,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 ## Noach: lead developer
 
 - [ ] Rerun `python -m src.models.run` on every flight (or confirm the 10% sample is the final run)
-- [ ] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs
+- [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
 - [ ] Build `dashboard/app.py` and the shared filters, KPI cards and charts
 - [ ] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's
 - [ ] Pin package versions in `requirements.txt`

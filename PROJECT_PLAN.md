@@ -117,9 +117,9 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
-| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | 🔁 Rerun for the Nov 18 late rule (code ready) |
-| 8 | Results write-up: review, results tables, findings and recommendations | `docs/`, `reports/tables/` | ⏭️ Next |
-| 9 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
+| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.653 on 2025) |
+| 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
+| 9 | Dashboard: KPI pages and delay-risk page | `dashboard/` | ⏭️ Next |
 | 10 | Report and presentation | `reports/` | To do |
 
 Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.

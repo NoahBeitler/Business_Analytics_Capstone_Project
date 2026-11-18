@@ -29,6 +29,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-18 | Noach | Claude Code | Built the late-rule search: tests proportional rules (share, minimum, minutes from 7 hours) at the same late rate as BTS's 15 minutes and recommends the one the schedule predicts best within flight-length bands; added it to the group notebook | `src/models/late_rule_search.py`, `src/features/build_features.py`, `notebooks/06_modeling.ipynb`, `tests/test_models.py` |
 | 2026-11-18 | Noach | Claude Code | Read the late-rule search results and set the rule to 10% of the scheduled time (at least 10 minutes), 45 minutes from 7 hours; updated tests, notebooks and docs | `src/config.py`, `tests/test_models.py`, `notebooks/`, `docs/` |
 | 2026-11-18 | Ron | Claude Code | Wrote and ran the best-subset search: a model for every subset of the 7 predictors (127), each predictor's average AUC gain, and the leaders confirmed on every flight; with its tests | `src/models/subset_search.py`, `tests/test_subset_search.py`, `models/subset_search/` |
+| 2026-11-18 | Noach | Claude Code | Drafted the findings and recommendations, the new project review (results with the 10% late rule), and a script that builds the results workbook and tables from the model outputs | `docs/04_findings_and_recs.md`, `docs/modeling_progress_review.md`, `scripts/make_results_tables.py`, `reports/tables/` |
 
 ## TODO
 

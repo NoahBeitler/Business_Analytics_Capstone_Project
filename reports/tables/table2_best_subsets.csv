@@ -1,0 +1,8 @@
+Predictors,Best subset,Coefficients,McFadden R²,BIC,AUC 2024,Brier 2024,"AUC 2024, every flight"
+1,Departure hour,20,0.0283,669396.418,0.6215,0.1609,
+2,Month + Departure hour,31,0.0406,661120.6488,0.6355,0.1595,
+3,Month + Departure hour + Flight length,36,0.0451,658098.0494,0.6452,0.1586,0.6458
+4,Airline + Month + Departure hour + Flight length,50,0.0564,650497.6834,0.6496,0.158,0.651
+5,Airline + Month + Day of week + Departure hour + Flight length,56,0.0581,649413.4798,0.653,0.1576,0.6542
+6,Airline + Destination airport + Month + Day of week + Departure hour + Flight length,155,0.0601,649360.5631,0.6552,0.1574,0.657
+7,Airline + Origin airport + Destination airport + Month + Day of week + Departure hour + Flight length,254,0.0635,648297.0967,0.6572,0.1572,0.6595
