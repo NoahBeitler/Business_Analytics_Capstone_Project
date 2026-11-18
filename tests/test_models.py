@@ -12,7 +12,7 @@ from src import config
 from src.features.build_features import (add_predictors, add_target, is_long_flight, late_threshold,
                                          make_model_table, split_train_test)
 from src.models import logit as logit_module
-from src.models import explore, predict, run
+from src.models import explore, predict, run, subset_search
 from src.models.logit import Logit
 
 
@@ -184,17 +184,17 @@ def test_cramers_v():
     assert explore.cramers_v(a, pd.Series(list("ppqqqqpp") * 50)) == pytest.approx(0)
 
 
-def test_subset_search_and_patterns(tables):
+def test_subset_search_and_associations(tables):
     train, _ = tables
     fit, check = train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
-    subsets = explore.subset_search(fit, check, sizes=[1, 2])
-    assert len(subsets) == 7 + 21
-    assert (subsets[config.PREDICTORS].sum(axis=1) == subsets["size"]).all()
-    best = explore.best_by_size(subsets)
-    assert best["size"].tolist() == [1, 2] and best["auc_check"].is_monotonic_increasing
-    pats = explore.patterns(subsets)
-    # the synthetic delays depend on airline, month and hour, not on airports or weekday
-    assert set(pats["predictor"].tail(3)) == {"Origin", "Dest", "DayOfWeek"}
+    results = subset_search.search(fit, check)
+    assert len(results) == 2 ** len(config.PREDICTORS) - 1
+    assert (results["predictors"].str.count(r" \+ ") + 1 == results["size"]).all()
+    best = subset_search.best_by_size(results)
+    assert best["size"].tolist() == list(range(1, len(config.PREDICTORS) + 1))
+    gains = subset_search.contribution(results)
+    # the synthetic delays are driven by airline, month and hour: those add the most
+    assert set(gains["predictor"].head(3)) == {"Reporting_Airline", "Month", "DepHour"}
     assoc = explore.predictor_association(fit)
     assert (assoc.to_numpy().diagonal() == 1).all() and (assoc.values == assoc.values.T).all()
 

@@ -71,7 +71,7 @@ Only information known when the schedule is planned. Chosen with evidence in `no
 
 **Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (model 8).
 
-**Subsets and associations** (`python -m src.models.explore`): a model for every subset of the 7 predictors (127 models; the 3- and 4-predictor ones show which few predictors do most of the work), each predictor's average AUC gain when added, and Cramér's V between every pair of predictors (the qualitative version of a correlation matrix).
+**Subsets** (`python -m src.models.subset_search`): a model for every subset of the 7 predictors (127 models) on a 10% sample, each predictor's average AUC gain when added, and the leaders refitted on every flight to confirm. **Associations** (`python -m src.models.explore`): Cramér's V between every pair of predictors (the qualitative version of a correlation matrix).
 
 **Extra terms**: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day), `Route` entered as its past late rate (learned from the fitting years only), and the **20 interactions** between pairs of predictors (e.g. `Month:DepHour`: the evening effect may differ by month). Each is screened on its own against model 8; then, best first, each is added to the growing model and kept only if the likelihood-ratio test is significant and the 2024 AUC still rises by at least 0.002.
 
