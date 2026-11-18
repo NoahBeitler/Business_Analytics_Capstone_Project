@@ -42,16 +42,25 @@ ANALYSIS_COLUMNS = ["DepHour", "ArrHour", "IsWeekend", "Route", "ScheduledDepart
 OUTCOME_COLUMNS = ["IsLongFlight", "LateThresholdMin", config.BTS_LATE]
 
 
-def is_long_flight(scheduled_minutes):
+def is_long_flight(scheduled_minutes, long_min=None):
     """True for a long flight: scheduled for at least config.LONG_FLIGHT_MIN minutes (7 hours)."""
-    return pd.Series(scheduled_minutes, dtype="float") >= config.LONG_FLIGHT_MIN
+    long_min = config.LONG_FLIGHT_MIN if long_min is None else long_min
+    return pd.Series(scheduled_minutes, dtype="float") >= long_min
 
 
-def late_threshold(scheduled_minutes):
-    """Minutes of arrival delay that count as late: 5% of the scheduled time, or 45 on a long flight."""
+def late_threshold(scheduled_minutes, share=None, long_min=None, long_late_min=None, floor=None, proportional_only=False):
+    """Minutes of arrival delay that count as late: `share` of the scheduled time (never under `floor`),
+    or a fixed `long_late_min` on flights of `long_min`+ minutes. Defaults come from src/config.py;
+    proportional_only=True (or LONG_FLIGHT_LATE_MIN = None in the config) uses the share for every
+    flight, with no fixed minutes for long ones."""
+    share = config.LATE_SHARE if share is None else share
+    long_late_min = config.LONG_FLIGHT_LATE_MIN if long_late_min is None and not proportional_only else long_late_min
+    floor = config.MIN_LATE_MIN if floor is None else floor
     minutes = pd.Series(scheduled_minutes, dtype="float")
-    share = (config.LATE_SHARE * minutes).clip(lower=config.MIN_LATE_MIN)
-    return pd.Series(np.where(is_long_flight(minutes), config.LONG_FLIGHT_LATE_MIN, share), index=minutes.index)
+    proportional = (share * minutes).clip(lower=floor)
+    if proportional_only or long_late_min is None:
+        return proportional
+    return pd.Series(np.where(is_long_flight(minutes, long_min), long_late_min, proportional), index=minutes.index)
 
 
 def add_target(df):

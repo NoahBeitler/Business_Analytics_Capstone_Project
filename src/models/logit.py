@@ -119,6 +119,10 @@ class Logit:
         y = df[config.TARGET].to_numpy(dtype=float)
         labels = as_categories(df[self.categorical]) if self.categorical else None
         self.references = {c: str(labels[c].value_counts().index[0]) for c in self.categorical}
+        too_small = [c for c in self.categorical if labels[c].value_counts().iloc[0] < self.min_flights]
+        if too_small:
+            raise ValueError(f"Too few flights to fit: even the most common category of {too_small} has fewer "
+                             f"than {self.min_flights} flights. Use a larger sample.")
         dummies = None
         self._columns, start = {}, 0                            # each qualitative predictor's dummy columns
         if self.categorical:

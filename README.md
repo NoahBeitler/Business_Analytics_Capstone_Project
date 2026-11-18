@@ -21,7 +21,7 @@ A flight is **late** (`LateArrival` = 1) if it arrives 5%+ of its scheduled flig
 | `src/data/` | Download, combine, clean, and validate the BTS files |
 | `src/features/` | Outcome (`LateArrival`), generated predictors, model tables, time-based split |
 | `src/analysis/` | Late-rate summaries (`metrics.py`) and delay causes (`delay_causes.py`) |
-| `src/models/` | `logit.py` (the logistic regression), `explore.py` (subsets and associations), `run.py` (every model and test), `predict.py` (score one flight) |
+| `src/models/` | `logit.py` (the logistic regression), `late_rule_search.py` (which late rule), `explore.py` (subsets and associations), `run.py` (every model and test), `predict.py` (score one flight) |
 | `notebooks/` | `02_cleaning`, `03_eda`, `04_delay_causes`, `06_modeling` (group notebook) |
 | `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
 | `reports/` | Figures and tables from the notebooks, final report, presentation |
@@ -44,6 +44,7 @@ python -m src.data.load
 python -m src.data.clean
 python -m src.features.build_features
 python -m src.data.validate
+python -m src.models.late_rule_search
 python -m src.models.explore
 python -m src.models.run
 pytest
@@ -56,8 +57,9 @@ pytest
 | 3 | `src.data.clean` | Cleans and adds generated columns: `data/processed/flights_clean.parquet` |
 | 4 | `src.features.build_features` | Model tables: `model_train.parquet` (2023–24) and `model_test.parquet` (2025) |
 | 5 | `src.data.validate` | Checks, written to `docs/data_validation_report.md` |
+| 5b | `src.models.late_rule_search` | Tests proportional late rules and recommends one: `models/late_rule_search/` (put its values in `src/config.py`, then rerun step 4) |
 | 6 | `src.models.explore` | Predictor associations and a model for every subset of the predictors: `models/exploration/` |
-| 7 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` to steps 6–7 if memory is short) |
+| 7 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` to steps 5b–7 if memory is short) |
 | | `pytest` | Unit tests |
 
 Or run all seven steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.

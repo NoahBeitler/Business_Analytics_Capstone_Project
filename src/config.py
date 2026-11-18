@@ -62,7 +62,8 @@ KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
 # Nov 11: BTS's ArrDel15, 15+ minutes for every flight.)
 LATE_SHARE = 0.05              # share of the scheduled time that counts as late, under 7 hours
 LONG_FLIGHT_MIN = 420          # scheduled minutes from which a flight is "long" (7 hours)
-LONG_FLIGHT_LATE_MIN = 45      # minutes that count as late on a long flight
+LONG_FLIGHT_LATE_MIN = 45      # minutes that count as late on a long flight (None = the same 5% share)
+# These three values can be chosen with evidence: python -m src.models.late_rule_search --sample 0.1
 MIN_LATE_MIN = 0               # optional floor, e.g. 10 so a 1-hour flight is not "late" after 3 minutes
 DELAY_THRESHOLD_MIN = 15       # BTS's 15-minute standard: only used to check BTS's own ArrDel15 flag
 TARGET = "LateArrival"         # 1 = late by the rule above, 0 = not

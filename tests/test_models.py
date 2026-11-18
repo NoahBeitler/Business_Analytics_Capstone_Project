@@ -30,6 +30,39 @@ def test_late_threshold():
     assert t == [3.0, 6.0, 15.0, 20.95, 45.0, 45.0]
 
 
+def test_late_threshold_options(monkeypatch):
+    minutes = pd.Series([120, 480])
+    assert late_threshold(minutes, share=0.10, long_late_min=60).tolist() == [12.0, 60.0]
+    assert late_threshold(minutes, share=0.10, proportional_only=True).tolist() == [12.0, 48.0]
+    monkeypatch.setattr(config, "LONG_FLIGHT_LATE_MIN", None)     # config: same share for every flight
+    assert late_threshold(minutes).tolist() == [6.0, 24.0]
+
+
+def test_late_rule_search(monkeypatch):
+    """Rule shapes are compared at BTS's late rate, and the most predictable one is recommended."""
+    from src.models import late_rule_search as search
+    monkeypatch.setattr(search, "CURVE_SHARES", [0.05, 0.10])
+    monkeypatch.setattr(search, "FLOORS", [0, 10])
+    monkeypatch.setattr(search, "LONG_FLIGHT_MINUTES", [45, None])
+    monkeypatch.setattr(search, "MIN_BAND_FLIGHTS", 50)
+    monkeypatch.setattr(logit_module, "MIN_CATEGORY_FLIGHTS", 10)
+    flights = search.prepare(synthetic_flights(8000).drop(columns=["DepHour", "FlightLength"]))
+    table, winner, bts = search.search(flights)
+    same = table[table["kind"] == "same late rate as BTS"]
+    assert len(table) == 2 + 2 + len(same) and 1 <= len(same) <= 4
+    assert (same["late_rate"] - bts).abs().max() < 0.005             # the share was solved to match BTS
+    assert winner["auc_within_length"] == same["auc_within_length"].max()
+    assert {"length_gap_pts", "auc", "brier_skill"} <= set(table.columns)
+
+
+def test_solve_share():
+    from src.models import late_rule_search as search
+    flights = pd.DataFrame({"CRSElapsedTime": [100.0] * 100, "ArrDelay": np.arange(100.0)})
+    share = search.solve_share(flights, 0.30, floor=0, long_late_min=45)
+    assert search.late_rate(flights, search.make_rule(share, 0, 45)) == pytest.approx(0.30)
+    assert share == pytest.approx(0.70, abs=0.01)                    # 70 of 100 minutes -> delays 70-99 late
+
+
 def test_late_threshold_floor(monkeypatch):
     monkeypatch.setattr(config, "MIN_LATE_MIN", 10)
     assert late_threshold(pd.Series([60, 300])).tolist() == [10.0, 15.0]
@@ -162,6 +195,12 @@ def test_subset_search_and_patterns(tables):
     assert set(pats["predictor"].tail(3)) == {"Origin", "Dest", "DayOfWeek"}
     assoc = explore.predictor_association(fit)
     assert (assoc.to_numpy().diagonal() == 1).all() and (assoc.values == assoc.values.T).all()
+
+
+def test_too_small_sample_gives_a_clear_message(tables):
+    train, _ = tables
+    with pytest.raises(ValueError, match="Use a larger sample"):
+        Logit(["DepHour"], min_flights=10_000).fit(train)
 
 
 def test_unseen_airport_is_scored(tables):

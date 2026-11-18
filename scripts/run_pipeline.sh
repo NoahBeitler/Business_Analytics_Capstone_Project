@@ -23,6 +23,9 @@ python -m src.features.build_features
 echo "5/7 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
+echo "    Which proportional late rule? -> models/late_rule_search/ (values go into src/config.py)"
+python -m src.models.late_rule_search
+
 echo "6/7 Predictor associations and every subset of the predictors -> models/exploration/"
 python -m src.models.explore
 
