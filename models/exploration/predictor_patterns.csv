@@ -1,8 +1,0 @@
-predictor,avg_auc_gain_when_added,pairs_compared,share_of_top_10_size_2,share_of_top_10_size_3,share_of_top_10_size_4,share_of_top_10_size_5
-DepHour,0.06905334971410308,63,0.6,1.0,1.0,1.0
-Month,0.017938427685615814,63,0.4,0.5,0.8,0.9
-FlightLength,0.014564254737628332,63,0.3,0.5,0.6,0.7
-Reporting_Airline,0.00890789772701879,63,0.3,0.3,0.6,0.7
-DayOfWeek,0.005597102822381191,63,0.1,0.3,0.4,0.6
-Origin,0.005555643565099204,63,0.2,0.2,0.2,0.5
-Dest,0.004582918267162534,63,0.1,0.2,0.4,0.6
