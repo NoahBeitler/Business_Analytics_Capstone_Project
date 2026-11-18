@@ -3,9 +3,10 @@
 1. The 8 models (fit on 2023, checked on 2024):
        models 1-7: LateArrival ~ one predictor;   model 8: LateArrival ~ all 7 predictors
    -> models/logistic_regression/summary.csv, model_<k>_<name>.csv, alone_vs_combined.csv
-2. Extra predictors, each added to model 8 on its own (likelihood-ratio test + 2024 AUC):
-   airport busyness and the route's past late rate. A candidate joins the final model if
-   the test is significant and the 2024 AUC rises by at least config.MIN_AUC_GAIN.
+2. Extra terms: airport busyness, the route's past late rate, and the 20 interactions between
+   pairs of predictors (e.g. Month:DepHour). Each is first added to model 8 on its own
+   (likelihood-ratio test + 2024 AUC). Then, best first, each is added to the growing model and
+   kept only if it still raises the 2024 AUC by at least config.MIN_AUC_GAIN (LR p < 0.05).
    -> models/candidate_tests.csv, candidate_tests.json
 3. Comparison: gradient-boosted trees on the same predictors as the final model. If the trees
    are not much better, the modest AUC comes from the data, not from logistic regression.
@@ -15,8 +16,8 @@
    -> models/model_metrics.json, final_model_coefficients.csv, calibration.csv,
       results_by_group.csv, delay_model.joblib (used by src/models/predict.py)
 
-LateArrival = 15+ minutes late, or 7.7%+ of the scheduled flight time on flights of 3+ hours
-(see src/config.py and src/features/build_features.py).
+LateArrival = 5%+ of the scheduled flight time late on flights under 7 hours, 45+ minutes late
+on flights of 7+ hours (see src/config.py and src/features/build_features.py).
 """
 
 # Owner: Noach
@@ -138,38 +139,45 @@ def added_predictor_test(fit, check, base_predictors, extra):
 
 
 def candidate_tests(fit, check):
-    """Step 2: add each candidate to model 8 on its own; keep those that pass; refit model 8 + kept.
+    """Step 2: screen every extra term on its own, then add them best first while they still help.
 
     Returns the final predictors and the high-risk threshold (best F1 on 2024 for that model)."""
-    model_8, p8, base = fit_and_check(config.PREDICTORS, fit, check)
-    rows, details = [], {}
-    for extra in config.CANDIDATE_PREDICTORS:
+    _, p_final, base = fit_and_check(config.PREDICTORS, fit, check)
+    rows = []
+    for extra in config.CANDIDATE_PREDICTORS + config.INTERACTIONS:          # a. each on its own
         _, _, bigger = fit_and_check(config.PREDICTORS + [extra], fit, check)
         test = lr_test(base, bigger)
-        gain = bigger["auc_check"] - base["auc_check"]
-        keep = test["lr_p_value"] < 0.05 and gain >= config.MIN_AUC_GAIN
-        rows.append({"candidate": extra, "lr_chi2": test["lr_chi2"], "lr_df": test["lr_df"],
-                     "lr_p_value": test["lr_p_value"], "auc_check_model_8": base["auc_check"],
-                     "auc_check_with_candidate": bigger["auc_check"], "auc_gain": gain,
-                     "brier_check_model_8": base["brier_check"], "brier_check_with_candidate": bigger["brier_check"],
-                     "joins_final_model": keep})
-        details[extra] = {**test, "auc_gain": gain, "with_candidate": bigger}
-        log.info("Candidate %-20s LR chi2 %.0f (df %d)  AUC %d %.4f -> %.4f  %s", extra, test["lr_chi2"],
-                 test["lr_df"], CHECK_YEAR, base["auc_check"], bigger["auc_check"], "JOINS" if keep else "left out")
+        rows.append({"candidate": extra, "lr_chi2_alone": test["lr_chi2"], "lr_df_alone": test["lr_df"],
+                     "lr_p_value_alone": test["lr_p_value"], "auc_gain_alone": bigger["auc_check"] - base["auc_check"],
+                     "brier_check_alone": bigger["brier_check"]})
+        log.info("Candidate %-32s alone: LR chi2 %8.0f (df %4d)  AUC %d %+.4f", extra, test["lr_chi2"],
+                 test["lr_df"], CHECK_YEAR, rows[-1]["auc_gain_alone"])
+    table = pd.DataFrame(rows).sort_values("auc_gain_alone", ascending=False).reset_index(drop=True)
 
-    final_predictors = config.PREDICTORS + [r["candidate"] for r in rows if r["joins_final_model"]]
-    if final_predictors == config.PREDICTORS:
-        final_row, p_final = base, p8
-    else:
-        _, p_final, final_row = fit_and_check(final_predictors, fit, check)
+    predictors, current = list(config.PREDICTORS), base                     # b. best first, while they help
+    table["auc_gain_when_added"], table["joins_final_model"] = np.nan, False
+    for i, r in table.iterrows():
+        if r["lr_p_value_alone"] >= 0.05 or r["auc_gain_alone"] < config.MIN_AUC_GAIN:
+            continue
+        _, p, bigger = fit_and_check(predictors + [r["candidate"]], fit, check)
+        gain = bigger["auc_check"] - current["auc_check"]
+        table.loc[i, "auc_gain_when_added"] = gain
+        if lr_test(current, bigger)["lr_p_value"] < 0.05 and gain >= config.MIN_AUC_GAIN:
+            predictors.append(r["candidate"])
+            current, p_final = bigger, p
+            table.loc[i, "joins_final_model"] = True
+            log.info("  + %s joins: AUC %d %.4f", r["candidate"], CHECK_YEAR, current["auc_check"])
+
     threshold = best_f1_threshold(check[config.TARGET], p_final)
-    results = {"model_8": base, "candidates": details, "final_predictors": final_predictors,
-               "final_model_check": final_row, "threshold": threshold, "rule":
-               f"joins if LR p < 0.05 and the {CHECK_YEAR} AUC rises by at least {config.MIN_AUC_GAIN}"}
-    pd.DataFrame(rows).to_csv(OUT / "candidate_tests.csv", index=False)
+    results = {"model_8": base, "final_predictors": predictors, "final_model_check": current, "threshold": threshold,
+               "auc_gain_over_model_8": current["auc_check"] - base["auc_check"],
+               "rule": f"screened alone; then added best first if the {CHECK_YEAR} AUC still rises by at least "
+                       f"{config.MIN_AUC_GAIN} and LR p < 0.05"}
+    table.to_csv(OUT / "candidate_tests.csv", index=False)
     (OUT / "candidate_tests.json").write_text(json.dumps(results, indent=2, default=float) + "\n")
-    log.info("Final model: %s  (AUC %d %.4f)", " + ".join(final_predictors), CHECK_YEAR, final_row["auc_check"])
-    return final_predictors, threshold
+    log.info("Final model: %s  (AUC %d %.4f, model 8 %.4f)", " + ".join(predictors), CHECK_YEAR,
+             current["auc_check"], base["auc_check"])
+    return predictors, threshold
 
 
 def tree_inputs(fit, check, predictors):
@@ -177,7 +185,7 @@ def tree_inputs(fit, check, predictors):
     (unseen categories get the average); numeric predictors stay as they are."""
     average = fit[config.TARGET].mean()
     X_fit, X_check = pd.DataFrame(index=fit.index), pd.DataFrame(index=check.index)
-    for col in predictors:
+    for col in [p for p in predictors if ":" not in p]:   # trees find interactions by themselves
         if col in NUMERIC_UNITS:
             X_fit[col], X_check[col] = fit[col].astype(float), check[col].astype(float)
         else:
@@ -241,8 +249,8 @@ def final_test(train, test, threshold, predictors=None):
 
     metrics = {
         "target": config.TARGET,
-        "late_rule": f"{config.DELAY_THRESHOLD_MIN}+ min late, or {config.LONG_FLIGHT_LATE_SHARE:.1%}+ of the "
-                     f"scheduled flight time on flights of {config.LONG_FLIGHT_MIN}+ min",
+        "late_rule": f"{config.LATE_SHARE:.0%}+ of the scheduled flight time late under {config.LONG_FLIGHT_MIN} min, "
+                     f"{config.LONG_FLIGHT_LATE_MIN}+ min late from {config.LONG_FLIGHT_MIN} min",
         "training": {"years": config.TRAIN_YEARS, **model.stats(), "late_rate": model.late_rate},
         "test": {"years": config.TEST_YEARS, "flights": len(test), "late_rate": float(y.mean()),
                  "model": scores(y, p, threshold), "baseline": scores(y, baseline, threshold)},

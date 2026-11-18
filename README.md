@@ -12,7 +12,7 @@
 
 ## The model in one paragraph
 
-A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or, on a flight scheduled for 3+ hours, 7.7%+ of its scheduled flight time late. Binary logistic regression with 7 predictors known when the flight is booked, chosen with evidence in the EDA: airline, origin, destination, month, day of week, scheduled departure hour, and flight length band. Models 1–7 use one predictor each; model 8 combines all 7. Fit on 2023, compared on 2024; the final model is fitted on 2023–2024 and tested once on 2025. Latest results (10% random sample): model 8 AUC 0.652 on 2024; final model AUC 0.647 on 2025 (baseline 0.5). Gradient-boosted trees on the same predictors score only 0.003 higher, so the limit is the data (the schedule cannot see weather or the day's events), not the method.
+A flight is **late** (`LateArrival` = 1) if it arrives 5%+ of its scheduled flight time late (6 minutes on a 2-hour flight), or 45+ minutes late on a flight of 7+ hours. Binary logistic regression with 7 predictors known when the flight is booked, chosen with evidence in the EDA: airline, origin, destination, month, day of week, scheduled departure hour, and flight length band. Models 1–7 use one predictor each; model 8 combines all 7. `src.models.explore` also fits every subset of the predictors and measures how they relate to each other; `src.models.run` then tests airport busyness, the route's past late rate and the 20 interactions between predictors, adding those that raise the 2024 AUC. Fit on 2023, compared on 2024; the final model is fitted on 2023–2024 and tested once on 2025. Results for this late rule: to be rerun (the last results, under the earlier 15-minute / 7.7% rule, are summarized in `PROJECT_PLAN.md`).
 
 ## Structure
 
@@ -21,7 +21,7 @@ A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or, on 
 | `src/data/` | Download, combine, clean, and validate the BTS files |
 | `src/features/` | Outcome (`LateArrival`), generated predictors, model tables, time-based split |
 | `src/analysis/` | Late-rate summaries (`metrics.py`) and delay causes (`delay_causes.py`) |
-| `src/models/` | `logit.py` (the logistic regression), `run.py` (every model and test), `predict.py` (score one flight) |
+| `src/models/` | `logit.py` (the logistic regression), `explore.py` (subsets and associations), `run.py` (every model and test), `predict.py` (score one flight) |
 | `notebooks/` | `02_cleaning`, `03_eda`, `04_delay_causes`, `06_modeling` (group notebook) |
 | `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
 | `reports/` | Figures and tables from the notebooks, final report, presentation |
@@ -44,6 +44,7 @@ python -m src.data.load
 python -m src.data.clean
 python -m src.features.build_features
 python -m src.data.validate
+python -m src.models.explore
 python -m src.models.run
 pytest
 ```
@@ -55,10 +56,11 @@ pytest
 | 3 | `src.data.clean` | Cleans and adds generated columns: `data/processed/flights_clean.parquet` |
 | 4 | `src.features.build_features` | Model tables: `model_train.parquet` (2023–24) and `model_test.parquet` (2025) |
 | 5 | `src.data.validate` | Checks, written to `docs/data_validation_report.md` |
-| 6 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` if memory is short) |
+| 6 | `src.models.explore` | Predictor associations and a model for every subset of the predictors: `models/exploration/` |
+| 7 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` to steps 6–7 if memory is short) |
 | | `pytest` | Unit tests |
 
-Or run all six steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
+Or run all seven steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
 
 Notebooks: open them from the repo root and use *Restart & Run All*, then commit them with their outputs so the results show on GitHub.
 

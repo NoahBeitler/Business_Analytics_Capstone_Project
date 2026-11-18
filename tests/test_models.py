@@ -12,30 +12,35 @@ from src import config
 from src.features.build_features import (add_predictors, add_target, is_long_flight, late_threshold,
                                          make_model_table, split_train_test)
 from src.models import logit as logit_module
-from src.models import predict, run
+from src.models import explore, predict, run
 from src.models.logit import Logit
 
 
 # ----------------------------------------------------------------------------- the late rule
 
-def test_longer_flight_test():
-    """A longer flight is scheduled for 3 hours (180 min) or more (IATA: under 3 hours = short-haul)."""
-    minutes = pd.Series([60, 179, 180, 240, 400])
-    assert is_long_flight(minutes).tolist() == [False, False, True, True, True]
+def test_long_flight_test():
+    """A long flight is scheduled for 7 hours (420 min) or more."""
+    minutes = pd.Series([60, 300, 419, 420, 600])
+    assert is_long_flight(minutes).tolist() == [False, False, False, True, True]
 
 
 def test_late_threshold():
-    """15 minutes, or 7.7% of the flight time on a longer flight (never below 15)."""
-    t = late_threshold(pd.Series([90, 180, 195, 300, 600])).round(2).tolist()
-    assert t == [15.0, 15.0, 15.02, 23.1, 46.2]   # 180 min: 7.7% = 13.9, so 15 still applies
+    """5% of the scheduled time under 7 hours, a fixed 45 minutes from 7 hours."""
+    t = late_threshold(pd.Series([60, 120, 300, 419, 420, 600])).round(2).tolist()
+    assert t == [3.0, 6.0, 15.0, 20.95, 45.0, 45.0]
+
+
+def test_late_threshold_floor(monkeypatch):
+    monkeypatch.setattr(config, "MIN_LATE_MIN", 10)
+    assert late_threshold(pd.Series([60, 300])).tolist() == [10.0, 15.0]
 
 
 def test_late_arrival_examples():
-    flights = pd.DataFrame({"CRSElapsedTime": [90, 90, 300, 300, 300],
-                            "ArrDelay": [14, 20, 20, 24, None]})
+    flights = pd.DataFrame({"CRSElapsedTime": [120, 120, 480, 480, 480],
+                            "ArrDelay": [5, 6, 44, 45, None]})
     out = add_target(flights)
     assert out["IsLongFlight"].tolist() == [0, 0, 1, 1, 1]
-    # short: 14 min on time, 20 min late; 5-hour flight: 20 min on time, 24 min late (bar 23.1); no arrival: missing
+    # 2-hour flight: bar 6 min (5 on time, 6 late); 8-hour flight: bar 45 min (44 on time, 45 late); no arrival: missing
     assert out[config.TARGET].iloc[:4].tolist() == [0, 1, 0, 1]
     assert pd.isna(out[config.TARGET].iloc[4])
 
@@ -111,6 +116,54 @@ def test_route_enters_as_past_late_rate():
     assert np.isfinite(model.predict_proba(test)).all()
 
 
+def test_interaction_columns_are_products_of_dummies(tables):
+    """Each Reporting_Airline:Month column is 1 exactly for flights of that airline in that month."""
+    train, _ = tables
+    model = Logit(["Reporting_Airline", "Month", "Reporting_Airline:Month"], min_flights=30).fit(train)
+    t = model.coefficients()
+    X = model._design(train).toarray()
+    terms = t.index[t["predictor"] == "Reporting_Airline:Month"]
+    assert len(terms) > 0
+    for i in terms:
+        airline, month = t.loc[i, "level"].split(" × ")
+        expected = (train["Reporting_Airline"].astype(str) == airline) & (train["Month"].astype(str) == month)
+        assert (X[:, i] == expected.to_numpy()).all()
+        assert t.loc[i, "cell_flights"] == expected.sum() >= 30
+    assert model.references["Reporting_Airline"] not in " ".join(t.loc[terms, "level"].str.split(" × ").str[0])
+
+
+def test_interaction_scores_unseen_flights_and_needs_main_effects(tables):
+    train, test = tables
+    model = Logit(["Reporting_Airline", "Month", "Reporting_Airline:Month"], min_flights=30).fit(train)
+    test = test.copy()
+    test["Reporting_Airline"] = test["Reporting_Airline"].astype(str)
+    test.loc[test.index[0], "Reporting_Airline"] = "ZZ"
+    assert np.isfinite(model.predict_proba(test)).all()
+    with pytest.raises(ValueError, match="needs both parts"):
+        Logit(["Month", "Reporting_Airline:Month"])
+
+
+def test_cramers_v():
+    a = pd.Series(list("xxyyxxyy") * 50)
+    assert explore.cramers_v(a, a) == pytest.approx(1)
+    assert explore.cramers_v(a, pd.Series(list("ppqqqqpp") * 50)) == pytest.approx(0)
+
+
+def test_subset_search_and_patterns(tables):
+    train, _ = tables
+    fit, check = train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
+    subsets = explore.subset_search(fit, check, sizes=[1, 2])
+    assert len(subsets) == 7 + 21
+    assert (subsets[config.PREDICTORS].sum(axis=1) == subsets["size"]).all()
+    best = explore.best_by_size(subsets)
+    assert best["size"].tolist() == [1, 2] and best["auc_check"].is_monotonic_increasing
+    pats = explore.patterns(subsets)
+    # the synthetic delays depend on airline, month and hour, not on airports or weekday
+    assert set(pats["predictor"].tail(3)) == {"Origin", "Dest", "DayOfWeek"}
+    assoc = explore.predictor_association(fit)
+    assert (assoc.to_numpy().diagonal() == 1).all() and (assoc.values == assoc.values.T).all()
+
+
 def test_unseen_airport_is_scored(tables):
     train, test = tables
     model = Logit(config.PREDICTORS).fit(train)
@@ -150,7 +203,8 @@ def test_eight_models(outputs):
 def test_candidate_tests(outputs):
     _, (predictors, _), _, out = outputs
     table = pd.read_csv(out / "candidate_tests.csv")
-    assert table["candidate"].tolist() == config.CANDIDATE_PREDICTORS
+    assert sorted(table["candidate"]) == sorted(config.CANDIDATE_PREDICTORS + config.INTERACTIONS)
+    assert table["auc_gain_alone"].is_monotonic_decreasing
     assert predictors[:len(config.PREDICTORS)] == config.PREDICTORS
     assert set(predictors[len(config.PREDICTORS):]) == set(table.loc[table["joins_final_model"], "candidate"])
     assert json.loads((out / "candidate_tests.json").read_text())["final_predictors"] == predictors
@@ -193,6 +247,17 @@ def test_predict_one(outputs):
     assert 0 < busy["delay_probability"] < 1
     unseen = predict.predict_one("DL", "ZZZ", "BOS", "2025-10-14", 700, 150, model_path=path)
     assert unseen["rarely_seen_in_training"] == {"Origin": "ZZZ"}
+
+
+def test_predict_one_with_an_interaction(tables, tmp_path, monkeypatch):
+    """A final model with an interaction term is saved and scores a planned flight."""
+    monkeypatch.setattr(run, "OUT", tmp_path)
+    train, test = tables
+    run.final_test(train, test, 0.2, config.PREDICTORS + ["Month:DepHour"])
+    predict.load_model.cache_clear()
+    result = predict.predict_one("F9", "ATL", "BOS", "2025-07-10", 1900, 150, model_path=tmp_path / "delay_model.joblib")
+    assert 0 < result["delay_probability"] < 1
+    predict.load_model.cache_clear()
 
 
 @pytest.mark.parametrize("dep_time, minutes", [(2575, 150), (1275, 150), (None, 150), ("soon", 150), (900, None), (900, 0)])

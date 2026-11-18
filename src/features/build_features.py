@@ -9,10 +9,10 @@ Generated columns (all known before departure):
     IsWeekend = 1 if DayOfWeek is 6 (Saturday) or 7 (Sunday), else 0
     Route     = Origin + "-" + Dest, e.g. "JFK-LAX"
 
-The dependent variable LateArrival (see src/config.py for the sources):
-    longer flight = scheduled gate-to-gate time CRSElapsedTime >= 180 minutes
-    late          = ArrDelay >= 15 minutes on a short flight, or
-                    ArrDelay >= max(15, 7.7% of CRSElapsedTime) on a longer flight
+The dependent variable LateArrival (see src/config.py):
+    long flight = scheduled gate-to-gate time CRSElapsedTime >= 420 minutes (7 hours)
+    late        = ArrDelay >= 5% of CRSElapsedTime on a flight under 7 hours, or
+                  ArrDelay >= 45 minutes on a long flight
 ArrDelay is used only to build the outcome; it is never a predictor.
 
 Model tables keep only flights with an arrival result (cancelled and diverted
@@ -43,15 +43,15 @@ OUTCOME_COLUMNS = ["IsLongFlight", "LateThresholdMin", config.BTS_LATE]
 
 
 def is_long_flight(scheduled_minutes):
-    """True for a "longer flight": scheduled for at least config.LONG_FLIGHT_MIN minutes (3 hours)."""
+    """True for a long flight: scheduled for at least config.LONG_FLIGHT_MIN minutes (7 hours)."""
     return pd.Series(scheduled_minutes, dtype="float") >= config.LONG_FLIGHT_MIN
 
 
 def late_threshold(scheduled_minutes):
-    """Minutes of arrival delay that count as late: 15, or 7.7% of the flight time on a longer flight."""
+    """Minutes of arrival delay that count as late: 5% of the scheduled time, or 45 on a long flight."""
     minutes = pd.Series(scheduled_minutes, dtype="float")
-    share = (config.LONG_FLIGHT_LATE_SHARE * minutes).clip(lower=config.DELAY_THRESHOLD_MIN)
-    return pd.Series(np.where(is_long_flight(minutes), share, config.DELAY_THRESHOLD_MIN), index=minutes.index)
+    share = (config.LATE_SHARE * minutes).clip(lower=config.MIN_LATE_MIN)
+    return pd.Series(np.where(is_long_flight(minutes), config.LONG_FLIGHT_LATE_MIN, share), index=minutes.index)
 
 
 def add_target(df):
@@ -123,7 +123,7 @@ def build_model_tables():
     log.info("Train (2023-2024): %d rows -> %s", len(train), config.TRAIN_FILE)
     log.info("Test (2025): %d rows -> %s", len(test), config.TEST_FILE)
     for name, part in [("Train", train), ("Test", test)]:
-        log.info("%s: %.1f%% longer flights; late rate %.1f%% (BTS 15-minute rate %.1f%%)", name,
+        log.info("%s: %.1f%% long flights (7+ h); late rate %.1f%% (BTS 15-minute rate %.1f%%)", name,
                  100 * part["IsLongFlight"].mean(), 100 * part[config.TARGET].mean(),
                  100 * part[config.BTS_LATE].mean())
 

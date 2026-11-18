@@ -22,7 +22,7 @@ This is the single summary of what we are building, with what data, and how. Who
 | # | Deliverable | Where it lives |
 |---|-------------|----------------|
 | 1 | **Streamlit dashboard**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `dashboard/` |
-| 2 | **Binary logistic regression model** predicting `LateArrival` (15+ minutes late, or 7.7%+ of the scheduled time on flights of 3+ hours) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
+| 2 | **Binary logistic regression model** predicting `LateArrival` (5%+ of the scheduled flight time late under 7 hours, 45+ minutes late from 7 hours) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
 | 3 | Written report with code appendix | `reports/final_report.ipynb` |
 | 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
 | 5 | Individual updates (2–3 slides, about every two weeks) | `docs/individual_updates/<name>/` |
@@ -45,10 +45,11 @@ This is the single summary of what we are building, with what data, and how. Who
 ## 4. Methodology
 
 ### 4.1 Target variable
-- `LateArrival` = 1 if the flight arrived late, else 0, where late depends on flight length (since Nov 11, 2026; before that the target was BTS's `ArrDel15`):
-  - **Short flight** (scheduled for under 3 hours): late if it arrived **15+ minutes** late, the U.S. DOT / BTS on-time standard.
-  - **Longer flight** (scheduled for **3+ hours**, `CRSElapsedTime` ≥ 180): late if it arrived **7.7%+ of its scheduled flight time** late, never less than 15 minutes (e.g. 23 minutes on a 5-hour flight).
-  - Why: IATA counts flights under 3 hours as short-haul (3–6 h medium-haul, 6+ h long-haul), and longer flights can make up delay in the air (OAG), so a fixed 15 minutes is a smaller share of a long trip. 7.7% equals 15 minutes at 195 minutes. Settings in `src/config.py`; the rule is tested in `tests/test_models.py`.
+- `LateArrival` = 1 if the flight arrived late, else 0, proportional to the scheduled flight time `CRSElapsedTime` (since Nov 18, 2026):
+  - **Under 7 hours:** late if it arrived **5%+ of its scheduled time** late (3 minutes on a 1-hour flight, 6 on 2 hours, 15 on 5 hours, 21 just under 7 hours).
+  - **7 hours or more:** late if it arrived **45+ minutes** late.
+  - Why: a fixed 15 minutes treats every trip the same; a traveler on an 8-hour flight is not bothered by 15 minutes, while 15 minutes is a quarter of a 1-hour hop. `MIN_LATE_MIN` in `src/config.py` can add a floor (e.g. 10 minutes) if 3 minutes on a 1-hour flight is judged too strict. The rule is tested in `tests/test_models.py`.
+  - Earlier definitions: until Nov 11, BTS's `ArrDel15` (15+ minutes for every flight); Nov 11–18, 15 minutes or 7.7% of the scheduled time on flights of 3+ hours (final AUC 0.647 on 2025, 10% sample).
   - `ArrDelay` (minutes late) builds the outcome only; it is never a predictor.
 - **Cancelled and diverted flights have no arrival delay**, so they are excluded from the model. They stay in the data for the dashboard's cancellation and diversion rates.
 
@@ -63,13 +64,15 @@ Only information known when the schedule is planned. Chosen with evidence in `no
 | `Month` | Categorical (1–12) | BTS | 13.5% (Nov) to 28.3% (Jul) |
 | `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS | 17.1% (Tue) to 22.2% (Fri) |
 | `DepHour` | Categorical (0–23) | generated from `CRSDepTime` | strongest link: 8.7% at 5:00 to 29.4% at 20:00 |
-| `FlightLength` | Categorical (<1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+) | generated from `CRSElapsedTime` | late rate flat to ~3 h, then falls: bands, not a straight line |
+| `FlightLength` | Categorical (<1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+) | generated from `CRSElapsedTime` | its link with being late is not a straight line, so it enters as bands |
 
 `Distance` is **not** a predictor: correlation 0.98 with scheduled flight time (a near-duplicate).
 
 **Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (model 8).
 
-**Extra candidates**, each added to model 8 on its own: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day) and `Route` entered as its past late rate (learned from the fitting years only). A candidate joins the final model if the likelihood-ratio test is significant and the 2024 AUC rises by at least 0.002.
+**Subsets and associations** (`python -m src.models.explore`): a model for every subset of the 7 predictors (127 models; the 3- and 4-predictor ones show which few predictors do most of the work), each predictor's average AUC gain when added, and Cramér's V between every pair of predictors (the qualitative version of a correlation matrix).
+
+**Extra terms**: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day), `Route` entered as its past late rate (learned from the fitting years only), and the **20 interactions** between pairs of predictors (e.g. `Month:DepHour`: the evening effect may differ by month). Each is screened on its own against model 8; then, best first, each is added to the growing model and kept only if the likelihood-ratio test is significant and the 2024 AUC still rises by at least 0.002.
 
 **Comparison model:** gradient-boosted trees on the final model's predictors, to show whether a more flexible method finds much more than the logistic regression. Logistic regression stays the main model because it can be explained.
 
@@ -87,6 +90,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 - **Binary logistic regression**, plain maximum likelihood with full statistical output (one class, `src/models/logit.py`; matches statsmodels):
   - Dummy variables for qualitative predictors, with the most common category as the reference. Categories with fewer than 1,000 fitting flights share one "infrequent" dummy, which also scores categories first seen in 2025.
   - `ScheduledDepartures` per 10 departures; `Route` as its past late rate, per 10 percentage points (smoothed toward the average for routes with few flights, and cross-fitted so a flight's own outcome never feeds its own value).
+  - Interactions `A:B`: one 0/1 column per combination of a level of A and a level of B with 1,000+ fitting flights; its odds ratio multiplies the two main effects for that combination.
 - **Probability threshold** for "high risk": the one that maximizes F1 on 2024.
 - **Baseline for comparison:** predict the training-set late-arrival rate for every flight.
 
@@ -112,7 +116,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
-| 7 | Modeling: models 1–8, candidates, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; group notebook to be run with outputs) |
+| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | 🔁 Rerun for the Nov 18 late rule (code ready) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/`, `reports/tables/` | ⏭️ Next |
 | 9 | Dashboard: KPI pages and delay-risk page | `dashboard/` | To do |
 | 10 | Report and presentation | `reports/` | To do |

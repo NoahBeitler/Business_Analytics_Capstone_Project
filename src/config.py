@@ -51,16 +51,20 @@ NUMBER_COLUMNS = [
 KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
 
 # ----- Model -----
-# What counts as a late arrival (the dependent variable, built in src/features/build_features.py):
-#   short flight  -> late if it arrives 15+ minutes late (the U.S. DOT / BTS on-time standard)
-#   longer flight -> late if it arrives 7.7%+ of its scheduled flight time late (never less than 15 min)
-# A "longer flight" is scheduled for 3 hours or more: IATA counts flights under 3 hours as short-haul
-# (3-6 h medium-haul, 6+ h long-haul). Set LONG_FLIGHT_MIN = 360 to use IATA's long-haul line instead.
-# Why scale with length: longer flights can make up delay in the air (OAG analysis of arrival delays),
-# so a fixed 15 minutes is a smaller share of a long trip. 7.7% of 195 minutes = 15 minutes.
-DELAY_THRESHOLD_MIN = 15
-LONG_FLIGHT_MIN = 180          # scheduled gate-to-gate minutes (CRSElapsedTime) for a "longer flight"
-LONG_FLIGHT_LATE_SHARE = 0.077 # share of the scheduled flight time that counts as late on a longer flight
+# What counts as a late arrival (the dependent variable, built in src/features/build_features.py),
+# proportional to the scheduled gate-to-gate time CRSElapsedTime (team decision, Nov 18, 2026):
+#   flight under 7 hours -> late if it arrives 5%+ of its scheduled time late
+#                           (e.g. 6 min on a 2-hour flight, 15 min on a 5-hour flight)
+#   flight of 7+ hours   -> late if it arrives 45+ minutes late
+# Why: a traveler on an 8-hour flight is not bothered by 15 minutes, so a fixed 15 minutes is
+# too strict for long trips and too loose for short ones.
+# (Before Nov 18: 15 minutes, or 7.7% of the scheduled time on flights of 3+ hours; before
+# Nov 11: BTS's ArrDel15, 15+ minutes for every flight.)
+LATE_SHARE = 0.05              # share of the scheduled time that counts as late, under 7 hours
+LONG_FLIGHT_MIN = 420          # scheduled minutes from which a flight is "long" (7 hours)
+LONG_FLIGHT_LATE_MIN = 45      # minutes that count as late on a long flight
+MIN_LATE_MIN = 0               # optional floor, e.g. 10 so a 1-hour flight is not "late" after 3 minutes
+DELAY_THRESHOLD_MIN = 15       # BTS's 15-minute standard: only used to check BTS's own ArrDel15 flag
 TARGET = "LateArrival"         # 1 = late by the rule above, 0 = not
 BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison and data checks
 
@@ -87,6 +91,11 @@ FLIGHT_LENGTH_LABELS = ["<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+"]
 #   Route               = the route's past late rate, learned from the fitting years only
 CANDIDATE_PREDICTORS = ["ScheduledDepartures", "Route"]
 MIN_AUC_GAIN = 0.002
+
+# Interactions tested the same way: every pair of the 7 predictors, e.g. "Month:DepHour" lets the
+# evening effect differ by month. Origin:Dest is left out: that is the route (tested above).
+INTERACTIONS = [f"{a}:{b}" for i, a in enumerate(CATEGORICAL_PREDICTORS) for b in CATEGORICAL_PREDICTORS[i + 1:]
+                if {a, b} != {"Origin", "Dest"}]
 
 # Variable types in course terms. Month, DayOfWeek and DepHour are stored as numbers but
 # used as categories, so each value gets its own coefficient (e.g. the model can
