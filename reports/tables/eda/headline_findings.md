@@ -1,7 +1,7 @@
-- Delays build up during the day: flights leaving at 20:00 are late 29.4% of the time, against 8.7% at 5:00 (average 20.0%).
-- Jul is the worst month (28.3% late) and Nov the best (13.5%).
-- Airlines differ widely: F9 is late 29.3% of the time, YX only 13.5%.
-- Among airports with 1,000+ departures, SCK has the highest late rate (42.6%).
-- The worst route with 1,000+ flights is BDL-SJU (42.1% late, 1,995 flights).
+- Delays build up during the day: flights leaving at 20:00 are late 30.7% of the time, against 9.3% at 5:00 (average 20.8%).
+- Jul is the worst month (29.2% late) and Nov the best (14.3%).
+- Airlines differ widely: F9 is late 29.0% of the time, YX only 15.1%.
+- Among airports with 1,000+ departures, SCK has the highest late rate (48.9%).
+- The worst route with 1,000+ flights is BET-ANC (42.3% late, 1,420 flights).
 - Distance and scheduled flight time are near-duplicates (correlation 0.98); the model keeps flight time only.
-- The 7.7% rule changes the outcome for 0.7% of flights, all of them flights of 3+ hours.
+- The proportional late rule (10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours) changes the outcome for 3.3% of flights compared with BTS's 15-minute flag; the late rate is 20.8%.
