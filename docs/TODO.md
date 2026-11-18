@@ -2,7 +2,7 @@
 
 Everyone does an equal share of the work. Noach writes most of the code; Nadav, Kobi, and Ron plan, analyze, test, write, and present. Check off your boxes as you finish them. Dates follow `docs/project_timeline.md`.
 
-**Agreed rules:** we predict `LateArrival` (5%+ of the scheduled flight time late under 7 hours, 45+ minutes late from 7 hours) with logistic regression, on flights with an arrival result. Predictors must be known when a flight is booked; the 7 in the model were chosen in `notebooks/03_eda.ipynb`. Fit on 2023, compare on 2024, test once on 2025. Details: `PROJECT_PLAN.md` and `docs/03_methodology.md`.
+**Agreed rules:** we predict `LateArrival` (10%+ of the scheduled flight time late (at least 10 minutes) under 7 hours, 45+ minutes late from 7 hours) with logistic regression, on flights with an arrival result. Predictors must be known when a flight is booked; the 7 in the model were chosen in `notebooks/03_eda.ipynb`. Fit on 2023, compare on 2024, test once on 2025. Details: `PROJECT_PLAN.md` and `docs/03_methodology.md`.
 
 ## Done so far (whole team)
 

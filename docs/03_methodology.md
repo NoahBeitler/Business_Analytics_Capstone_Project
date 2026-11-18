@@ -7,9 +7,9 @@ How the data was cleaned, analyzed, and modeled, in enough detail to replicate. 
 ## Definitions
 
 - **Late arrival (response, `LateArrival`):** 1 if the flight arrived late, else 0, proportional to the scheduled flight time (`CRSElapsedTime`):
-  - under 7 hours: late if it arrived **5%+ of its scheduled time** late (6 minutes on a 2-hour flight, 15 on a 5-hour flight);
+  - under 7 hours: late if it arrived **10%+ of its scheduled time** late, **at least 10 minutes** (12 minutes on a 2-hour flight, 30 on a 5-hour flight);
   - 7 hours or more: late if it arrived **45+ minutes** late.
-  - Why: a fixed 15 minutes treats every trip the same, which is too strict for long trips and too loose for short ones. Settings in `src/config.py` (`MIN_LATE_MIN` can add a floor), code in `src/features/build_features.py`.
+  - Why: a fixed 15 minutes treats every trip the same, which is too strict for long trips and too loose for short ones. Settings in `src/config.py`, code in `src/features/build_features.py`.
   - How the percentage is chosen (`python -m src.models.late_rule_search`): every rule shape (a share of the scheduled time, an optional minimum, and fixed minutes from 7 hours) is tested on 2023–2024. A stricter rule always looks more predictable, because big delays follow clearer patterns, so each shape's share is solved to call exactly as many flights late as BTS's 15 minutes; the shapes then differ only in which flights count as late, and the one the schedule predicts best (AUC within flight-length bands, so flight length itself gets no credit) is recommended. Its values go into `src/config.py`.
   - `ArrDelay` builds the response only and is never a predictor. BTS's own 15-minute flag `ArrDel15` is kept for comparison.
 - **Flights with an arrival result:** neither cancelled nor diverted. Only these have a response; cancelled and diverted flights stay in the clean table for the dashboard's cancellation and diversion rates.

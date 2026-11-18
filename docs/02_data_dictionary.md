@@ -22,9 +22,9 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 
 | Variable | Role | Type | Description |
 |----------|------|------|-------------|
-| `LateArrival` | **Response** | Binary (0/1) | 1 if the flight arrived late: 5%+ of its scheduled flight time late on a flight under 7 hours, or 45+ minutes late on a flight of 7+ hours. Built from `ArrDelay` and `CRSElapsedTime`; missing for cancelled or diverted flights. See `src/config.py`. |
+| `LateArrival` | **Response** | Binary (0/1) | 1 if the flight arrived late: 10%+ of its scheduled flight time late (at least 10 minutes) on a flight under 7 hours, or 45+ minutes late on a flight of 7+ hours. Built from `ArrDelay` and `CRSElapsedTime`; missing for cancelled or diverted flights. See `src/config.py`. |
 | `ArrDel15` | Comparison only | Binary (0/1) | BTS's own flag: 1 if the flight arrived 15+ minutes late. The response before Nov 11, 2026. |
-| `IsLongFlight`, `LateThresholdMin` | Outcome detail | Binary / minutes | Whether the flight is long (CRSElapsedTime ≥ 420, 7 hours), and the minutes of delay that make it late (5% of the scheduled time, or 45). Never predictors. |
+| `IsLongFlight`, `LateThresholdMin` | Outcome detail | Binary / minutes | Whether the flight is long (CRSElapsedTime ≥ 420, 7 hours), and the minutes of delay that make it late (10% of the scheduled time, at least 10, or 45). Never predictors. |
 | `Reporting_Airline` | Predictor | Categorical | BTS carrier code of the airline reporting the flight (e.g. AA, DL, WN). |
 | `Origin` | Predictor | Categorical | Three-letter code of the departure airport (e.g. JFK). |
 | `Dest` | Predictor | Categorical | Three-letter code of the destination airport (e.g. LAX). |

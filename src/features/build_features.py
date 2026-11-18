@@ -11,7 +11,7 @@ Generated columns (all known before departure):
 
 The dependent variable LateArrival (see src/config.py):
     long flight = scheduled gate-to-gate time CRSElapsedTime >= 420 minutes (7 hours)
-    late        = ArrDelay >= 5% of CRSElapsedTime on a flight under 7 hours, or
+    late        = ArrDelay >= 10% of CRSElapsedTime (at least 10 min) on a flight under 7 hours, or
                   ArrDelay >= 45 minutes on a long flight
 ArrDelay is used only to build the outcome; it is never a predictor.
 

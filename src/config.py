@@ -53,18 +53,22 @@ KEEP_COLUMNS = TEXT_COLUMNS + NUMBER_COLUMNS
 # ----- Model -----
 # What counts as a late arrival (the dependent variable, built in src/features/build_features.py),
 # proportional to the scheduled gate-to-gate time CRSElapsedTime (team decision, Nov 18, 2026):
-#   flight under 7 hours -> late if it arrives 5%+ of its scheduled time late
-#                           (e.g. 6 min on a 2-hour flight, 15 min on a 5-hour flight)
+#   flight under 7 hours -> late if it arrives 10%+ of its scheduled time late, at least 10 minutes
+#                           (10 min up to 1h40, 12 on a 2-hour flight, 30 on 5 hours, 42 just under 7)
 #   flight of 7+ hours   -> late if it arrives 45+ minutes late
 # Why: a traveler on an 8-hour flight is not bothered by 15 minutes, so a fixed 15 minutes is
 # too strict for long trips and too loose for short ones.
+# How the values were chosen (python -m src.models.late_rule_search, 10% sample, 2023-2024): every
+# rule shape was set to call as many flights late as BTS's 15 minutes (20.7%); the share then comes
+# out at about 10%, and the shape with a 10-minute minimum and 45 minutes from 7 hours was the most
+# predictable (AUC within flight-length bands 0.6486, vs 0.6469 for a fixed 15 minutes).
 # (Before Nov 18: 15 minutes, or 7.7% of the scheduled time on flights of 3+ hours; before
 # Nov 11: BTS's ArrDel15, 15+ minutes for every flight.)
-LATE_SHARE = 0.05              # share of the scheduled time that counts as late, under 7 hours
+LATE_SHARE = 0.10              # share of the scheduled time that counts as late, under 7 hours
 LONG_FLIGHT_MIN = 420          # scheduled minutes from which a flight is "long" (7 hours)
-LONG_FLIGHT_LATE_MIN = 45      # minutes that count as late on a long flight (None = the same 5% share)
+LONG_FLIGHT_LATE_MIN = 45      # minutes that count as late on a long flight (None = the same share)
 # These three values can be chosen with evidence: python -m src.models.late_rule_search --sample 0.1
-MIN_LATE_MIN = 0               # optional floor, e.g. 10 so a 1-hour flight is not "late" after 3 minutes
+MIN_LATE_MIN = 10              # never fewer minutes than this (so a 1-hour flight is not "late" after 6 minutes)
 DELAY_THRESHOLD_MIN = 15       # BTS's 15-minute standard: only used to check BTS's own ArrDel15 flag
 TARGET = "LateArrival"         # 1 = late by the rule above, 0 = not
 BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison and data checks
