@@ -32,6 +32,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-18 | Noach | Claude Code | Drafted the findings and recommendations, the new project review (results with the 10% late rule), and a script that builds the results workbook and tables from the model outputs | `docs/04_findings_and_recs.md`, `docs/modeling_progress_review.md`, `scripts/make_results_tables.py`, `reports/tables/` |
 | 2026-11-23 | Noach | Claude Code | Added 5-fold cross-validation of models 1–8 on 2023–2024 (stratified random folds and 5 time blocks), with tests, a notebook section and a results-table sheet | `src/models/cross_validation.py`, `tests/test_models.py`, `notebooks/06_modeling.ipynb`, `scripts/make_results_tables.py`, docs |
 | 2026-11-23 | Noach | Claude Code | Read the 5-fold cross-validation results, added them to the project review and the results tables, and checked Kobi's cross-validation and delay calculator against the final model | `docs/modeling_progress_review.md`, `reports/tables/` |
+| 2026-11-23 | Noach | Claude Code | Switched the late rule to Kobi's definition (15+ minutes or 10%+ of the scheduled time); kept the earlier proportional rule for the rule search and Kobi's comparison; updated tests, notebooks 03 and 06 and the docs | `src/config.py`, `src/features/build_features.py`, `src/models/`, `tests/`, `notebooks/`, `docs/` |
 
 ## TODO
 

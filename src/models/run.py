@@ -16,8 +16,7 @@
    -> models/model_metrics.json, final_model_coefficients.csv, calibration.csv,
       results_by_group.csv, delay_model.joblib (used by src/models/predict.py)
 
-LateArrival = 10%+ of the scheduled flight time late (at least 10 minutes) on flights under 7 hours,
-45+ minutes late on flights of 7+ hours (see src/config.py and src/features/build_features.py).
+LateArrival = 15+ minutes late, or 10%+ of the scheduled flight time late (whichever is lower) (see src/config.py and src/features/build_features.py).
 """
 
 # Owner: Noach
@@ -249,9 +248,8 @@ def final_test(train, test, threshold, predictors=None):
 
     metrics = {
         "target": config.TARGET,
-        "late_rule": f"{config.LATE_SHARE:.0%}+ of the scheduled flight time late (at least {config.MIN_LATE_MIN} min) "
-                     f"under {config.LONG_FLIGHT_MIN} min, "
-                     f"{config.LONG_FLIGHT_LATE_MIN}+ min late from {config.LONG_FLIGHT_MIN} min",
+        "late_rule": f"{config.DELAY_THRESHOLD_MIN}+ min late, or {config.LATE_SHARE:.0%}+ of the scheduled "
+                     "flight time late (whichever is lower)",
         "training": {"years": config.TRAIN_YEARS, **model.stats(), "late_rate": model.late_rate},
         "test": {"years": config.TEST_YEARS, "flights": len(test), "late_rate": float(y.mean()),
                  "model": scores(y, p, threshold), "baseline": scores(y, baseline, threshold)},

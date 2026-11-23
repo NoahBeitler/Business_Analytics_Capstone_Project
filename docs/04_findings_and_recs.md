@@ -2,6 +2,8 @@
 
 **Owner:** Nadav (with Ron) · **Written:** 2026-11-18 · **Data:** BTS On-Time Performance, January 2023 – December 2025, all carriers
 
+> **Note (Nov 23, 2026):** the team changed the definition of late to Kobi's: 15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower. The numbers below are from the Nov 18 rule (10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours) and will be updated after the rerun.
+
 **Question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late, and warn them about risky ones?
 
 **Short answer: yes, for ranking risk; no, for promising an individual flight.** The schedule alone (airline, airports, month, weekday, departure hour, flight length) separates risky flights from safe ones clearly: the riskiest tenth of 2025 flights was late 4.2 times as often as the safest tenth. But most delays come from things a schedule cannot see (the day's weather, air traffic, a late incoming plane), so the model ranks flights rather than predicting them with certainty (ROC AUC 0.653 on 2025).

@@ -22,7 +22,7 @@ This is the single summary of what we are building, with what data, and how. Who
 | # | Deliverable | Where it lives |
 |---|-------------|----------------|
 | 1 | **Streamlit dashboard**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `dashboard/` |
-| 2 | **Binary logistic regression model** predicting `LateArrival` (10%+ of the scheduled flight time late (at least 10 minutes) under 7 hours, 45+ minutes late from 7 hours) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
+| 2 | **Binary logistic regression model** predicting `LateArrival` (15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
 | 3 | Written report with code appendix | `reports/final_report.ipynb` |
 | 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
 | 5 | Individual updates (2–3 slides, about every two weeks) | `docs/individual_updates/<name>/` |
@@ -45,12 +45,11 @@ This is the single summary of what we are building, with what data, and how. Who
 ## 4. Methodology
 
 ### 4.1 Target variable
-- `LateArrival` = 1 if the flight arrived late, else 0, proportional to the scheduled flight time `CRSElapsedTime` (since Nov 18, 2026):
-  - **Under 7 hours:** late if it arrived **10%+ of its scheduled time** late, **at least 10 minutes** (10 minutes up to 1 h 40, 12 on 2 hours, 30 on 5 hours, 42 just under 7 hours, so the step to 45 at 7 hours is small).
-  - **7 hours or more:** late if it arrived **45+ minutes** late.
-  - Why: a fixed 15 minutes treats every trip the same; a traveler on an 8-hour flight is not bothered by 15 minutes, while 15 minutes is a quarter of a 1-hour hop. The rule is tested in `tests/test_models.py`.
-  - How the percentage is chosen (`python -m src.models.late_rule_search`): every rule shape (a share of the scheduled time, an optional minimum, and fixed minutes from 7 hours) is tested on 2023–2024. A stricter rule always looks more predictable, because big delays follow clearer patterns, so each shape's share is solved to call exactly as many flights late as BTS's 15 minutes; the shapes then differ only in which flights count as late, and the one the schedule predicts best (AUC within flight-length bands, so flight length itself gets no credit) is recommended. Its values go into `src/config.py`.
-  - Earlier definitions: until Nov 11, BTS's `ArrDel15` (15+ minutes for every flight); Nov 11–18, 15 minutes or 7.7% of the scheduled time on flights of 3+ hours (final AUC 0.647 on 2025, 10% sample).
+- `LateArrival` = 1 if the flight arrived late, else 0 (since Nov 23, 2026):
+  - **Late if it arrived 15+ minutes late, OR 10%+ of its scheduled flight time late** (Kobi's definition). Either bar is enough, so the lower one counts: 6 minutes on a 1-hour flight, 12 on a 2-hour flight, and 15 minutes from 2.5 hours on.
+  - Why: on a short hop a few minutes is a large share of the trip, so short flights are held to a proportional bar; no flight needs more than BTS's 15-minute standard to count as late. Kobi's 5-fold comparison (`reports/tables/five_fold_auc_summary.csv`) shows the model results are about the same under this rule, a fixed 15 minutes, and the Nov 18 rule. The rule is tested in `tests/test_models.py`.
+  - Nov 18–23 the rule was 10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours, chosen by `python -m src.models.late_rule_search`: every rule shape (a share of the scheduled time, an optional minimum, and fixed minutes from 7 hours) is tested on 2023–2024. A stricter rule always looks more predictable, because big delays follow clearer patterns, so each shape's share is solved to call exactly as many flights late as BTS's 15 minutes; the shapes then differ only in which flights count as late, and the one the schedule predicts best (AUC within flight-length bands, so flight length itself gets no credit) is recommended. Its values go into `src/config.py`.
+  - Earlier still: until Nov 11, BTS's `ArrDel15` (15+ minutes for every flight); Nov 11–18, 15 minutes or 7.7% of the scheduled time on flights of 3+ hours (final AUC 0.647 on 2025, 10% sample).
   - `ArrDelay` (minutes late) builds the outcome only; it is never a predictor.
 - **Cancelled and diverted flights have no arrival delay**, so they are excluded from the model. They stay in the data for the dashboard's cancellation and diversion rates.
 

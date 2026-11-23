@@ -9,8 +9,8 @@ import pandas as pd
 import pytest
 
 from src import config
-from src.features.build_features import (add_predictors, add_target, is_long_flight, late_threshold,
-                                         make_model_table, split_train_test)
+from src.features.build_features import (add_predictors, add_target, late_threshold, make_model_table,
+                                         proportional_threshold, split_train_test)
 from src.models import logit as logit_module
 from src.models import explore, predict, run, subset_search
 from src.models.logit import Logit
@@ -18,24 +18,18 @@ from src.models.logit import Logit
 
 # ----------------------------------------------------------------------------- the late rule
 
-def test_long_flight_test():
-    """A long flight is scheduled for 7 hours (420 min) or more."""
-    minutes = pd.Series([60, 300, 419, 420, 600])
-    assert is_long_flight(minutes).tolist() == [False, False, False, True, True]
-
-
 def test_late_threshold():
-    """10% of the scheduled time (at least 10 minutes) under 7 hours, a fixed 45 minutes from 7 hours."""
-    t = late_threshold(pd.Series([60, 120, 300, 419, 420, 600])).round(2).tolist()
-    assert t == [10.0, 12.0, 30.0, 41.9, 45.0, 45.0]
+    """Late at 15 minutes, or at 10% of the scheduled time if that is less (Kobi's definition)."""
+    t = late_threshold(pd.Series([60, 120, 149, 150, 300, 600])).round(2).tolist()
+    assert t == [6.0, 12.0, 14.9, 15.0, 15.0, 15.0]
 
 
-def test_late_threshold_options(monkeypatch):
-    minutes = pd.Series([120, 480])
-    assert late_threshold(minutes, share=0.10, long_late_min=60).tolist() == [12.0, 60.0]
-    assert late_threshold(minutes, share=0.10, proportional_only=True).tolist() == [12.0, 48.0]
-    monkeypatch.setattr(config, "LONG_FLIGHT_LATE_MIN", None)     # config: same share for every flight
-    assert late_threshold(minutes).tolist() == [12.0, 48.0]
+def test_proportional_threshold_options():
+    """The earlier proportional rule family, still used by the late-rule search."""
+    minutes = pd.Series([60, 120, 480])
+    assert proportional_threshold(minutes, 0.10, floor=10).tolist() == [10.0, 12.0, 45.0]
+    assert proportional_threshold(minutes, 0.10, long_late_min=60).tolist() == [6.0, 12.0, 60.0]
+    assert proportional_threshold(minutes, 0.10, proportional_only=True).tolist() == [6.0, 12.0, 48.0]
 
 
 def test_late_rule_search(monkeypatch):
@@ -63,19 +57,12 @@ def test_solve_share():
     assert share == pytest.approx(0.70, abs=0.01)                    # 70 of 100 minutes -> delays 70-99 late
 
 
-def test_late_threshold_floor(monkeypatch):
-    monkeypatch.setattr(config, "MIN_LATE_MIN", 20)
-    assert late_threshold(pd.Series([60, 300])).tolist() == [20.0, 30.0]
-    monkeypatch.setattr(config, "MIN_LATE_MIN", 0)
-    assert late_threshold(pd.Series([60, 300])).tolist() == [6.0, 30.0]
-
-
 def test_late_arrival_examples():
     flights = pd.DataFrame({"CRSElapsedTime": [120, 120, 480, 480, 480],
-                            "ArrDelay": [11, 12, 44, 45, None]})
+                            "ArrDelay": [11, 12, 14, 15, None]})
     out = add_target(flights)
-    assert out["IsLongFlight"].tolist() == [0, 0, 1, 1, 1]
-    # 2-hour flight: bar 12 min (11 on time, 12 late); 8-hour flight: bar 45 min (44 on time, 45 late); no arrival: missing
+    assert out["LateThresholdMin"].tolist() == [12.0, 12.0, 15.0, 15.0, 15.0]
+    # 2-hour flight: bar 12 min (11 on time, 12 late); 8-hour flight: bar 15 min (14 on time, 15 late); no arrival: missing
     assert out[config.TARGET].iloc[:4].tolist() == [0, 1, 0, 1]
     assert pd.isna(out[config.TARGET].iloc[4])
 
@@ -111,7 +98,7 @@ def tables(monkeypatch):
 
 def test_model_table_has_outcome_columns_but_no_leakage(tables):
     train, _ = tables
-    assert {config.TARGET, "IsLongFlight", "LateThresholdMin", config.BTS_LATE} <= set(train.columns)
+    assert {config.TARGET, "LateThresholdMin", config.BTS_LATE} <= set(train.columns)
     assert not set(train.columns) & set(config.LEAKAGE_COLUMNS)   # ArrDelay builds the outcome, then is dropped
     assert set(config.PREDICTORS) <= set(train.columns)
 

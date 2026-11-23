@@ -10,9 +10,8 @@ Generated columns (all known before departure):
     Route     = Origin + "-" + Dest, e.g. "JFK-LAX"
 
 The dependent variable LateArrival (see src/config.py):
-    long flight = scheduled gate-to-gate time CRSElapsedTime >= 420 minutes (7 hours)
-    late        = ArrDelay >= 10% of CRSElapsedTime (at least 10 min) on a flight under 7 hours, or
-                  ArrDelay >= 45 minutes on a long flight
+    late = ArrDelay >= 15 minutes, or ArrDelay >= 10% of the scheduled time CRSElapsedTime
+           (whichever bar is lower: 10% on flights under 2.5 hours, 15 minutes from then on)
 ArrDelay is used only to build the outcome; it is never a predictor.
 
 Model tables keep only flights with an arrival result (cancelled and diverted
@@ -39,34 +38,30 @@ ID_COLUMNS = ["FlightDate", "Year"]  # kept to identify rows, not used as predic
 ANALYSIS_COLUMNS = ["DepHour", "ArrHour", "IsWeekend", "Route", "ScheduledDepartures",
                     "CRSDepTime", "CRSElapsedTime", "Distance"]
 # How each flight's outcome was decided, kept for checking (never predictors)
-OUTCOME_COLUMNS = ["IsLongFlight", "LateThresholdMin", config.BTS_LATE]
+OUTCOME_COLUMNS = ["LateThresholdMin", config.BTS_LATE]
 
 
-def is_long_flight(scheduled_minutes, long_min=None):
-    """True for a long flight: scheduled for at least config.LONG_FLIGHT_MIN minutes (7 hours)."""
-    long_min = config.LONG_FLIGHT_MIN if long_min is None else long_min
-    return pd.Series(scheduled_minutes, dtype="float") >= long_min
+def late_threshold(scheduled_minutes):
+    """Minutes of arrival delay that count as late: 15, or 10% of the scheduled time if that is less
+    (late if the flight reaches either bar), e.g. 6 on a 1-hour flight, 15 from 2.5 hours on."""
+    minutes = pd.Series(scheduled_minutes, dtype="float")
+    return (config.LATE_SHARE * minutes).clip(upper=config.DELAY_THRESHOLD_MIN)
 
 
-def late_threshold(scheduled_minutes, share=None, long_min=None, long_late_min=None, floor=None, proportional_only=False):
-    """Minutes of arrival delay that count as late: `share` of the scheduled time (never under `floor`),
-    or a fixed `long_late_min` on flights of `long_min`+ minutes. Defaults come from src/config.py;
-    proportional_only=True (or LONG_FLIGHT_LATE_MIN = None in the config) uses the share for every
-    flight, with no fixed minutes for long ones."""
-    share = config.LATE_SHARE if share is None else share
-    long_late_min = config.LONG_FLIGHT_LATE_MIN if long_late_min is None and not proportional_only else long_late_min
-    floor = config.MIN_LATE_MIN if floor is None else floor
+def proportional_threshold(scheduled_minutes, share, floor=0, long_min=420, long_late_min=45, proportional_only=False):
+    """The earlier proportional rule family (Nov 18-23), kept for src/models/late_rule_search.py and
+    robustness checks: `share` of the scheduled time, never under `floor`, and a fixed `long_late_min`
+    from `long_min` scheduled minutes (or the share for every flight with proportional_only=True)."""
     minutes = pd.Series(scheduled_minutes, dtype="float")
     proportional = (share * minutes).clip(lower=floor)
     if proportional_only or long_late_min is None:
         return proportional
-    return pd.Series(np.where(is_long_flight(minutes, long_min), long_late_min, proportional), index=minutes.index)
+    return pd.Series(np.where(minutes >= long_min, long_late_min, proportional), index=minutes.index)
 
 
 def add_target(df):
-    """Add IsLongFlight, LateThresholdMin, and the outcome LateArrival (missing when there is no arrival)."""
+    """Add LateThresholdMin and the outcome LateArrival (missing when there is no arrival)."""
     df = df.copy()
-    df["IsLongFlight"] = is_long_flight(df["CRSElapsedTime"]).astype("int8").to_numpy()
     df["LateThresholdMin"] = late_threshold(df["CRSElapsedTime"]).to_numpy()
     late = (df["ArrDelay"] >= df["LateThresholdMin"]).astype("float")
     df[config.TARGET] = late.where(df["ArrDelay"].notna())
@@ -132,8 +127,8 @@ def build_model_tables():
     log.info("Train (2023-2024): %d rows -> %s", len(train), config.TRAIN_FILE)
     log.info("Test (2025): %d rows -> %s", len(test), config.TEST_FILE)
     for name, part in [("Train", train), ("Test", test)]:
-        log.info("%s: %.1f%% long flights (7+ h); late rate %.1f%% (BTS 15-minute rate %.1f%%)", name,
-                 100 * part["IsLongFlight"].mean(), 100 * part[config.TARGET].mean(),
+        log.info("%s: %.1f%% of flights have a bar under 15 min; late rate %.1f%% (BTS 15-minute rate %.1f%%)",
+                 name, 100 * (part["LateThresholdMin"] < config.DELAY_THRESHOLD_MIN).mean(), 100 * part[config.TARGET].mean(),
                  100 * part[config.BTS_LATE].mean())
 
 

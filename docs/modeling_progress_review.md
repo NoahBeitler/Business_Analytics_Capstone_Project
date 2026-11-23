@@ -5,6 +5,8 @@
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project
 **Date:** 2026-11-18 (replaces the Nov 4 review, kept in `archive/docs/`)
 
+> **Note (Nov 23, 2026):** the team changed the definition of late to Kobi's: 15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower. The numbers below are from the Nov 18 rule (10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours) and will be updated after the rerun.
+
 **Question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late? We model the probability that a scheduled flight arrives late, using only information known when the flight is booked.
 
 ---

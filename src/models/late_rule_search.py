@@ -1,5 +1,9 @@
 """Find the best proportional late rule:  python -m src.models.late_rule_search --sample 0.1
 
+Note (Nov 23, 2026): the team has since adopted Kobi's definition (15+ minutes OR 10%+ of the
+scheduled time, src/config.py). This search tested a different family of rules (a share with a
+minimum and fixed minutes from 7 hours); its results are kept as evidence for that earlier choice.
+
 A rule says how many minutes late counts as "late" for a flight of a given scheduled length:
     a share of the scheduled time (e.g. 5%), never under a floor (e.g. 10 minutes),
     and a fixed number of minutes from 7 hours (e.g. 45), or the same share for every flight.
@@ -32,7 +36,7 @@ import pandas as pd
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
 from src import config
-from src.features.build_features import add_predictors, late_threshold
+from src.features.build_features import add_predictors, proportional_threshold
 from src.models.logit import Logit
 from src.utils import ensure_dir, get_logger, require_file
 
@@ -41,6 +45,7 @@ log = get_logger(__name__)
 OUT = config.MODELS_DIR / "late_rule_search"
 CURVE_SHARES = [0.03, 0.05, 0.07, 0.10, 0.15]  # share curve: no floor, 45 min from 7 hours
 FLOORS = [0, 5, 10]                            # minimum minutes for the shapes compared at BTS's late rate
+LONG_FLIGHT_MIN = 420                          # scheduled minutes from which a flight is "long" (7 hours)
 LONG_FLIGHT_MINUTES = [45, 30, 60, None]       # fixed minutes from 7 hours; None = the same share for every flight
 MIN_BAND_FLIGHTS = 1000                        # length bands with fewer flights are left out of the gap and AUC
 LENGTH_BANDS = [0, 60, 120, 180, 240, 300, 360, 420, np.inf]
@@ -84,9 +89,9 @@ def thresholds(minutes, rule):
         return pd.Series(float(rule["fixed"]), index=minutes.index)
     if rule.get("nov11"):
         return pd.Series(np.where(minutes >= 180, (0.077 * minutes).clip(lower=15), 15.0), index=minutes.index)
-    return late_threshold(minutes, share=rule["share"], long_min=config.LONG_FLIGHT_MIN,
-                          long_late_min=rule["long_late_min"], floor=rule["floor"],
-                          proportional_only=rule["long_late_min"] is None)
+    return proportional_threshold(minutes, share=rule["share"], long_min=LONG_FLIGHT_MIN,
+                                  long_late_min=rule["long_late_min"], floor=rule["floor"],
+                                  proportional_only=rule["long_late_min"] is None)
 
 
 def late_rate(flights, rule):
@@ -163,7 +168,7 @@ def main():
     table.to_csv(OUT / "rules.csv", index=False)
     long_late = None if pd.isna(winner["long_late_min"]) else int(winner["long_late_min"])
     result = {"recommended": winner["name"], "share": float(winner["share"]), "floor": int(winner["floor"]),
-              "long_flight_min": config.LONG_FLIGHT_MIN, "long_late_min": long_late,
+              "long_flight_min": LONG_FLIGHT_MIN, "long_late_min": long_late,
               "late_rate": winner["late_rate"], "bts_15min_late_rate": bts,
               "auc_within_length": winner["auc_within_length"], "length_gap_pts": winner["length_gap_pts"],
               "how_chosen": "share solved so each rule shape calls as many flights late as BTS's 15 minutes; "

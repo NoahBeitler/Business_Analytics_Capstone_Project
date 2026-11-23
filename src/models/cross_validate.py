@@ -16,7 +16,7 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 from src import config
-from src.features.build_features import flight_length, late_threshold
+from src.features.build_features import flight_length, proportional_threshold
 from src.models.logit import Logit
 from src.utils import hhmm_to_hour
 
@@ -36,7 +36,8 @@ def prepare(flights):
     minutes = flights["CRSElapsedTime"]
     flights["FlightLength"] = flight_length(minutes).to_numpy()
     delay = flights["ArrDelay"]
-    flights["project_10_percent"] = (delay >= late_threshold(minutes)).astype("int8")
+    # The Nov 18-23 project rule: 10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours
+    flights["project_10_percent"] = (delay >= proportional_threshold(minutes, 0.10, floor=10)).astype("int8")
     flights["fixed_15_minutes"] = (delay >= 15).astype("int8")
     flights["15_minutes_or_10_percent"] = (
         (delay >= 15) | (delay >= 0.10 * minutes)

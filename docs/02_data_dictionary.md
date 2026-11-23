@@ -22,9 +22,9 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 
 | Variable | Role | Type | Description |
 |----------|------|------|-------------|
-| `LateArrival` | **Response** | Binary (0/1) | 1 if the flight arrived late: 10%+ of its scheduled flight time late (at least 10 minutes) on a flight under 7 hours, or 45+ minutes late on a flight of 7+ hours. Built from `ArrDelay` and `CRSElapsedTime`; missing for cancelled or diverted flights. See `src/config.py`. |
+| `LateArrival` | **Response** | Binary (0/1) | 1 if the flight arrived late: 15+ minutes late, or 10%+ of its scheduled flight time late (the lower bar counts: 10% on flights under 2.5 hours, 15 minutes from then on). Built from `ArrDelay` and `CRSElapsedTime`; missing for cancelled or diverted flights. See `src/config.py`. |
 | `ArrDel15` | Comparison only | Binary (0/1) | BTS's own flag: 1 if the flight arrived 15+ minutes late. The response before Nov 11, 2026. |
-| `IsLongFlight`, `LateThresholdMin` | Outcome detail | Binary / minutes | Whether the flight is long (CRSElapsedTime ≥ 420, 7 hours), and the minutes of delay that make it late (10% of the scheduled time, at least 10, or 45). Never predictors. |
+| `LateThresholdMin` | Outcome detail | Minutes | The minutes of delay that make the flight late: 15, or 10% of the scheduled time if less. Never a predictor. |
 | `Reporting_Airline` | Predictor | Categorical | BTS carrier code of the airline reporting the flight (e.g. AA, DL, WN). |
 | `Origin` | Predictor | Categorical | Three-letter code of the departure airport (e.g. JFK). |
 | `Dest` | Predictor | Categorical | Three-letter code of the destination airport (e.g. LAX). |
@@ -83,7 +83,7 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/raw/bts_ontime_YYYY_MM.zip` | one month each | Original BTS files, never modified | No |
 | `data/interim/flights_combined.parquet` | all flights | 33 kept columns, same types for every month, values unchanged | No |
 | `data/processed/flights_clean.parquet` | all flights, incl. cancelled/diverted | Clean table + derived fields, for the dashboard | No |
-| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `IsLongFlight`, `LateThresholdMin` | No |
+| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `LateThresholdMin` | No |
 | `data/processed/model_test.parquet` | 2025, flights with an arrival result | Same columns as train | No |
 | `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` | 11 variables | Original Excel Data Dictionary (January 2025): planned use, description, range, categorical levels, missing values | Yes |
 
