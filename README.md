@@ -21,7 +21,7 @@ A flight is **late** (`LateArrival` = 1) if it arrives 10%+ of its scheduled fli
 | `src/data/` | Download, combine, clean, and validate the BTS files |
 | `src/features/` | Outcome (`LateArrival`), generated predictors, model tables, time-based split |
 | `src/analysis/` | Late-rate summaries (`metrics.py`) and delay causes (`delay_causes.py`) |
-| `src/models/` | `logit.py` (the logistic regression), `late_rule_search.py` (which late rule), `explore.py` (predictor associations), `subset_search.py` (a model for every subset of the predictors), `run.py` (every model and test), `predict.py` (score one flight) |
+| `src/models/` | `logit.py` (the logistic regression), `late_rule_search.py` (which late rule), `explore.py` (predictor associations), `subset_search.py` (a model for every subset of the predictors), `cross_validation.py` (5-fold cross-validation), `run.py` (every model and test), `predict.py` (score one flight) |
 | `notebooks/` | `02_cleaning`, `03_eda`, `04_delay_causes`, `06_modeling` (group notebook) |
 | `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
 | `reports/` | Figures and tables from the notebooks, final report, presentation |
@@ -47,6 +47,7 @@ python -m src.data.validate
 python -m src.models.late_rule_search
 python -m src.models.explore
 python -m src.models.subset_search
+python -m src.models.cross_validation
 python -m src.models.run
 pytest
 ```
@@ -61,6 +62,7 @@ pytest
 | 5b | `src.models.late_rule_search` | Tests proportional late rules and recommends one: `models/late_rule_search/` (put its values in `src/config.py`, then rerun step 4) |
 | 6 | `src.models.explore` | Predictor associations: `models/exploration/` |
 | 7 | `src.models.subset_search` | A model for every subset of the predictors (127), leaders confirmed on every flight: `models/subset_search/` |
+| 7b | `src.models.cross_validation` | 5-fold cross-validation of models 1–8 on 2023–2024: `models/cross_validation/` |
 | 8 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` to steps 5b–8 if memory is short) |
 | | `pytest` | Unit tests |
 

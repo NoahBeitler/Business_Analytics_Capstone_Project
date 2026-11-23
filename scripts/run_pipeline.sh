@@ -23,6 +23,9 @@ python -m src.features.build_features
 echo "5/8 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
+echo "    5-fold cross-validation of models 1-8 on 2023-2024 -> models/cross_validation/"
+python -m src.models.cross_validation
+
 echo "    Which proportional late rule? -> models/late_rule_search/ (values go into src/config.py)"
 python -m src.models.late_rule_search
 

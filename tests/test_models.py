@@ -313,3 +313,34 @@ def test_missing_data_message(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "TRAIN_FILE", tmp_path / "nope.parquet")
     with pytest.raises(SystemExit, match="Missing file"):
         run.load()
+
+
+# ----------------------------------------------------------------------------- 5-fold cross-validation
+
+def test_folds_cover_every_flight_once(tables):
+    from src.models import cross_validation as cv
+    train, _ = tables
+    for scheme in cv.SCHEMES:
+        parts = cv.folds(train, scheme)
+        assert len(parts) == 5
+        validation = np.concatenate([val for _, val in parts])
+        assert sorted(validation) == list(range(len(train)))          # each flight validated exactly once
+        for fit_idx, val_idx in parts:
+            assert not set(fit_idx) & set(val_idx)                    # never fitted on its own validation flights
+    rates = [train[config.TARGET].iloc[val].mean() for _, val in cv.folds(train, "random")]
+    assert max(rates) - min(rates) < 0.01                             # stratified: same late rate in every fold
+    dates = pd.to_datetime(train["FlightDate"])
+    blocks = cv.folds(train, "time")
+    for (_, a), (_, b) in zip(blocks, blocks[1:]):
+        assert dates.iloc[a].max() <= dates.iloc[b].min()             # time blocks follow the calendar
+
+
+def test_cross_validate(tables):
+    from src.models import cross_validation as cv
+    train, _ = tables
+    folds, summary = cv.cross_validate(train)
+    assert len(folds) == 2 * 5 * 8 and len(summary) == 2 * 8
+    assert folds["auc"].between(0, 1).all()
+    model_8 = summary[summary["model"] == 8].set_index("scheme")["auc_mean"]
+    singles = summary[summary["model"] < 8].groupby("scheme")["auc_mean"].max()
+    assert (model_8 > singles).all()                                  # combining the predictors helps in every scheme

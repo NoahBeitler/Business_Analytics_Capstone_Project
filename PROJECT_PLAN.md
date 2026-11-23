@@ -86,6 +86,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 - **Final model:** refitted on all of 2023–2024. **Test:** 2025 flights, used only once, at the end.
 - Only flights with an arrival result are used (cancelled and diverted flights have none).
 - This mimics real use: learn from the past, predict the future.
+- **5-fold cross-validation** (`python -m src.models.cross_validation`): models 1–8 are each fitted 5 times on 2023–2024, each time on 4/5 of the flights and scored on the remaining 1/5, so every flight is validated once; reported as the mean and standard deviation of the 5 validation AUCs and Brier scores. Two fold schemes: stratified random folds (the standard version) and 5 consecutive time blocks (each fold validated on a period the model did not see). 2025 is not used.
 
 ### 4.4 Model
 - **Binary logistic regression**, plain maximum likelihood with full statistical output (one class, `src/models/logit.py`; matches statsmodels):

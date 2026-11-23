@@ -82,6 +82,15 @@ def predictor_contribution():
                          "Smallest gain": c["min_auc_gain"], "Largest gain": c["max_auc_gain"]})
 
 
+def cross_validation():
+    s = pd.read_csv(MODELS / "cross_validation" / "summary.csv")
+    return pd.DataFrame({"Folds": s["scheme"].map({"random": "Random (stratified)", "time": "Time blocks"}),
+                         "Model": s["model"], "Predictor(s)": s["name"].map(readable),
+                         "AUC mean": s["auc_mean"], "AUC sd": s["auc_sd"], "AUC min": s["auc_min"],
+                         "AUC max": s["auc_max"], "Brier mean": s["brier_mean"], "Brier sd": s["brier_sd"],
+                         "Log loss mean": s["log_loss_mean"]})
+
+
 def extra_terms():
     c = pd.read_csv(MODELS / "candidate_tests.csv")
     return pd.DataFrame({"Term added to model 8": c["candidate"].map(readable), "LR chi-square": c["lr_chi2_alone"],
@@ -141,7 +150,8 @@ TABLES = [("models_1_to_8", "Models 1-8", models_1_to_8),
           ("final_test_2025", "Final test 2025", final_test),
           ("odds_ratios", "Odds ratios", odds_ratios),
           ("calibration", "Calibration 2025", calibration),
-          ("late_rule_search", "Late rule search", late_rule_search)]
+          ("late_rule_search", "Late rule search", late_rule_search),
+          ("cross_validation", "5-fold CV", cross_validation)]
 
 README = [
     "Results of the logistic regression for LateArrival (late = 10%+ of the scheduled flight time, at least 10 min; "
@@ -160,6 +170,7 @@ README = [
     "(airports with 5,000+ training flights).",
     "Calibration 2025: predicted vs actual late rate by tenth of predicted risk.",
     "Late rule search: candidate definitions of late, compared at BTS's 15-minute late rate.",
+    "5-fold CV: models 1-8 cross-validated on 2023-2024 (random stratified folds and 5 time blocks), mean and sd.",
 ]
 
 
