@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Estimate a flight's probability of arriving late using historical U.S. flight data.">
+  <meta name="theme-color" content="#132232">
+  <title>Flight Delay Calculator</title>
+  <style>
+:root{color-scheme:light;--navy:#132232;--ink:#142536;--muted:#536577;--line:#dae4ec;--bg:#f1f5f8;--aqua:#82e2d8;--teal:#06685f;--paper:#fff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);line-height:1.5}
+.shell{width:min(1120px,calc(100% - 56px));margin-inline:auto}
+.top{background:var(--navy);color:#fff;border-bottom:1px solid #304354}
+.top-inner{height:65px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand,.nav-link{color:inherit;text-decoration:none}
+.brand{display:inline-flex;align-items:center;gap:11px;font-size:1rem;font-weight:700;letter-spacing:-.015em}
+.brand-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:#284858;color:var(--aqua);font-size:20px;line-height:1;transform:none}
+.nav-link{font-size:.875rem;color:#d5e3ed}
+.nav-link:hover{text-decoration:underline}
+.intro{background:radial-gradient(ellipse at 78% 55%,#1b3d4a 0%,transparent 49%),var(--navy);color:white;padding:43px 0 75px;position:relative;overflow:hidden}
+.intro::after{content:"";position:absolute;inset:-125px -40px -120px 54%;border-radius:50%;border:1px solid #6eabb02b;box-shadow:0 0 0 39px #75aeb019,0 0 0 79px #75aeb013,0 0 0 122px #75aeb00d;transform:rotate(-23deg);pointer-events:none}
+.intro-inner{position:relative;z-index:1}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(2.45rem,5.05vw,4.55rem);line-height:1.01;letter-spacing:-.065em;font-weight:720;max-width:740px}
+.intro p{color:#d0dfe8;font-size:1.06rem;margin-top:19px;max-width:470px}
+.workspace{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:-37px;align-items:stretch}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:17px;padding:25px 27px;box-shadow:0 12px 35px #152d4210;min-width:0}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+h2{font-size:1.3rem;line-height:1.2;letter-spacing:-.025em}
+.fields{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px 14px}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0;font-size:.9rem;font-weight:650}
+.field.full{grid-column:1/-1}
+input,select{border:1px solid #bfced9;border-radius:8px;background:#fbfdff;color:var(--ink);min-width:0;width:100%;height:43px;padding:0 11px;font:inherit;font-size:.96rem;font-weight:500}
+select{appearance:none;padding-right:27px;background-image:linear-gradient(45deg,transparent 50%,#466174 50%),linear-gradient(135deg,#466174 50%,transparent 50%);background-repeat:no-repeat;background-size:5px 5px;background-position:calc(100% - 15px) 19px,calc(100% - 10px) 19px;text-overflow:ellipsis}
+:focus-visible{outline:3px solid #35a99a;outline-offset:3px}
+.hint{font-weight:400;font-size:.83rem;color:var(--muted)}
+.unit-field{position:relative;display:block}
+.unit-field input{padding-right:82px}
+.unit-field span{position:absolute;right:12px;top:10px;color:var(--muted);font-weight:500;pointer-events:none}
+button{cursor:pointer;font:inherit}
+button:disabled{opacity:.55;cursor:wait}
+.text-button{background:none;border:0;padding:0;color:var(--teal);font-size:.88rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.primary{border:0;border-radius:9px;background:#0b695f;color:white;font-weight:700;width:100%;min-height:46px;padding:10px 15px;margin-top:19px}
+.primary:hover:not(:disabled){background:#07554e}
+.error{margin-top:10px;color:#a02e2b;font-size:.9rem}
+.sample{font-size:.81rem;background:#eaf1f5;color:#435b70;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.route{display:grid;grid-template-columns:1fr minmax(30px,1fr) 1fr;align-items:start;gap:9px;margin-top:6px}
+.route>div:last-child{text-align:right}
+.airport{font-size:2.1rem;line-height:1.05;letter-spacing:-.045em;font-weight:760;display:block}
+.city{font-size:.85rem;color:var(--muted);margin-top:4px;display:block}
+.route-line{border-top:1px dashed #a3b6c4;margin-top:19px;position:relative;text-align:center;color:var(--teal)}
+.route-line span{position:relative;top:-14px;padding:0 5px;background:white}
+.flight-summary{font-size:.87rem;color:var(--muted);margin:12px 0 17px}
+.risk{background:#def5ee;border-radius:12px;padding:16px 18px 9px}
+.risk-number{font-size:clamp(2.65rem,5vw,4.25rem);line-height:1.02;letter-spacing:-.07em;color:#0b594f;font-weight:760;font-variant-numeric:tabular-nums}
+.risk-label{font-size:.95rem;font-weight:650;margin-top:4px}
+.scale{height:7px;background:#bdddD5;border-radius:8px;margin-top:14px;overflow:hidden}
+.scale-fill{height:100%;background:#168478;border-radius:8px}
+.scale-labels{display:flex;justify-content:space-between;font-size:.75rem;color:#37635d;margin-top:2px}
+.comparison{display:grid;gap:8px;color:var(--muted);font-size:.9rem;margin-top:14px}
+.comparison strong,.comparison span{display:block}
+.comparison strong{color:var(--ink)}
+.rare{border-radius:7px;padding:8px 10px;color:#66440b;background:#fff2d7;margin-top:12px;font-size:.85rem}
+.result-state{color:var(--muted);padding-block:18px}
+.method{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:27px;padding:18px 0 25px;border-bottom:1px solid #d4e0e8}
+.method h3{font-size:1rem}
+.method p{color:var(--muted);margin-top:7px}
+.footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:17px 0 23px;color:var(--muted);font-size:.85rem}
+@media(max-width:760px){.workspace,.method{grid-template-columns:1fr}.shell{width:calc(100% - 34px)}.panel{padding:21px 19px}.intro{padding-top:36px;padding-bottom:64px}.intro p{font-size:1rem}.method{gap:16px}.wide{display:none}}
+@media(max-width:390px){.brand{font-size:.88rem}.nav-link{font-size:.8rem}.fields{gap:12px 8px}.route{grid-template-columns:1fr 34px 1fr}}
+
+</style>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="./"><span class="brand-icon" aria-hidden="true">✈</span> Flight Delay Calculator</a>
+      <a class="nav-link" href="#method">How it works</a>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="shell intro-inner">
+        <h1>How likely is your<br class="wide"> flight to arrive late?</h1>
+        <p>Enter the details of a scheduled flight to estimate its late-arrival risk using historical U.S. flight data.</p>
+      </div>
+    </section>
+    <section class="shell workspace" aria-label="Flight delay calculator">
+      <form class="panel input-panel" id="flight-form">
+        <div class="panel-head">
+          <h2>Flight details</h2>
+          <button id="example" type="button" class="text-button" disabled>Use an example</button>
+        </div>
+        <div class="fields">
+          <label class="field full">Operating airline
+            <select id="airline" required disabled><option value="">Loading airlines…</option></select>
+          </label>
+          <label class="field">Origin airport
+            <select id="origin" required disabled><option value="">Loading airports…</option></select>
+          </label>
+          <label class="field">Destination airport
+            <select id="destination" required disabled><option value="">Loading airports…</option></select>
+          </label>
+          <label class="field">Flight date
+            <input id="date" type="date" min="2000-01-01" max="2099-12-31" required>
+          </label>
+          <label class="field">Scheduled departure
+            <input id="time" type="time" required aria-describedby="time-help">
+            <span class="hint" id="time-help">Local time at the origin airport</span>
+          </label>
+          <label class="field full">Scheduled flight duration
+            <span class="unit-field"><input id="duration" type="number" min="1" max="1440" step="1" required inputmode="numeric"><span aria-hidden="true">minutes</span></span>
+            <span class="hint">Use the gate-to-gate time shown on the itinerary.</span>
+          </label>
+        </div>
+        <p id="error" class="error" role="alert" hidden></p>
+        <button class="primary" id="calculate" type="submit" disabled>Estimate delay risk</button>
+      </form>
+      <section class="panel results" aria-labelledby="result-heading" aria-live="polite">
+        <div class="panel-head"><h2 id="result-heading">Delay estimate</h2><span id="sample-label" class="sample">Example flight</span></div>
+        <div id="result-body" hidden>
+          <div class="route" aria-label="Flight route">
+            <div><span id="out-origin" class="airport"></span><span id="out-origin-name" class="city"></span></div>
+            <span class="route-line" aria-hidden="true"><span>✈</span></span>
+            <div><span id="out-destination" class="airport"></span><span id="out-destination-name" class="city"></span></div>
+          </div>
+          <p id="flight-summary" class="flight-summary"></p>
+          <div class="risk">
+            <div class="risk-number" id="probability"></div>
+            <div class="risk-label">Estimated chance of arriving late</div>
+            <div class="scale" aria-hidden="true"><div class="scale-fill" id="scale-fill"></div></div>
+            <div class="scale-labels" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          </div>
+          <div class="comparison">
+            <div><strong id="compared"></strong><span id="baseline"></span></div>
+            <p id="cutoff"></p>
+          </div>
+          <p id="rare" class="rare" hidden></p>
+        </div>
+        <p id="result-state" class="result-state">Loading the prediction model…</p>
+      </section>
+    </section>
+    <section class="shell method" id="method" aria-labelledby="method-heading">
+      <div>
+        <h2 id="method-heading">How it works</h2>
+        <p>The logistic regression estimates risk from the airline, origin, destination, month, day of week, scheduled departure hour, and scheduled flight-length band. The date supplies the month and day of week.</p>
+      </div>
+      <div>
+        <h3>What counts as late?</h3>
+        <p>A flight counts as late if its arrival delay reaches either 15 minutes or 10% of scheduled flight time. The estimate uses published schedules and historical patterns. Live weather, traffic, and flight status are outside the model.</p>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><span>Business Analytics Capstone</span><span>BTS flight data · 2023–2024</span></footer>
+<script type="application/json" id="embedded-model">{"intercept":-2.266914745077465,"baseline":0.23001827313411605,"training_flights":1370865,"flight_length_starts":[0,60,120,180,240,360],"flight_length_labels":["<1h","1-2h","2-3h","3-4h","4-6h","6h+"],"predictors":{"Reporting_Airline":{"weights":{"9E":-0.5348116691387453,"AA":-0.037521370885573536,"AS":-0.07105406652719973,"B6":0.11954024696149293,"DL":-0.38616464894239816,"F9":0.23937540727551,"G4":-0.0261839026905078,"HA":0.7231108837586392,"MQ":-0.2729815393963993,"NK":0.01814793042879587,"OH":-0.1734930023460285,"OO":-0.29607393871722654,"UA":-0.3294381688372709,"WN":0.0,"YX":-0.6796086992544017},"infrequent":[],"fallback":0.0},"Origin":{"weights":{"ABE":-0.05659210738078439,"ABI":-0.05659210738078439,"ABQ":-0.1868074039000137,"ABR":-0.05659210738078439,"ABY":-0.05659210738078439,"ACK":-0.05659210738078439,"ACT":-0.05659210738078439,"ACV":-0.05659210738078439,"ACY":-0.05659210738078439,"ADK":-0.05659210738078439,"ADQ":-0.05659210738078439,"AEX":-0.05659210738078439,"AGS":-0.05659210738078439,"AKN":-0.05659210738078439,"ALB":0.007944174555360032,"ALO":-0.05659210738078439,"ALW":-0.05659210738078439,"AMA":-0.05659210738078439,"ANC":-0.23775543256309106,"APN":-0.05659210738078439,"ASE":0.5441420404495989,"ATL":0.0,"ATW":0.3266588747605088,"AUS":-0.030152201255233737,"AVL":0.07945129051545113,"AVP":-0.05659210738078439,"AZA":-0.2688406594624271,"AZO":-0.05659210738078439,"BDL":0.014024944603719744,"BET":-0.05659210738078439,"BFF":-0.05659210738078439,"BFL":-0.05659210738078439,"BGM":-0.05659210738078439,"BGR":-0.05659210738078439,"BHM":-0.0256790792761737,"BIH":-0.05659210738078439,"BIL":-0.05659210738078439,"BIS":-0.05659210738078439,"BJI":-0.05659210738078439,"BLI":-0.05659210738078439,"BLV":-0.05659210738078439,"BMI":-0.05659210738078439,"BNA":-0.11521572814336753,"BOI":-0.24669013352214514,"BOS":0.016661344035036437,"BPT":-0.05659210738078439,"BQK":-0.05659210738078439,"BQN":-0.05659210738078439,"BRD":-0.05659210738078439,"BRO":-0.05659210738078439,"BRW":-0.05659210738078439,"BTM":-0.05659210738078439,"BTR":-0.05659210738078439,"BTV":0.06988271824485437,"BUF":-0.08649675989352561,"BUR":-0.2623375156054188,"BWI":0.11358414046822042,"BZN":-0.03533896186643127,"CAE":-0.07366407717589991,"CAK":-0.05659210738078439,"CDC":-0.05659210738078439,"CDV":-0.05659210738078439,"CHA":-0.04546843893908568,"CHO":-0.05659210738078439,"CHS":-0.2050825791998756,"CID":0.08317392146414904,"CIU":-0.05659210738078439,"CKB":-0.05659210738078439,"CLE":-0.1492396988408741,"CLL":-0.05659210738078439,"CLT":0.07147954343642353,"CMH":-0.21779078793459397,"CMI":-0.05659210738078439,"CMX":-0.05659210738078439,"CNY":-0.05659210738078439,"COD":-0.05659210738078439,"COS":-0.0971425266945445,"COU":-0.05659210738078439,"CPR":-0.05659210738078439,"CRP":-0.05659210738078439,"CRW":-0.05659210738078439,"CSG":-0.05659210738078439,"CVG":-0.0961372651156652,"CWA":-0.05659210738078439,"CYS":-0.05659210738078439,"DAB":-0.05659210738078439,"DAL":-0.041192048331028595,"DAY":-0.1504430607131073,"DCA":-0.09522138820952435,"DDC":-0.05659210738078439,"DEC":-0.05659210738078439,"DEN":0.17891181060204595,"DFW":0.19679671619521547,"DHN":-0.05659210738078439,"DIK":-0.05659210738078439,"DLG":-0.05659210738078439,"DLH":-0.05659210738078439,"DRO":-0.05659210738078439,"DRT":-0.05659210738078439,"DSM":0.054673693920051475,"DTW":-0.11363256078081452,"DVL":-0.05659210738078439,"EAR":-0.05659210738078439,"EAU":-0.05659210738078439,"ECP":-0.11245688504715058,"EGE":-0.05659210738078439,"EKO":-0.05659210738078439,"ELM":-0.05659210738078439,"ELP":-0.30772450390886336,"ERI":-0.05659210738078439,"ESC":-0.05659210738078439,"EUG":-0.0557640237664223,"EVV":-0.05659210738078439,"EWN":-0.05659210738078439,"EWR":0.21058579448911835,"EYW":0.08447687318310212,"FAI":-0.05659210738078439,"FAR":0.0507384462062756,"FAT":-0.08138776268920848,"FAY":-0.05659210738078439,"FCA":-0.05659210738078439,"FLG":-0.05659210738078439,"FLL":0.2660244919829464,"FNT":-0.05659210738078439,"FOD":-0.05659210738078439,"FSD":-0.02732680169735073,"FSM":-0.05659210738078439,"FWA":-0.05659210738078439,"GCC":-0.05659210738078439,"GCK":-0.05659210738078439,"GEG":-0.14285530768679827,"GFK":-0.05659210738078439,"GGG":-0.05659210738078439,"GJT":-0.05659210738078439,"GNV":-0.05659210738078439,"GPT":-0.05659210738078439,"GRB":-0.05659210738078439,"GRI":-0.05659210738078439,"GRK":-0.05659210738078439,"GRR":-0.06696076239487074,"GSO":-0.10822027516433985,"GSP":-0.12907385014108028,"GST":-0.05659210738078439,"GTF":-0.05659210738078439,"GTR":-0.05659210738078439,"GUC":-0.05659210738078439,"GUM":-0.05659210738078439,"HDN":-0.05659210738078439,"HGR":-0.05659210738078439,"HHH":-0.05659210738078439,"HIB":-0.05659210738078439,"HLN":-0.05659210738078439,"HNL":-0.5614047935112602,"HOB":-0.05659210738078439,"HOU":-0.16434622739580101,"HPN":-0.1516082467020874,"HRL":-0.05659210738078439,"HSV":0.12424981088665915,"HTS":-0.05659210738078439,"HYA":-0.05659210738078439,"HYS":-0.05659210738078439,"IAD":-0.08653185322148975,"IAG":-0.05659210738078439,"IAH":0.14683142608199978,"ICT":-0.10953498406730884,"IDA":-0.05659210738078439,"ILM":-0.06453582603980428,"IMT":-0.05659210738078439,"IND":-0.09293697606068968,"INL":-0.05659210738078439,"ISP":-0.05659210738078439,"ITH":-0.05659210738078439,"ITO":-0.9285148846952798,"JAC":0.22115281508090046,"JAN":-0.26404894026694925,"JAX":-0.023030109232885208,"JFK":0.038541440831374396,"JLN":-0.05659210738078439,"JMS":-0.05659210738078439,"JNU":-0.05659210738078439,"JST":-0.05659210738078439,"KOA":-0.8619355866244685,"KTN":-0.05659210738078439,"LAN":-0.05659210738078439,"LAR":-0.05659210738078439,"LAS":0.1380494128870283,"LAW":-0.05659210738078439,"LAX":-0.13470520393112734,"LBB":-0.2956189352914623,"LBE":-0.05659210738078439,"LBF":-0.05659210738078439,"LBL":-0.05659210738078439,"LCH":-0.05659210738078439,"LCK":-0.05659210738078439,"LEX":-0.019133897107747967,"LFT":-0.05659210738078439,"LGA":-0.05210081297494218,"LGB":-0.2790417117735174,"LIH":-0.8156061613012136,"LIT":0.0177329633378834,"LNK":-0.05659210738078439,"LRD":-0.05659210738078439,"LSE":-0.05659210738078439,"LWS":-0.05659210738078439,"MAF":-0.26166670209786397,"MBS":-0.05659210738078439,"MCI":-0.17467716536782013,"MCO":0.1577750915462677,"MCW":-0.05659210738078439,"MDT":-0.15737090530285922,"MDW":0.04589208288491463,"MEI":-0.05659210738078439,"MEM":-0.05360185776034428,"MFE":-0.05659210738078439,"MFR":-0.05659210738078439,"MGM":-0.05659210738078439,"MGW":-0.05659210738078439,"MHK":-0.05659210738078439,"MHT":-0.25704155335754697,"MIA":0.16481289860717144,"MKE":-0.13549342106287166,"MLB":-0.05659210738078439,"MLI":-0.05659210738078439,"MLU":-0.05659210738078439,"MOB":-0.05659210738078439,"MOT":-0.05659210738078439,"MQT":-0.05659210738078439,"MRY":-0.05659210738078439,"MSN":-0.11506794672109376,"MSO":-0.05659210738078439,"MSP":-0.08450795253429942,"MSY":-0.07732220809462587,"MTJ":-0.05659210738078439,"MVY":-0.05659210738078439,"MYR":-0.4241670201090799,"OAJ":-0.05659210738078439,"OAK":-0.1929407039601158,"OGG":-0.7220283826215975,"OKC":-0.1922457629903306,"OMA":-0.13229290733327526,"OME":-0.05659210738078439,"ONT":-0.31067770179754395,"ORD":0.17844864915060446,"ORF":0.10173746895905243,"ORH":-0.05659210738078439,"OTH":-0.05659210738078439,"OTZ":-0.05659210738078439,"OWB":-0.05659210738078439,"PAE":-0.05659210738078439,"PBG":-0.05659210738078439,"PBI":0.03926391835671558,"PDX":-0.28023526130172804,"PGD":0.028691716872481045,"PGV":-0.05659210738078439,"PHF":-0.05659210738078439,"PHL":-0.0914880764307504,"PHX":-0.15978158277203722,"PIA":-0.05659210738078439,"PIB":-0.05659210738078439,"PIE":-0.09127940701545519,"PIH":-0.05659210738078439,"PIT":-0.23193969354780392,"PLN":-0.05659210738078439,"PNS":-0.16925526575947009,"PPG":-0.05659210738078439,"PQI":-0.05659210738078439,"PRC":-0.05659210738078439,"PSC":-0.018940682529462606,"PSE":-0.05659210738078439,"PSG":-0.05659210738078439,"PSM":-0.05659210738078439,"PSP":-0.18000031040481465,"PUB":-0.05659210738078439,"PVD":-0.11655190040751415,"PVU":-0.05659210738078439,"PWM":0.06893764692707399,"RAP":-0.05659210738078439,"RDD":-0.05659210738078439,"RDM":0.027696816798686675,"RDU":-0.00356995150289309,"RFD":-0.05659210738078439,"RHI":-0.05659210738078439,"RIC":-0.0067452516793882755,"RIW":-0.05659210738078439,"RKS":-0.05659210738078439,"RNO":-0.19151340523838795,"ROA":-0.05659210738078439,"ROC":0.04227549906208891,"ROW":-0.05659210738078439,"RST":-0.05659210738078439,"RSW":-0.12645293493186677,"SAF":-0.05659210738078439,"SAN":0.007723825081957121,"SAT":-0.16625636165945995,"SAV":-0.09898478123265504,"SBA":-0.15003150056755293,"SBN":0.09004338524268037,"SBP":0.2252530684049828,"SCC":-0.05659210738078439,"SCE":-0.05659210738078439,"SCK":-0.05659210738078439,"SDF":-0.11641302515945541,"SEA":0.04717892690090775,"SFB":0.08771864628374049,"SFO":0.07661647023958239,"SGF":0.045415444444814046,"SGU":-0.05659210738078439,"SHR":-0.05659210738078439,"SHV":-0.05659210738078439,"SIT":-0.05659210738078439,"SJC":-0.40208157034833986,"SJT":-0.05659210738078439,"SJU":0.03703132509472902,"SLC":-0.18425878773698112,"SLN":-0.05659210738078439,"SMF":-0.2625946144249595,"SMX":-0.05659210738078439,"SNA":-0.23697605916633785,"SPI":-0.05659210738078439,"SPN":-0.05659210738078439,"SPS":-0.05659210738078439,"SRQ":-0.31698904632014385,"STC":-0.05659210738078439,"STL":-0.0851569682725359,"STS":-0.05659210738078439,"STT":-0.06163790620785141,"STX":-0.05659210738078439,"SUN":-0.05659210738078439,"SUX":-0.05659210738078439,"SWF":-0.05659210738078439,"SWO":-0.05659210738078439,"SYR":-0.0014726486854822046,"TLH":-0.2583901945358652,"TOL":-0.05659210738078439,"TPA":-0.07830520745319419,"TRI":-0.05659210738078439,"TTN":-0.05659210738078439,"TUL":-0.2914223256457802,"TUS":-0.19566350129457313,"TVC":-0.05659210738078439,"TWF":-0.05659210738078439,"TXK":-0.05659210738078439,"TYR":-0.05659210738078439,"TYS":-0.1021256527215691,"USA":-0.05659210738078439,"VCT":-0.05659210738078439,"VEL":-0.05659210738078439,"VLD":-0.05659210738078439,"VPS":-0.29501768812827206,"WRG":-0.05659210738078439,"WYS":-0.05659210738078439,"XNA":0.07161365377206226,"XWA":-0.05659210738078439,"YAK":-0.05659210738078439,"YUM":-0.05659210738078439},"infrequent":["ABE","ABI","ABR","ABY","ACK","ACT","ACV","ACY","ADK","ADQ","AEX","AGS","AKN","ALO","ALW","AMA","APN","AVP","AZO","BET","BFF","BFL","BGM","BGR","BIH","BIL","BIS","BJI","BLI","BLV","BMI","BPT","BQK","BQN","BRD","BRO","BRW","BTM","BTR","CAK","CDC","CDV","CHO","CIU","CKB","CLL","CMI","CMX","CNY","COD","COU","CPR","CRP","CRW","CSG","CWA","CYS","DAB","DDC","DEC","DHN","DIK","DLG","DLH","DRO","DRT","DVL","EAR","EAU","EGE","EKO","ELM","ERI","ESC","EVV","EWN","FAI","FAY","FCA","FLG","FNT","FOD","FSM","FWA","GCC","GCK","GFK","GGG","GJT","GNV","GPT","GRB","GRI","GRK","GST","GTF","GTR","GUC","GUM","HDN","HGR","HHH","HIB","HLN","HOB","HRL","HTS","HYA","HYS","IAG","IDA","IMT","INL","ISP","ITH","JLN","JMS","JNU","JST","KTN","LAN","LAR","LAW","LBE","LBF","LBL","LCH","LCK","LFT","LNK","LRD","LSE","LWS","MBS","MCW","MEI","MFE","MFR","MGM","MGW","MHK","MLB","MLI","MLU","MOB","MOT","MQT","MRY","MSO","MTJ","MVY","OAJ","OME","ORH","OTH","OTZ","OWB","PAE","PBG","PGV","PHF","PIA","PIB","PIH","PLN","PPG","PQI","PRC","PSE","PSG","PSM","PUB","PVU","RAP","RDD","RFD","RHI","RIW","RKS","ROA","ROW","RST","SAF","SCC","SCE","SCK","SGU","SHR","SHV","SIT","SJT","SLN","SMX","SPI","SPN","SPS","STC","STS","STX","SUN","SUX","SWF","SWO","TOL","TRI","TTN","TVC","TWF","TXK","TYR","USA","VCT","VEL","VLD","WRG","WYS","XWA","YAK","YUM"],"fallback":-0.05659210738078439},"Dest":{"weights":{"ABE":-0.17760800159872198,"ABI":-0.17760800159872198,"ABQ":-0.024788180586024656,"ABR":-0.17760800159872198,"ABY":-0.17760800159872198,"ACK":-0.17760800159872198,"ACT":-0.17760800159872198,"ACV":-0.17760800159872198,"ACY":-0.17760800159872198,"ADK":-0.17760800159872198,"ADQ":-0.17760800159872198,"AEX":-0.17760800159872198,"AGS":-0.17760800159872198,"AKN":-0.17760800159872198,"ALB":-0.020114281650664506,"ALO":-0.17760800159872198,"ALW":-0.17760800159872198,"AMA":-0.27175973587996355,"ANC":-0.08627611332292257,"APN":-0.17760800159872198,"ASE":0.452936042538724,"ATL":0.0,"ATW":0.07371214428179888,"AUS":0.12575898101141036,"AVL":0.044616545249959894,"AVP":-0.17760800159872198,"AZA":-0.23800011622438919,"AZO":-0.17760800159872198,"BDL":0.03421853282239596,"BET":-0.17760800159872198,"BFF":-0.17760800159872198,"BFL":-0.17760800159872198,"BGM":-0.17760800159872198,"BGR":-0.17760800159872198,"BHM":-0.04454786691042597,"BIH":-0.17760800159872198,"BIL":-0.17760800159872198,"BIS":-0.17760800159872198,"BJI":-0.17760800159872198,"BLI":-0.17760800159872198,"BLV":-0.17760800159872198,"BMI":-0.17760800159872198,"BNA":-0.12778116977337095,"BOI":-0.05898224290613748,"BOS":0.15891936744036392,"BPT":-0.17760800159872198,"BQK":-0.17760800159872198,"BQN":-0.17760800159872198,"BRD":-0.17760800159872198,"BRO":-0.17760800159872198,"BRW":-0.17760800159872198,"BTM":-0.17760800159872198,"BTR":-0.17760800159872198,"BTV":-0.05562757619431273,"BUF":0.05500191704513761,"BUR":-0.001870975371906499,"BWI":-0.08175420526715649,"BZN":-0.09470137890029029,"CAE":-0.061641960217587756,"CAK":-0.17760800159872198,"CDC":-0.17760800159872198,"CDV":-0.17760800159872198,"CHA":-0.19096458825857365,"CHO":-0.17760800159872198,"CHS":-0.0020799286663096632,"CID":0.007359029222634174,"CIU":-0.17760800159872198,"CKB":-0.17760800159872198,"CLE":0.006785128382403068,"CLL":-0.17760800159872198,"CLT":0.12831046780615832,"CMH":-0.03750854189478478,"CMI":-0.17760800159872198,"CMX":-0.17760800159872198,"CNY":-0.17760800159872198,"COD":-0.17760800159872198,"COS":-0.11463147688583546,"COU":-0.17760800159872198,"CPR":-0.17760800159872198,"CRP":-0.17760800159872198,"CRW":-0.17760800159872198,"CSG":-0.17760800159872198,"CVG":0.036247698504908055,"CWA":-0.17760800159872198,"CYS":-0.17760800159872198,"DAB":-0.17760800159872198,"DAL":-0.05644677861567714,"DAY":-0.22781941756487972,"DCA":0.028282666527956125,"DDC":-0.17760800159872198,"DEC":-0.17760800159872198,"DEN":0.0756554855571926,"DFW":0.2610255153158728,"DHN":-0.17760800159872198,"DIK":-0.17760800159872198,"DLG":-0.17760800159872198,"DLH":-0.17760800159872198,"DRO":-0.17760800159872198,"DRT":-0.17760800159872198,"DSM":0.07793795215100949,"DTW":-0.047464606482078356,"DVL":-0.17760800159872198,"EAR":-0.17760800159872198,"EAU":-0.17760800159872198,"ECP":-0.039106993728525975,"EGE":-0.17760800159872198,"EKO":-0.17760800159872198,"ELM":-0.17760800159872198,"ELP":-0.13176976823419195,"ERI":-0.17760800159872198,"ESC":-0.17760800159872198,"EUG":-0.06205253371091801,"EVV":-0.17760800159872198,"EWN":-0.17760800159872198,"EWR":0.27054610488411873,"EYW":0.016780213495404078,"FAI":-0.17760800159872198,"FAR":-0.11197015437826248,"FAT":0.015884815386323626,"FAY":-0.17760800159872198,"FCA":-0.17760800159872198,"FLG":-0.17760800159872198,"FLL":0.2522117793654841,"FNT":-0.17760800159872198,"FOD":-0.17760800159872198,"FSD":-0.24644764530714633,"FSM":-0.17760800159872198,"FWA":-0.17760800159872198,"GCC":-0.17760800159872198,"GCK":-0.17760800159872198,"GEG":0.07898555445455419,"GFK":-0.17760800159872198,"GGG":-0.17760800159872198,"GJT":-0.17760800159872198,"GNV":-0.17760800159872198,"GPT":-0.17760800159872198,"GRB":-0.17760800159872198,"GRI":-0.17760800159872198,"GRK":-0.17760800159872198,"GRR":0.0927562527864145,"GSO":-0.17986295824678314,"GSP":-0.11522436599381818,"GST":-0.17760800159872198,"GTF":-0.17760800159872198,"GTR":-0.17760800159872198,"GUC":-0.17760800159872198,"GUM":-0.17760800159872198,"HDN":-0.17760800159872198,"HGR":-0.17760800159872198,"HHH":-0.17760800159872198,"HIB":-0.17760800159872198,"HLN":-0.17760800159872198,"HNL":0.26127305512424676,"HOB":-0.17760800159872198,"HOU":-0.04416373933824655,"HPN":0.06605844392908067,"HRL":-0.17760800159872198,"HSV":-0.14138958818930228,"HTS":-0.17760800159872198,"HYA":-0.17760800159872198,"HYS":-0.17760800159872198,"IAD":-0.004017466241425225,"IAG":-0.17760800159872198,"IAH":0.1764715206896377,"ICT":-0.10667718609933198,"IDA":-0.17760800159872198,"ILM":-0.10038979160443269,"IMT":-0.17760800159872198,"IND":-0.0016430454924536394,"INL":-0.17760800159872198,"ISP":-0.17760800159872198,"ITH":-0.17760800159872198,"ITO":0.006256935429183547,"JAC":-0.018228681886554982,"JAN":-0.2852974315609972,"JAX":0.11988372163568274,"JFK":0.2162240143616553,"JLN":-0.17760800159872198,"JMS":-0.17760800159872198,"JNU":-0.17760800159872198,"JST":-0.17760800159872198,"KOA":0.15747853112891025,"KTN":-0.17760800159872198,"LAN":-0.17760800159872198,"LAR":-0.17760800159872198,"LAS":0.18345583191344583,"LAW":-0.17760800159872198,"LAX":0.02048690042185333,"LBB":-0.12008929231206726,"LBE":-0.17760800159872198,"LBF":-0.17760800159872198,"LBL":-0.17760800159872198,"LCH":-0.17760800159872198,"LCK":-0.17760800159872198,"LEX":-0.25821979783237653,"LFT":-0.17760800159872198,"LGA":0.09199672481250692,"LGB":-0.12752378822024538,"LIH":0.06940151914357155,"LIT":-0.020276052965911086,"LNK":-0.17760800159872198,"LRD":-0.17760800159872198,"LSE":-0.17760800159872198,"LWS":-0.17760800159872198,"MAF":-0.16235261373034793,"MBS":-0.17760800159872198,"MCI":-0.003906193373942477,"MCO":0.16204497638660173,"MCW":-0.17760800159872198,"MDT":-0.18788566838233783,"MDW":-0.13190569448395847,"MEI":-0.17760800159872198,"MEM":-0.053231318163275296,"MFE":-0.17760800159872198,"MFR":-0.17760800159872198,"MGM":-0.17760800159872198,"MGW":-0.17760800159872198,"MHK":-0.17760800159872198,"MHT":-0.06642684681055563,"MIA":0.21545900147485103,"MKE":-0.026031494484816457,"MLB":-0.17760800159872198,"MLI":-0.17760800159872198,"MLU":-0.17760800159872198,"MOB":-0.17760800159872198,"MOT":-0.17760800159872198,"MQT":-0.17760800159872198,"MRY":-0.17760800159872198,"MSN":0.13544754500542397,"MSO":-0.17760800159872198,"MSP":-0.04921128243453571,"MSY":0.06934069812825745,"MTJ":-0.17760800159872198,"MVY":-0.17760800159872198,"MYR":-0.09720525500771844,"OAJ":-0.17760800159872198,"OAK":-0.05272429626390847,"OGG":-0.05313819561068101,"OKC":-0.03732364313211199,"OMA":-0.07442589336981528,"OME":-0.17760800159872198,"ONT":0.003835486137963358,"ORD":0.1807827881211685,"ORF":0.06531169676512089,"ORH":-0.17760800159872198,"OTH":-0.17760800159872198,"OTZ":-0.17760800159872198,"OWB":-0.17760800159872198,"PAE":-0.17760800159872198,"PBG":-0.17760800159872198,"PBI":0.2571496801573804,"PDX":-0.08498430984760413,"PGD":0.08159673185486677,"PGV":-0.17760800159872198,"PHL":0.07792595602378992,"PHX":-0.05850750246658762,"PIA":-0.17760800159872198,"PIB":-0.17760800159872198,"PIE":-0.08882373082107425,"PIH":-0.17760800159872198,"PIT":-0.05539817835025716,"PLN":-0.17760800159872198,"PNS":0.012197958952130564,"PPG":-0.17760800159872198,"PQI":-0.17760800159872198,"PRC":-0.17760800159872198,"PSC":-0.0716264752289802,"PSE":-0.17760800159872198,"PSG":-0.17760800159872198,"PSM":-0.17760800159872198,"PSP":-0.050026982529157736,"PUB":-0.17760800159872198,"PVD":-0.08087321426497564,"PVU":-0.17760800159872198,"PWM":0.006428543084801964,"RAP":-0.17760800159872198,"RDD":-0.17760800159872198,"RDM":-0.34859520411418143,"RDU":0.048687429343305055,"RFD":-0.17760800159872198,"RHI":-0.17760800159872198,"RIC":0.06670197719961835,"RIW":-0.17760800159872198,"RKS":-0.17760800159872198,"RNO":-0.055021094063729986,"ROA":-0.17760800159872198,"ROC":0.06452969122748359,"ROW":-0.17760800159872198,"RST":-0.17760800159872198,"RSW":0.09498271449317042,"SAF":-0.17760800159872198,"SAN":0.20513249544517326,"SAT":0.0566455384851965,"SAV":-0.008655967854932424,"SBA":-0.10558655731203417,"SBN":-0.03396760894208019,"SBP":0.12536359878878406,"SCC":-0.17760800159872198,"SCE":-0.17760800159872198,"SCK":-0.17760800159872198,"SDF":-0.1123032979820772,"SEA":-0.03989274131961987,"SFB":0.22424301313653222,"SFO":0.4944786490362158,"SGF":-0.07690118232446917,"SGU":-0.17760800159872198,"SHR":-0.17760800159872198,"SHV":-0.17760800159872198,"SIT":-0.17760800159872198,"SJC":-0.09592941493143634,"SJT":-0.17760800159872198,"SJU":0.18469918303073596,"SLC":-0.2237858509526721,"SLN":-0.17760800159872198,"SMF":-0.07356500349682246,"SMX":-0.17760800159872198,"SNA":-0.1934268142640088,"SPI":-0.17760800159872198,"SPN":-0.17760800159872198,"SPS":-0.17760800159872198,"SRQ":0.04853280612447529,"STC":-0.17760800159872198,"STL":-0.07759527251307376,"STS":-0.17760800159872198,"STT":-0.17760800159872198,"STX":-0.17760800159872198,"SUN":-0.17760800159872198,"SUX":-0.17760800159872198,"SWF":-0.17760800159872198,"SWO":-0.17760800159872198,"SYR":-0.017174241736865853,"TLH":-0.31001290053340536,"TOL":-0.17760800159872198,"TPA":0.09821271993984669,"TRI":-0.17760800159872198,"TTN":-0.17760800159872198,"TUL":0.0031397861111627343,"TUS":-0.05772876798799083,"TVC":-0.17760800159872198,"TWF":-0.17760800159872198,"TXK":-0.17760800159872198,"TYR":-0.17760800159872198,"TYS":-0.06427472805561897,"USA":-0.17760800159872198,"VCT":-0.17760800159872198,"VEL":-0.17760800159872198,"VLD":-0.17760800159872198,"VPS":-0.11200515470448225,"WRG":-0.17760800159872198,"WYS":-0.17760800159872198,"XNA":-0.20224670222244362,"XWA":-0.17760800159872198,"YAK":-0.17760800159872198,"YUM":-0.17760800159872198},"infrequent":["ABE","ABI","ABR","ABY","ACK","ACT","ACV","ACY","ADK","ADQ","AEX","AGS","AKN","ALO","ALW","APN","AVP","AZO","BET","BFF","BFL","BGM","BGR","BIH","BIL","BIS","BJI","BLI","BLV","BMI","BPT","BQK","BQN","BRD","BRO","BRW","BTM","BTR","CAK","CDC","CDV","CHO","CIU","CKB","CLL","CMI","CMX","CNY","COD","COU","CPR","CRP","CRW","CSG","CWA","CYS","DAB","DDC","DEC","DHN","DIK","DLG","DLH","DRO","DRT","DVL","EAR","EAU","EGE","EKO","ELM","ERI","ESC","EVV","EWN","FAI","FAY","FCA","FLG","FNT","FOD","FSM","FWA","GCC","GCK","GFK","GGG","GJT","GNV","GPT","GRB","GRI","GRK","GST","GTF","GTR","GUC","GUM","HDN","HGR","HHH","HIB","HLN","HOB","HRL","HTS","HYA","HYS","IAG","IDA","IMT","INL","ISP","ITH","JLN","JMS","JNU","JST","KTN","LAN","LAR","LAW","LBE","LBF","LBL","LCH","LCK","LFT","LNK","LRD","LSE","LWS","MBS","MCW","MEI","MFE","MFR","MGM","MGW","MHK","MLB","MLI","MLU","MOB","MOT","MQT","MRY","MSO","MTJ","MVY","OAJ","OME","ORH","OTH","OTZ","OWB","PAE","PBG","PGV","PIA","PIB","PIH","PLN","PPG","PQI","PRC","PSE","PSG","PSM","PUB","PVU","RAP","RDD","RFD","RHI","RIW","RKS","ROA","ROW","RST","SAF","SCC","SCE","SCK","SGU","SHR","SHV","SIT","SJT","SLN","SMX","SPI","SPN","SPS","STC","STS","STT","STX","SUN","SUX","SWF","SWO","TOL","TRI","TTN","TVC","TWF","TXK","TYR","USA","VCT","VEL","VLD","WRG","WYS","XWA","YAK","YUM"],"fallback":-0.17760800159872198},"Month":{"weights":{"1":0.5637971146751253,"10":0.0,"11":-0.0486368434233211,"12":0.283142339321156,"2":0.1874278090096469,"3":0.5055968848969875,"4":0.44268187535032877,"5":0.5163975674104454,"6":0.7321823683879636,"7":0.8864590768189308,"8":0.5450622463845628,"9":0.17822731395006222},"infrequent":[],"fallback":0.0},"DayOfWeek":{"weights":{"1":0.0,"2":-0.1682189128188397,"3":-0.09187719000006248,"4":0.09969464027646707,"5":0.17075467734141545,"6":-0.0008805213133909438,"7":0.12794647966812536},"infrequent":[],"fallback":0.0},"DepHour":{"weights":{"0":0.6676378554919498,"1":0.721119579730793,"10":0.5668970797857248,"11":0.6941650856380291,"12":0.7947478446515587,"13":0.9110054056843588,"14":1.0185825243284186,"15":1.121100965829592,"16":1.200127032289524,"17":1.2692842508099018,"18":1.3141545577953446,"19":1.3176361807351256,"2":0.721119579730793,"20":1.3095982885670554,"21":1.244928204912097,"22":1.2145170679719388,"23":0.9550501346800928,"3":0.721119579730793,"4":0.721119579730793,"5":-0.18192159422116722,"6":0.0,"7":0.2507857391627184,"8":0.3954602626711453,"9":0.48155173862309786},"infrequent":["1","2","3","4"],"fallback":0.721119579730793},"FlightLength":{"weights":{"1-2h":0.0,"2-3h":-0.2329033665732511,"3-4h":-0.23043591984730905,"4-6h":-0.2572520045546635,"6h+":-0.3901636075890859,"<1h":0.14706415576664333},"infrequent":[],"fallback":0.0}}}</script>
+<script>
+"use strict";
+
+const airlineNames = {
+  "9E": "Endeavor Air", AA: "American Airlines", AS: "Alaska Airlines",
+  B6: "JetBlue", DL: "Delta Air Lines", F9: "Frontier Airlines",
+  G4: "Allegiant Air", HA: "Hawaiian Airlines", MQ: "Envoy Air",
+  NK: "Spirit Airlines", OH: "PSA Airlines", OO: "SkyWest Airlines",
+  UA: "United Airlines", WN: "Southwest Airlines", YX: "Republic Airways",
+};
+
+const airportNames = {
+  ATL: "Atlanta", AUS: "Austin", BDL: "Hartford", BNA: "Nashville", BOS: "Boston",
+  BWI: "Baltimore", CLT: "Charlotte", CVG: "Cincinnati", DAL: "Dallas Love Field",
+  DCA: "Washington National", DEN: "Denver", DFW: "Dallas–Fort Worth", DTW: "Detroit",
+  EWR: "Newark", FLL: "Fort Lauderdale", HNL: "Honolulu", HOU: "Houston Hobby",
+  IAD: "Washington Dulles", IAH: "Houston Intercontinental", IND: "Indianapolis",
+  JFK: "New York Kennedy", LAS: "Las Vegas", LAX: "Los Angeles", LGA: "New York LaGuardia",
+  MCI: "Kansas City", MCO: "Orlando", MDW: "Chicago Midway", MEM: "Memphis", MIA: "Miami",
+  MSP: "Minneapolis–St. Paul", MSY: "New Orleans", OAK: "Oakland", ONT: "Ontario, CA",
+  ORD: "Chicago O’Hare", PBI: "West Palm Beach", PDX: "Portland", PHL: "Philadelphia",
+  PHX: "Phoenix", PIT: "Pittsburgh", PVD: "Providence", RDU: "Raleigh–Durham",
+  SAN: "San Diego", SEA: "Seattle", SFO: "San Francisco", SJC: "San Jose",
+  SJU: "San Juan", SLC: "Salt Lake City", SNA: "Orange County", TPA: "Tampa",
+};
+
+const example = {
+  airline: "DL", origin: "LAX", destination: "JFK",
+  date: "2026-12-13", time: "17:30", duration: 325,
+};
+
+function estimate(model, flight) {
+  const departureDate = new Date(flight.date + "T00:00:00Z");
+  const [hour] = flight.time.split(":").map(Number);
+  const band = model.flight_length_starts.findLastIndex(start => flight.duration >= start);
+  const inputs = {
+    Reporting_Airline: flight.airline,
+    Origin: flight.origin,
+    Dest: flight.destination,
+    Month: departureDate.getUTCMonth() + 1,
+    DayOfWeek: departureDate.getUTCDay() || 7,
+    DepHour: hour,
+    FlightLength: model.flight_length_labels[band],
+  };
+
+  const groups = model.predictors;
+  const score = Object.entries(inputs).reduce((total, [name, value]) => {
+    const group = groups[name];
+    const weight = Object.hasOwn(group.weights, value) ? group.weights[value] : group.fallback;
+    return total + weight;
+  }, model.intercept);
+
+  const rareCodes = ["Reporting_Airline", "Origin", "Dest"]
+    .filter(name => groups[name].infrequent.includes(inputs[name]))
+    .map(name => inputs[name]);
+  return { probability: 1 / (1 + Math.exp(-score)), rareCodes };
+}
+
+if (typeof module !== "undefined") module.exports = { estimate };
+
+if (typeof document !== "undefined") {
+  const byId = id => document.getElementById(id);
+  const percent = new Intl.NumberFormat("en-US", {
+    style: "percent", minimumFractionDigits: 1, maximumFractionDigits: 1,
+  });
+  const dateFormat = new Intl.DateTimeFormat("en-US", {
+    weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "UTC",
+  });
+  const timeFormat = new Intl.DateTimeFormat("en-US", {
+    hour: "numeric", minute: "2-digit", timeZone: "UTC",
+  });
+
+  function addOptions(id, levels, names, placeholder) {
+    const field = byId(id);
+    field.replaceChildren(new Option(placeholder, ""));
+    for (const code of Object.keys(levels.weights).sort()) {
+      field.add(new Option(names[code] ? `${code} · ${names[code]}` : code, code));
+    }
+    field.disabled = false;
+  }
+
+  function showEstimate(model, flight, isExample) {
+    const result = estimate(model, flight);
+    const gap = 100 * (result.probability - model.baseline);
+    const displayGap = Math.abs(gap).toFixed(1);
+    const minutes = Math.min(15, Math.ceil(flight.duration / 10));
+    const depDate = new Date(flight.date + "T00:00:00Z");
+    const depTime = new Date(flight.date + "T" + flight.time + ":00Z");
+
+    byId("sample-label").textContent = isExample ? "Example flight" : "Your flight";
+    byId("out-origin").textContent = flight.origin;
+    byId("out-origin-name").textContent = airportNames[flight.origin] || "Origin";
+    byId("out-destination").textContent = flight.destination;
+    byId("out-destination-name").textContent = airportNames[flight.destination] || "Destination";
+    const airline = airlineNames[flight.airline] || flight.airline;
+    byId("flight-summary").textContent =
+      `${airline} · ${dateFormat.format(depDate)} · ${timeFormat.format(depTime)} · ${flight.duration} min`;
+    byId("probability").textContent = percent.format(result.probability);
+    byId("scale-fill").style.width = `${100 * result.probability}%`;
+    byId("compared").textContent = displayGap === "0.0" ? "In line with the training average"
+      : `${displayGap} percentage points ${gap > 0 ? "above" : "below"} the training average`;
+    byId("baseline").textContent = `${percent.format(model.baseline)} of flights in the training sample arrived late.`;
+    byId("cutoff").textContent = `For this flight, an arrival delay of ${minutes} minutes or more counts as late.`;
+    const rare = byId("rare");
+    rare.hidden = result.rareCodes.length === 0;
+    rare.textContent = result.rareCodes.length
+      ? `${result.rareCodes.join(", ")} had limited training data. The model uses a shared estimate for uncommon codes.`
+      : "";
+    byId("result-state").hidden = true;
+    byId("result-body").hidden = false;
+  }
+
+  function useExample(model) {
+    for (const [key, value] of Object.entries(example)) byId(key).value = value;
+    byId("destination").setCustomValidity("");
+    byId("error").hidden = true;
+    showEstimate(model, example, true);
+  }
+
+  async function launch() {
+    try {
+      const model = JSON.parse(byId("embedded-model").textContent);
+      addOptions("airline", model.predictors.Reporting_Airline, airlineNames, "Select an airline");
+      addOptions("origin", model.predictors.Origin, airportNames, "Select an origin");
+      addOptions("destination", model.predictors.Dest, airportNames, "Select a destination");
+      const form = byId("flight-form");
+      form.addEventListener("input", () => {
+        byId("destination").setCustomValidity("");
+        byId("error").hidden = true;
+        byId("sample-label").textContent = "Previous estimate";
+      });
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const flight = Object.fromEntries(Object.keys(example).map(key => [key, byId(key).value]));
+        flight.duration = byId("duration").valueAsNumber;
+        if (flight.origin === flight.destination) {
+          const destination = byId("destination");
+          destination.setCustomValidity("Choose a different destination airport.");
+          destination.reportValidity();
+          const error = byId("error");
+          error.textContent = "Choose a different destination airport.";
+          error.hidden = false;
+          return;
+        }
+        showEstimate(model, flight, false);
+        if (window.matchMedia("(max-width: 760px)").matches) {
+          byId("result-heading").scrollIntoView({ block: "start" });
+        }
+      });
+      byId("example").addEventListener("click", () => useExample(model));
+      byId("example").disabled = false;
+      byId("calculate").disabled = false;
+      useExample(model);
+    } catch (error) {
+      console.error(error);
+      byId("result-state").textContent = "The prediction model couldn’t load. Refresh to try again.";
+      byId("sample-label").hidden = true;
+    }
+  }
+
+  launch();
+}
+
+</script>
+</body>
+</html>

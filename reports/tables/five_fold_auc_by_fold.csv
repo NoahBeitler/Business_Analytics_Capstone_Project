@@ -1,0 +1,121 @@
+late_rule,model,predictors,fold,training_flights,validation_flights,roc_auc
+project_10_percent,1,Reporting_Airline,1,1096692,274173,0.55876310
+project_10_percent,2,Origin,1,1096692,274173,0.55041203
+project_10_percent,3,Dest,1,1096692,274173,0.54546499
+project_10_percent,4,Month,1,1096692,274173,0.57519639
+project_10_percent,5,DayOfWeek,1,1096692,274173,0.53181504
+project_10_percent,6,DepHour,1,1096692,274173,0.61851842
+project_10_percent,7,FlightLength,1,1096692,274173,0.54058250
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,1,1096692,274173,0.67221041
+fixed_15_minutes,1,Reporting_Airline,1,1096692,274173,0.56375189
+fixed_15_minutes,2,Origin,1,1096692,274173,0.55425773
+fixed_15_minutes,3,Dest,1,1096692,274173,0.54308864
+fixed_15_minutes,4,Month,1,1096692,274173,0.57602689
+fixed_15_minutes,5,DayOfWeek,1,1096692,274173,0.52971202
+fixed_15_minutes,6,DepHour,1,1096692,274173,0.61515827
+fixed_15_minutes,7,FlightLength,1,1096692,274173,0.52316024
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,1,1096692,274173,0.66448766
+15_minutes_or_10_percent,1,Reporting_Airline,1,1096692,274173,0.55941097
+15_minutes_or_10_percent,2,Origin,1,1096692,274173,0.54633008
+15_minutes_or_10_percent,3,Dest,1,1096692,274173,0.54093981
+15_minutes_or_10_percent,4,Month,1,1096692,274173,0.57311221
+15_minutes_or_10_percent,5,DayOfWeek,1,1096692,274173,0.53134195
+15_minutes_or_10_percent,6,DepHour,1,1096692,274173,0.61496778
+15_minutes_or_10_percent,7,FlightLength,1,1096692,274173,0.51709525
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,1,1096692,274173,0.66225901
+project_10_percent,1,Reporting_Airline,2,1096692,274173,0.55660127
+project_10_percent,2,Origin,2,1096692,274173,0.55038140
+project_10_percent,3,Dest,2,1096692,274173,0.54426384
+project_10_percent,4,Month,2,1096692,274173,0.57512049
+project_10_percent,5,DayOfWeek,2,1096692,274173,0.52804421
+project_10_percent,6,DepHour,2,1096692,274173,0.62258590
+project_10_percent,7,FlightLength,2,1096692,274173,0.54162748
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,2,1096692,274173,0.67443322
+fixed_15_minutes,1,Reporting_Airline,2,1096692,274173,0.56297344
+fixed_15_minutes,2,Origin,2,1096692,274173,0.55516253
+fixed_15_minutes,3,Dest,2,1096692,274173,0.54310020
+fixed_15_minutes,4,Month,2,1096692,274173,0.57606115
+fixed_15_minutes,5,DayOfWeek,2,1096692,274173,0.52678900
+fixed_15_minutes,6,DepHour,2,1096692,274173,0.62077464
+fixed_15_minutes,7,FlightLength,2,1096692,274173,0.52070970
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,2,1096692,274173,0.66794065
+15_minutes_or_10_percent,1,Reporting_Airline,2,1096692,274173,0.55755558
+15_minutes_or_10_percent,2,Origin,2,1096692,274173,0.54707110
+15_minutes_or_10_percent,3,Dest,2,1096692,274173,0.54131493
+15_minutes_or_10_percent,4,Month,2,1096692,274173,0.57289734
+15_minutes_or_10_percent,5,DayOfWeek,2,1096692,274173,0.52786515
+15_minutes_or_10_percent,6,DepHour,2,1096692,274173,0.61937632
+15_minutes_or_10_percent,7,FlightLength,2,1096692,274173,0.51844582
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,2,1096692,274173,0.66511863
+project_10_percent,1,Reporting_Airline,3,1096692,274173,0.55590497
+project_10_percent,2,Origin,3,1096692,274173,0.54899646
+project_10_percent,3,Dest,3,1096692,274173,0.54144940
+project_10_percent,4,Month,3,1096692,274173,0.57431561
+project_10_percent,5,DayOfWeek,3,1096692,274173,0.53340190
+project_10_percent,6,DepHour,3,1096692,274173,0.61854877
+project_10_percent,7,FlightLength,3,1096692,274173,0.54027754
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,3,1096692,274173,0.67065935
+fixed_15_minutes,1,Reporting_Airline,3,1096692,274173,0.56137732
+fixed_15_minutes,2,Origin,3,1096692,274173,0.55370732
+fixed_15_minutes,3,Dest,3,1096692,274173,0.54339774
+fixed_15_minutes,4,Month,3,1096692,274173,0.57567901
+fixed_15_minutes,5,DayOfWeek,3,1096692,274173,0.53288341
+fixed_15_minutes,6,DepHour,3,1096692,274173,0.61616679
+fixed_15_minutes,7,FlightLength,3,1096692,274173,0.52167279
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,3,1096692,274173,0.66467127
+15_minutes_or_10_percent,1,Reporting_Airline,3,1096692,274173,0.55744548
+15_minutes_or_10_percent,2,Origin,3,1096692,274173,0.54632194
+15_minutes_or_10_percent,3,Dest,3,1096692,274173,0.54024317
+15_minutes_or_10_percent,4,Month,3,1096692,274173,0.57211954
+15_minutes_or_10_percent,5,DayOfWeek,3,1096692,274173,0.53288774
+15_minutes_or_10_percent,6,DepHour,3,1096692,274173,0.61500990
+15_minutes_or_10_percent,7,FlightLength,3,1096692,274173,0.51649568
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,3,1096692,274173,0.66172066
+project_10_percent,1,Reporting_Airline,4,1096692,274173,0.55761287
+project_10_percent,2,Origin,4,1096692,274173,0.54830694
+project_10_percent,3,Dest,4,1096692,274173,0.54233229
+project_10_percent,4,Month,4,1096692,274173,0.57545180
+project_10_percent,5,DayOfWeek,4,1096692,274173,0.53191617
+project_10_percent,6,DepHour,4,1096692,274173,0.61861722
+project_10_percent,7,FlightLength,4,1096692,274173,0.54154118
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,4,1096692,274173,0.67246513
+fixed_15_minutes,1,Reporting_Airline,4,1096692,274173,0.56350840
+fixed_15_minutes,2,Origin,4,1096692,274173,0.55273217
+fixed_15_minutes,3,Dest,4,1096692,274173,0.54330452
+fixed_15_minutes,4,Month,4,1096692,274173,0.57607331
+fixed_15_minutes,5,DayOfWeek,4,1096692,274173,0.52994201
+fixed_15_minutes,6,DepHour,4,1096692,274173,0.61573526
+fixed_15_minutes,7,FlightLength,4,1096692,274173,0.52150425
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,4,1096692,274173,0.66505765
+15_minutes_or_10_percent,1,Reporting_Airline,4,1096692,274173,0.55928086
+15_minutes_or_10_percent,2,Origin,4,1096692,274173,0.54514010
+15_minutes_or_10_percent,3,Dest,4,1096692,274173,0.54134458
+15_minutes_or_10_percent,4,Month,4,1096692,274173,0.57343073
+15_minutes_or_10_percent,5,DayOfWeek,4,1096692,274173,0.53122975
+15_minutes_or_10_percent,6,DepHour,4,1096692,274173,0.61475605
+15_minutes_or_10_percent,7,FlightLength,4,1096692,274173,0.51794410
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,4,1096692,274173,0.66275949
+project_10_percent,1,Reporting_Airline,5,1096692,274173,0.55881015
+project_10_percent,2,Origin,5,1096692,274173,0.54695712
+project_10_percent,3,Dest,5,1096692,274173,0.54205855
+project_10_percent,4,Month,5,1096692,274173,0.57325837
+project_10_percent,5,DayOfWeek,5,1096692,274173,0.53163982
+project_10_percent,6,DepHour,5,1096692,274173,0.61999260
+project_10_percent,7,FlightLength,5,1096692,274173,0.54386988
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,1096692,274173,0.67199708
+fixed_15_minutes,1,Reporting_Airline,5,1096692,274173,0.56442768
+fixed_15_minutes,2,Origin,5,1096692,274173,0.55293305
+fixed_15_minutes,3,Dest,5,1096692,274173,0.54014167
+fixed_15_minutes,4,Month,5,1096692,274173,0.57352483
+fixed_15_minutes,5,DayOfWeek,5,1096692,274173,0.53034508
+fixed_15_minutes,6,DepHour,5,1096692,274173,0.61728889
+fixed_15_minutes,7,FlightLength,5,1096692,274173,0.51879868
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,1096692,274173,0.66397351
+15_minutes_or_10_percent,1,Reporting_Airline,5,1096692,274173,0.55942152
+15_minutes_or_10_percent,2,Origin,5,1096692,274173,0.54472041
+15_minutes_or_10_percent,3,Dest,5,1096692,274173,0.53809952
+15_minutes_or_10_percent,4,Month,5,1096692,274173,0.57074235
+15_minutes_or_10_percent,5,DayOfWeek,5,1096692,274173,0.53099864
+15_minutes_or_10_percent,6,DepHour,5,1096692,274173,0.61600899
+15_minutes_or_10_percent,7,FlightLength,5,1096692,274173,0.51986198
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,1096692,274173,0.66163146

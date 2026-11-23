@@ -1,0 +1,25 @@
+late_rule,model,predictors,folds,mean_roc_auc,sd_roc_auc
+15_minutes_or_10_percent,1,Reporting_Airline,5,0.55862288,0.00102680
+15_minutes_or_10_percent,2,Origin,5,0.54591672,0.00096203
+15_minutes_or_10_percent,3,Dest,5,0.54038840,0.00135433
+15_minutes_or_10_percent,4,Month,5,0.57246043,0.00107531
+15_minutes_or_10_percent,5,DayOfWeek,5,0.53086465,0.00183500
+15_minutes_or_10_percent,6,DepHour,5,0.61602381,0.00193585
+15_minutes_or_10_percent,7,FlightLength,5,0.51796857,0.00129860
+15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.66269785,0.00142729
+fixed_15_minutes,1,Reporting_Airline,5,0.56320775,0.00114892
+fixed_15_minutes,2,Origin,5,0.55375856,0.00099472
+fixed_15_minutes,3,Dest,5,0.54260655,0.00138428
+fixed_15_minutes,4,Month,5,0.57547304,0.00110124
+fixed_15_minutes,5,DayOfWeek,5,0.52993430,0.00216843
+fixed_15_minutes,6,DepHour,5,0.61702477,0.00223686
+fixed_15_minutes,7,FlightLength,5,0.52116913,0.00159379
+fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.66522615,0.00156679
+project_10_percent,1,Reporting_Airline,5,0.55753847,0.00129123
+project_10_percent,2,Origin,5,0.54901079,0.00146247
+project_10_percent,3,Dest,5,0.54311381,0.00168413
+project_10_percent,4,Month,5,0.57466853,0.00089576
+project_10_percent,5,DayOfWeek,5,0.53136343,0.00198485
+project_10_percent,6,DepHour,5,0.61965258,0.00175333
+project_10_percent,7,FlightLength,5,0.54157972,0.00140878
+project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.67235304,0.00135604
