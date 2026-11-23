@@ -15,7 +15,7 @@
 2. **A time-fair definition of "late".** A flight is late if it arrives 10%+ of its scheduled flight time late, at least 10 minutes, or 45+ minutes late on a flight of 7+ hours. The share and the minimum were chosen by a test of 19 candidate rules.
 3. **Exploratory analysis** (`notebooks/03_eda.ipynb`) of the late rate by every candidate predictor, which chose the predictors: departure hour added, Distance dropped, flight time entered in bands.
 4. **Delay causes** (`notebooks/04_delay_causes.ipynb`): 76% of delay minutes start inside the airline system.
-5. **Models 1–8:** one logistic regression per predictor and all 7 combined, with full statistical output.
+5. **Models 1–8:** one logistic regression per predictor and all 7 combined, with full statistical output, plus a **5-fold cross-validation** of all eight on 2023–2024.
 6. **Model improvement tests:** every subset of the predictors (127 models), predictor associations, airport busyness, route history, 20 interactions, and a tree-based comparison model.
 7. **Final model,** tested once on 2025 against a baseline, saved for the dashboard's delay-risk page.
 8. **Reproducible workflow:** every step is a script plus a group notebook with its outputs on GitHub; 59 automated tests check the data rules, the late rule, the regressions (against `statsmodels`) and the model steps.
@@ -104,6 +104,26 @@ Baseline (2023 late rate for every 2024 flight): AUC 0.500, Brier 0.1659.
 
 - Departure hour alone explains more than any other predictor (R² 0.028), and model 8 has more than twice its fit (R² 0.064) and the lowest AIC and BIC.
 - **Departure hour test:** model 8 against model 8 without departure hour: LR χ² = 18,843 on 20 df (p < 0.001), 2024 AUC 0.605 → 0.657.
+
+### Step 1b: 5-fold cross-validation of models 1–8 (2023–2024, 1,370,865 flights)
+
+Each model fitted 5 times on 4/5 of the flights (1,096,692) and scored on the other 1/5 (274,173); every flight validated once. 2025 not used.
+
+| Model | Predictor(s) | Random folds: AUC mean ± sd | Time blocks: AUC mean ± sd | Random folds: Brier |
+|---|---|---|---|---|
+| 1 | Airline | 0.558 ± 0.001 | 0.555 ± 0.012 | 0.1640 |
+| 2 | Origin | 0.549 ± 0.001 | 0.543 ± 0.009 | 0.1643 |
+| 3 | Destination | 0.543 ± 0.001 | 0.539 ± 0.008 | 0.1645 |
+| 4 | Month | 0.575 ± 0.002 | 0.530 ± 0.036 | 0.1633 |
+| 5 | Day of week | 0.531 ± 0.001 | 0.531 ± 0.016 | 0.1648 |
+| 6 | Departure hour | 0.620 ± 0.001 | 0.618 ± 0.024 | 0.1604 |
+| 7 | Flight length | 0.542 ± 0.002 | 0.542 ± 0.011 | 0.1643 |
+| **8** | **All 7** | **0.672 ± 0.002** | **0.650 ± 0.024** | **0.1545** |
+
+- **Random (stratified) folds, the standard 5-fold:** the scores barely move between folds (sd ≤ 0.002), and model 8 beats every single-predictor model in all 5 folds, so the ranking of the models is not luck.
+- **Time blocks** (5 consecutive periods of about 5 months): model 8 beats every single-predictor model in all 5 folds too, but its AUC ranges from 0.625 (January–June 2023) to 0.686 (June–October 2023). Month alone drops to 0.530, because the months in a held-out block are seen only from the other year.
+- **Random folds are optimistic for future flights:** 0.672 on random folds, 0.657 on 2024 when fitted on 2023, and 0.653 on the 2025 test. Flights in the same fold share days, weather and outages, so a random split partly tests on the period it learned from. This is why the model choices use the time split and the final number is the one test on 2025.
+- An independent 5-fold run by Kobi (`src/models/cross_validate.py`, `reports/tables/five_fold_auc_summary.csv`) gives the same result for model 8 under the project's late rule: AUC 0.672 ± 0.001.
 
 ### Step 2: which predictors matter, and do they overlap?
 
