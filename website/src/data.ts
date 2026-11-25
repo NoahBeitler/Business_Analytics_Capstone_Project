@@ -1,0 +1,100 @@
+// Loading and adding up the counts. Same definitions as summarise() in src/analysis/dashboard_tables.py.
+
+export type Counts = { scheduled: number; cancelled: number; completed: number; late: number };
+export type RouteRow = [origin: number, dest: number, year: number, airline: number,
+  scheduled: number, cancelled: number, completed: number, late: number];
+type DetailRow = [key: number, year: number, airline: number,
+  scheduled: number, cancelled: number, completed: number, late: number];
+
+export type Site = {
+  lateMinutes: number; lateShare: number; minFlights: number;
+  years: number[]; airlines: string[]; airports: [code: string, city: string, state: string][];
+  rows: RouteRow[];
+};
+export type OriginData = { hours: Record<string, DetailRow[]>; months: Record<string, DetailRow[]> };
+export type Filters = { years: number[]; airline: string };   // airline "" = all
+export type Route = Counts & { from: string; to: string };
+
+export const MIN_BAR = 30;   // fewer arrivals than this is too few to draw a bar
+
+export const AIRLINES: Record<string, string> = {
+  "9E": "Endeavor Air", AA: "American Airlines", AS: "Alaska Airlines", B6: "JetBlue",
+  DL: "Delta Air Lines", F9: "Frontier Airlines", G4: "Allegiant Air", HA: "Hawaiian Airlines",
+  MQ: "Envoy Air", NK: "Spirit Airlines", OH: "PSA Airlines", OO: "SkyWest Airlines",
+  UA: "United Airlines", WN: "Southwest Airlines", YX: "Republic Airways",
+};
+export const airlineName = (code: string) => AIRLINES[code] ?? code;
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/${path}`);
+  if (!response.ok) throw new Error(`${path}: ${response.status}`);
+  return response.json();
+}
+const cache = new Map<string, Promise<unknown>>();
+function cached<T>(path: string): Promise<T> {
+  if (!cache.has(path)) {
+    cache.set(path, getJson<T>(path).catch((e) => { cache.delete(path); throw e; }));
+  }
+  return cache.get(path) as Promise<T>;
+}
+export const loadSite = () => cached<Site>("routes.json");
+export const loadOrigin = (code: string) => cached<OriginData>(`origin/${code}.json`);
+
+const empty = (): Counts => ({ scheduled: 0, cancelled: 0, completed: 0, late: 0 });
+
+/** Add up every route (and the total) for the chosen years and airline. */
+export function addUpRoutes(site: Site, filters: Filters): { routes: Route[]; total: Counts } {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+  const routes = new Map<number, Route>();
+  const total = empty();
+  for (const [o, d, y, a, scheduled, cancelled, completed, late] of site.rows) {
+    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+    const key = o * 10000 + d;
+    let r = routes.get(key);
+    if (!r) routes.set(key, (r = { from: site.airports[o][0], to: site.airports[d][0], ...empty() }));
+    for (const c of [r, total]) {
+      c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
+    }
+  }
+  return { routes: [...routes.values()], total };
+}
+
+/** Add up one route's hours or months: key -> counts. */
+export function addUpDetail(rows: DetailRow[] | undefined, site: Site, filters: Filters): Map<number, Counts> {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+  const result = new Map<number, Counts>();
+  for (const [key, y, a, scheduled, cancelled, completed, late] of rows ?? []) {
+    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+    let c = result.get(key);
+    if (!c) result.set(key, (c = empty()));
+    c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
+  }
+  return result;
+}
+
+export const lateRate = (c: Counts) => (c.completed ? c.late / c.completed : NaN);
+export const cancelledShare = (c: Counts) => (c.scheduled ? c.cancelled / c.scheduled : NaN);
+
+export const pct = (x: number, digits = 1) => (Number.isFinite(x) ? `${(100 * x).toFixed(digits)}%` : "–");
+export const num = (n: number) => n.toLocaleString("en-US");
+export function points(x: number): string {
+  if (!Number.isFinite(x)) return "–";
+  const text = Math.abs(100 * x).toFixed(1);
+  return text === "0.0" ? "0.0 points" : `${x > 0 ? "+" : "−"}${text} points`;
+}
+export const hourName = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
+export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const lateRule = (s: Site) =>
+  `Late = arrived ${s.lateMinutes}+ minutes late, or ${Math.round(100 * s.lateShare)}%+ of the scheduled flight time late, whichever is lower.`;
+
+/** One scale for share late on every page: light = fewer late, dark = more. */
+export const SCALE = [
+  { upTo: 0.15, color: "#86b6ef", label: "under 15%" },
+  { upTo: 0.2, color: "#5598e7", label: "15–20%" },
+  { upTo: 0.25, color: "#2a78d6", label: "20–25%" },
+  { upTo: 0.3, color: "#1c5cab", label: "25–30%" },
+  { upTo: Infinity, color: "#0d366b", label: "30% or more" },
+];
+export const lateColor = (rate: number) => SCALE.find((s) => rate < s.upTo)!.color;

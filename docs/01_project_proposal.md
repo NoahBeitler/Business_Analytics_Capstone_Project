@@ -23,7 +23,7 @@ U.S. Bureau of Transportation Statistics (BTS), Reporting Carrier On-Time Perfor
 
 ## Deliverables
 
-- A Streamlit dashboard: delay rates by airline, airport, route, time of day, day of week and month; cancellations; delay causes; and a page that estimates a flight's risk of arriving late.
+- A dashboard website: delay rates by airline, airport, route, time of day, day of week and month; cancellations; delay causes; and a page that estimates a flight's risk of arriving late.
 - A logistic regression for the probability that a flight arrives late, with coefficients explained as odds ratios.
 - Written report with code appendix, final presentation, and technical Q&A appendix.
 

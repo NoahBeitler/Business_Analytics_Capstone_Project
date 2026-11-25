@@ -21,7 +21,7 @@ This is the single summary of what we are building, with what data, and how. Who
 
 | # | Deliverable | Where it lives |
 |---|-------------|----------------|
-| 1 | **Streamlit dashboard**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `dashboard/` |
+| 1 | **Dashboard website**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `website/` |
 | 2 | **Binary logistic regression model** predicting `LateArrival` (15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
 | 3 | Written report with code appendix | `reports/final_report.ipynb` |
 | 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
@@ -119,7 +119,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
 | 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.653 on 2025) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
-| 9 | Dashboard: KPI pages and delay-risk page | `dashboard/` | ⏭️ Next |
+| 9 | Dashboard website: KPI pages and delay-risk page | `website/` | In progress (page 1 built; page 5 prototype in `dashboard/`) |
 | 10 | Report and presentation | `reports/` | To do |
 
 Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.
@@ -144,7 +144,8 @@ Business_Analytics_Capstone_Project/
 ├── notebooks/             02 cleaning, 03 EDA, 04 delay causes, 06 modeling
 ├── src/                   reusable code: data/, features/, analysis/, models/
 ├── models/                saved model and metrics
-├── dashboard/             Streamlit app and pages
+├── website/               dashboard website (React)
+├── dashboard/             Streamlit page 5 prototype, kept for reference
 ├── reports/               final report, figures, presentation
 ├── tests/                 pytest tests
 ├── scripts/               run_pipeline.sh

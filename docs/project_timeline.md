@@ -8,7 +8,7 @@
 | 10/21 – 10/26 | Collecting data | Download BTS On-Time data, January 2023 – December 2025 (`src/data/download_bts.py`) | ✅ Done |
 | 10/28 – 11/02 | Cleaning & preparation | Combine, clean, validate, model tables (`src/data/`, `src/features/`) | ✅ Done |
 | 11/04 – 11/16 | Analytics / prediction | EDA, delay causes, models 1–8, extra predictors, tree comparison, final 2025 test | ✅ Done; results write-up next |
-| 11/18 – 11/30 | App / software | Dashboard app (`dashboard/`) using the saved model | To do |
+| 11/18 – 11/30 | App / software | Dashboard website (`website/`) using the saved model | In progress |
 | 12/02 – 12/07 | Dashboards | Finalize dashboard pages and visuals | To do |
 | 12/09 – 12/23 | Report & presentation | `reports/final_report.ipynb`, 15–20 min deck + technical Q&A appendix | To do |
 | TBD | Projects due | In-class presentation | |
