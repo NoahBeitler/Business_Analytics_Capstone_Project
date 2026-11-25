@@ -15,7 +15,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Run `notebooks/06_modeling.ipynb` top to bottom and commit it with its outputs (Noach, Nov 18)
 - [x] Write the modeling results into the new project review (drafted by Noach, Nov 18: `docs/modeling_progress_review.md`; Nadav to review)
 - [x] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations (drafted by Noach, Nov 18; Nadav and Ron to review)
-- [ ] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels
+- [x] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels (first version built in `dashboard/pages/5_delay_risk_predictor.py`, Nov 25)
 - [ ] User-test the dashboard as a travel agent would, with Ron
 - [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections
 - [ ] Write the modeling answers in the technical Q&A appendix
