@@ -26,7 +26,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 - [ ] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks
 - [ ] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks
-- [ ] Design dashboard page 4 (delay and cancellation reasons)
+- [ ] Design dashboard page 4 (delay and cancellation reasons) (a draft is on the website's Delay reasons page for you to review, Nov 30)
 - [ ] Test the dashboard in a clean environment and report bugs
 - [ ] Write the data and cleaning sections of the report and the data answers in the Q&A appendix
 - [ ] Export the report to PDF and check the formatting
@@ -36,8 +36,8 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 - [ ] Rerun `python -m src.models.run` on every flight (or confirm the 10% sample is the final run)
 - [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
-- [ ] Build `dashboard/app.py` and the shared filters, KPI cards and charts
-- [ ] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's
+- [x] Build `dashboard/app.py` and the shared filters, KPI cards and charts (built as the website in `website/` instead: shared year/airline filters, cards and charts, Nadav, Nov 30)
+- [ ] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30: pages 1–3 and 5 done; page 4 is a draft until Kobi's design)
 - [ ] Pin package versions in `requirements.txt`
 - [ ] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections
 - [ ] Give the live dashboard demo in the presentation
@@ -47,8 +47,8 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 - [x] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline controls
 - [ ] Review the EDA charts and findings in `notebooks/03_eda.ipynb` and add to the headline findings
-- [ ] Fill in `data/reference/airports.csv` (code, name, city, state, latitude, longitude) for the maps
-- [ ] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents
+- [x] Fill in `data/reference/airports.csv` (code, name, city, state, latitude, longitude) for the maps
+- [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [ ] Write the findings and recommendations with Nadav
 - [ ] Write the EDA and delay-cause sections of the report
 - [ ] Lead the 15–20 minute presentation and write the speaker notes
