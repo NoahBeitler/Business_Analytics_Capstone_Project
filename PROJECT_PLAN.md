@@ -117,7 +117,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
-| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.653 on 2025) |
+| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.639 on 2025) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
 | 9 | Dashboard website: KPI pages and delay-risk page | `website/` | In progress (page 1 built; page 5 prototype in `dashboard/`) |
 | 10 | Report and presentation | `reports/` | To do |

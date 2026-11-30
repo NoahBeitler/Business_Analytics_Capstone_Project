@@ -206,6 +206,10 @@ def main():
             except FileNotFoundError as missing:
                 print(f"Skipped {sheet}: {missing.filename} not found")
                 continue
+            for c in df.columns[df.dtypes == object]:                 # numbers with gaps, e.g. the baseline column
+                numbers = pd.to_numeric(df[c], errors="coerce")
+                if numbers.notna().sum() == df[c].notna().sum():
+                    df[c] = numbers
             keep = [c for c in df.columns if "p-value" in c]            # tiny p-values must not round to 0
             df = df.round({c: 4 for c in df.select_dtypes("float").columns if c not in keep})
             df.to_csv(OUT / f"table{k}_{file_name}.csv", index=False)

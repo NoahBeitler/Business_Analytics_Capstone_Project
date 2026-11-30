@@ -35,6 +35,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-23 | Noach | Claude Code | Switched the late rule to Kobi's definition (15+ minutes or 10%+ of the scheduled time); kept the earlier proportional rule for the rule search and Kobi's comparison; updated tests, notebooks 03 and 06 and the docs | `src/config.py`, `src/features/build_features.py`, `src/models/`, `tests/`, `notebooks/`, `docs/` |
 | 2026-11-25 | Nadav | Claude Code | Built dashboard page 5 (delay-risk predictor), its history tables and tests | `dashboard/pages/5_delay_risk_predictor.py`, `dashboard/components/risk.py`, `src/data/dashboard_tables.py`, `tests/test_dashboard_risk.py` |
 | 2026-11-25 | Nadav | Claude Code | Built the website and its page 1 (Routes) from Ron's design and tables | `website/` |
+| 2026-11-25 | Noach | Claude Code | Read the rerun under Kobi's late rule and updated the findings, project review, README, methodology and results tables with the new numbers; checked the 5-fold results against Kobi's and his calculator against the final model | `docs/04_findings_and_recs.md`, `docs/modeling_progress_review.md`, `README.md`, `docs/03_methodology.md`, `PROJECT_PLAN.md`, `scripts/make_results_tables.py`, `reports/tables/` |
 
 ## TODO
 
