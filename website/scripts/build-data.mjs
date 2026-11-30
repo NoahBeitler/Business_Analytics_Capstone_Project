@@ -187,6 +187,16 @@ fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
   flown,
 }));
 
+// Page 4: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines, no filters)
+// [month, scheduled, cancelled, share airline, share weather, share air traffic system, share security]
+const cancelYears = csv("reports/tables/delay_causes/data_checks.csv")[0].check.match(/\((.*)\)/)?.[1] ?? "";
+fs.writeFileSync(path.join(out, "cancellations.json"), JSON.stringify({
+  years: cancelYears,
+  months: csv("reports/tables/delay_causes/cancellations_by_month.csv").map((r) => [Number(r.Month),
+    Number(r.scheduled_flights), Number(r.cancelled_flights),
+    ...["Carrier", "Weather", "National Air System", "Security"].map((c) => Number(r[c]))]),
+}));
+
 console.log(`Website data: ${route.length} route rows, ${Object.keys(byOrigin).length} origin files, `
   + `${airportRows.length} airport rows, ${Object.keys(byAirport).length} airport files, `
   + `${time.grid.size} time rows, ${Object.keys(byTimeOrigin).length} time files`);

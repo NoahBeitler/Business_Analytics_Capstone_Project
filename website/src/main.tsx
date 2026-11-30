@@ -6,6 +6,7 @@ import { BrowserRouter, Navigate, NavLink, Route, Routes, useLocation } from "re
 import { lateRule, loadSite, type Filters, type Site } from "./data";
 import { FilterBar } from "./components/FilterBar";
 import { AirportsPage } from "./pages/AirportsPage";
+import { ReasonsPage } from "./pages/ReasonsPage";
 import { RiskPage } from "./pages/RiskPage";
 import { RoutesPage } from "./pages/RoutesPage";
 import { TimePage } from "./pages/TimePage";
@@ -25,7 +26,7 @@ function App() {
       <header className="top">
         <div className="shell top-inner">
           <span className="brand">Flight Delay Guide</span>
-          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink><NavLink to="/airports">Airports</NavLink><NavLink to="/time">Time of day</NavLink><NavLink to="/risk">Delay risk</NavLink></nav>
+          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink><NavLink to="/airports">Airports</NavLink><NavLink to="/time">Time of day</NavLink><NavLink to="/reasons">Delay reasons</NavLink><NavLink to="/risk">Delay risk</NavLink></nav>
         </div>
       </header>
       {site && !onRiskPage && <FilterBar site={site} filters={filters} onChange={setFilters} />}
@@ -37,6 +38,7 @@ function App() {
             <Route path="/routes" element={<><title>Routes · Flight Delay Guide</title><RoutesPage site={site} filters={filters} /></>} />
             <Route path="/airports" element={<><title>Airports · Flight Delay Guide</title><AirportsPage site={site} filters={filters} /></>} />
             <Route path="/time" element={<><title>Time of Day · Flight Delay Guide</title><TimePage site={site} filters={filters} /></>} />
+            <Route path="/reasons" element={<><title>Delay Reasons · Flight Delay Guide</title><ReasonsPage site={site} filters={filters} /></>} />
             <Route path="/risk" element={<><title>Delay Risk · Flight Delay Guide</title><RiskPage site={site} /></>} />
             <Route path="*" element={<Navigate to="/routes" replace />} />
           </Routes>

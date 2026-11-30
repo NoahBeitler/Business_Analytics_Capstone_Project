@@ -2,6 +2,8 @@
 
 **Owner:** Nadav · Built with React, TypeScript and Vite. Pages 1–3 (Routes, Airports, Time of day) follow Ron's `docs/dashboard_design_pages_1_3.md`;
 page 5 (Delay risk) follows the Streamlit prototype `dashboard/pages/5_delay_risk_predictor.py`.
+Page 4 (Delay reasons) is a **draft** for Kobi to review, built from the to-do list in `dashboard/pages/4_delay_reasons.py`;
+its cancellation charts read `reports/tables/delay_causes/cancellations_by_month.csv` (2023–2024, no filters).
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -25,6 +27,6 @@ Page 5 computes the model's chance in the browser from `models/final_model_coeff
 | File | What it does |
 |---|---|
 | `src/data.ts` | Loads the data and adds up counts (same definitions as `summarise()` in `src/analysis/dashboard_tables.py`); the model's prediction |
-| `src/pages/RoutesPage.tsx`, `AirportsPage.tsx`, `TimePage.tsx`, `RiskPage.tsx` | Pages 1, 2, 3 and 5 |
-| `src/components/` | Filter bar, bar chart, line chart, heatmap, rankings, U.S. map, risk-by-hour chart and route table |
+| `src/pages/RoutesPage.tsx`, `AirportsPage.tsx`, `TimePage.tsx`, `ReasonsPage.tsx`, `RiskPage.tsx` | Pages 1–5 |
+| `src/components/` | Filter bar, bar chart, line chart, heatmap, rankings, U.S. map, risk-by-hour chart, cause charts and route table |
 | `vercel.json` | Lets page links work on Vercel (set the project's root directory to `website`) |

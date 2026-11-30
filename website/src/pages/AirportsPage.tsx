@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BarChart } from "../components/BarChart";
+import { CauseChart } from "../components/CauseChart";
 import { Ranking, type RankItem } from "../components/Ranking";
 import { UsMap, type MapPoint } from "../components/UsMap";
 import {
@@ -13,23 +14,6 @@ const DIRECTIONS = [
   { id: "dep", label: "Departing from", verb: "leaving", hour: "scheduled departure hour" },
   { id: "arr", label: "Arriving at", verb: "arriving at", hour: "scheduled arrival hour" },
 ];
-
-function CauseChart({ shares, flights }: { shares: number[]; flights: number }) {
-  if (!flights) return <p className="notice">No flights 15+ minutes late to explain.</p>;
-  const order = CAUSES.map((c, i) => ({ ...c, share: shares[i] })).sort((a, b) => b.share - a.share);
-  const max = Math.max(...order.map((c) => c.share));
-  return (
-    <ol className="causes">
-      {order.map((c) => (
-        <li key={c.name}>
-          <span className="cause-name">{c.name}<small>{c.controllable ? "Airline’s side" : "Outside the airline"}</small></span>
-          <span className="track"><span className={c.controllable ? "fill own" : "fill outside"} style={{ width: `${(100 * c.share) / max}%` }} /></span>
-          <span className="value">{pct(c.share, 0)}</span>
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function AirportsPage({ site, filters }: { site: Site; filters: Filters }) {
   const [params, setParams] = useSearchParams();
@@ -148,7 +132,7 @@ export function AirportsPage({ site, filters }: { site: Site; filters: Filters }
                 <figure className="chart">
                   <figcaption><h3>Why flights were delayed</h3></figcaption>
                   <p className="readout">Share of delay minutes, {num(causes.flights)} flights 15+ min late</p>
-                  <CauseChart shares={causes.shares} flights={causes.flights} />
+                  <CauseChart causes={CAUSES.map(({ color: _, ...c }) => c)} shares={causes.flights ? causes.shares : []} />
                   <p className="how">
                     How to read it: weather and air traffic depend on the airport, not the airline. BTS records causes only
                     for flights 15+ minutes late, so this chart uses that rule instead of ours.

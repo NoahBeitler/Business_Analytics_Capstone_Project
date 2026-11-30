@@ -95,13 +95,40 @@ export function addUpAirports(rows: AirportRow[], site: Site, filters: Filters, 
 }
 
 /** Cause order and plain names (BTS delay causes, src/analysis/delay_causes.py). */
+/** Colors: blues for the airline's side, grays for outside causes (no red/green), the same on every chart. */
 export const CAUSES = [
-  { name: "The airline (crew, maintenance, …)", controllable: true },
-  { name: "Late incoming aircraft", controllable: true },
-  { name: "Air traffic system", controllable: false },
-  { name: "Extreme weather", controllable: false },
-  { name: "Security", controllable: false },
+  { name: "The airline (crew, maintenance, …)", short: "Airline", controllable: true, color: "#0d366b" },
+  { name: "Late incoming aircraft", short: "Late aircraft", controllable: true, color: "#5598e7" },
+  { name: "Air traffic system", short: "Air traffic", controllable: false, color: "#a5b1bd" },
+  { name: "Extreme weather", short: "Weather", controllable: false, color: "#5d6b78" },
+  { name: "Security", short: "Security", controllable: false, color: "#d4dbe2" },
 ];
+/** Cancellation reasons (BTS codes A-D) in cancellations.json order, colored like the matching delay cause. */
+export const CANCEL_REASONS = [CAUSES[0], CAUSES[3], CAUSES[2], CAUSES[4]];
+export type Cancellations = { years: string; months: [month: number, scheduled: number, cancelled: number, ...shares: number[]][] };
+export const loadCancellations = () => cached<Cancellations>("cancellations.json");
+
+export type CauseMinutes = { flights: number; minutes: number[] };
+/** Cause minutes of the flights 15+ minutes late, per key (departure hour, or airline with byAirline). */
+export function addUpCauseMinutes(rows: HourCauseRow[] | undefined, site: Site, filters: Filters, byAirline = false) {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+  const result = new Map<number, CauseMinutes>();
+  for (const [h, y, a, late, ...m] of rows ?? []) {
+    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+    const key = byAirline ? a : h;
+    let c = result.get(key);
+    if (!c) result.set(key, (c = { flights: 0, minutes: CAUSES.map(() => 0) }));
+    c.flights += late;
+    m.forEach((x, i) => (c.minutes[i] += x));
+  }
+  return result;
+}
+export const sumMinutes = (c?: CauseMinutes) => c ? c.minutes.reduce((a, b) => a + b, 0) : 0;
+export const causeShares = (c?: CauseMinutes) => {
+  const total = sumMinutes(c);
+  return CAUSES.map((_, i) => (total ? c!.minutes[i] / total : NaN));
+};
 
 /** Flights 15+ minutes late and each cause's share of their delay minutes. */
 export function addUpCauses(rows: CauseRow[] | undefined, site: Site, filters: Filters) {
