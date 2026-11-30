@@ -1,11 +1,12 @@
 // Turns the project's CSV tables into small JSON files the website loads.
 //   reports/tables/dashboard/*.csv (Ron), data/reference/airports.csv, src/config.py, src/analysis/metrics.py
 //   -> public/data/routes.json          every route, per year and airline (counts)
-//   -> public/data/origin/<CODE>.json   hours and months of the routes leaving one airport
+//   -> public/data/origin/<CODE>.json   hours and months of the routes leaving one airport, and typical minutes
 //   -> public/data/airports.json        every airport, departing and arriving, per year and airline (counts)
 //   -> public/data/airport/<CODE>.json  one airport's hours, months and delay causes
 //   -> public/data/time.json            all airports: departure hour x day of week, delay causes by hour
 //   -> public/data/time/<CODE>.json     the same for flights leaving one airport
+//   -> public/data/model.json           the final model's coefficients (models/final_model_coefficients.csv) for page 5
 // Runs automatically before "npm run dev" and "npm run build".
 
 import fs from "node:fs";
@@ -27,6 +28,13 @@ function csv(file) {
     if (values.length !== names.length) throw new Error(`${file}: bad line: ${line}`);
     return Object.fromEntries(names.map((n, i) => [n, values[i]]));
   });
+}
+
+/** A Python list setting, e.g. FLIGHT_LENGTH_BANDS = [0, 60, 120] -> [0, 60, 120]. */
+function listSetting(file, name) {
+  const match = read(file).match(new RegExp(`^${name}\\s*=\\s*(\\[.*\\])`, "m"));
+  if (!match) throw new Error(`${name} not found in ${file}`);
+  return JSON.parse(match[1].replace(/\(/g, "[").replace(/\)/g, "]"));
 }
 
 function setting(file, name) {
@@ -71,6 +79,11 @@ for (const [key, column, file] of [["hours", "DepHour", "route_hour"], ["months"
     (origin[key][r.Dest] ??= []).push([Number(r[column]), years.indexOf(Number(r.Year)),
       airlineIndex.get(r.Reporting_Airline), ...counts(r)]);
   }
+}
+// typical scheduled minutes per destination and airline (page 5), from src/data/dashboard_tables.py
+for (const r of csv(`${tables}/route_minutes.csv`)) {
+  const origin = (byOrigin[r.Origin] ??= { hours: {}, months: {} });
+  ((origin.minutes ??= {})[r.Dest] ??= {})[r.Reporting_Airline] = Number(r.minutes);
 }
 for (const [code, data] of Object.entries(byOrigin)) {
   fs.writeFileSync(path.join(out, "origin", `${code}.json`), JSON.stringify(data));
@@ -131,6 +144,48 @@ fs.writeFileSync(path.join(out, "time.json"), JSON.stringify({
 for (const [code, data] of Object.entries(byTimeOrigin)) {
   fs.writeFileSync(path.join(out, "time", `${code}.json`), JSON.stringify(data));
 }
+
+// Page 5: the final logistic regression (src/models/logit.py). Each predictor: one coefficient per level,
+// 0 for the reference level, and the "infrequent" coefficient for rare or unseen levels (if the model has one).
+const terms = {};
+let intercept;
+for (const r of csv("models/final_model_coefficients.csv")) {
+  if (r.predictor === "Intercept") { intercept = Number(r.coef); continue; }
+  const t = (terms[r.predictor] ??= { reference: r.reference, levels: {}, infrequent: null });
+  if (r.level === "(all infrequent)") t.infrequent = Number(r.coef);
+  else t.levels[r.level] = Number(r.coef);
+}
+// Still flown (as still_flown in dashboard/components/risk.py): the airline scheduled 20+ flights in at least
+// one departure hour of the latest year. origin -> dest -> airlines
+const MIN_LATEST_YEAR = 20;
+const flown = {};
+for (const [origin, data] of Object.entries(byOrigin)) {
+  for (const [dest, rows] of Object.entries(data.hours)) {
+    const perHour = new Map();
+    for (const [hour, year, airline, scheduled] of rows) {
+      if (year !== years.length - 1) continue;
+      const key = `${airline}-${hour}`;
+      perHour.set(key, (perHour.get(key) ?? 0) + scheduled);
+    }
+    const ok = new Set([...perHour].filter(([, n]) => n >= MIN_LATEST_YEAR).map(([key]) => airlines[Number(key.split("-")[0])]));
+    if (ok.size) (flown[origin] ??= {})[dest] = [...ok].sort();
+  }
+}
+
+const metrics = JSON.parse(read("models/model_metrics.json"));
+const lateMinutes = setting("src/config.py", "DELAY_THRESHOLD_MIN");
+const lateShare = setting("src/config.py", "LATE_SHARE");
+const currentRule = `${lateMinutes}+ min late, or ${Math.round(100 * lateShare)}%+ of the scheduled flight time late (whichever is lower)`;
+fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
+  intercept, terms,
+  lengthBands: listSetting("src/config.py", "FLIGHT_LENGTH_BANDS"),
+  lengthLabels: listSetting("src/config.py", "FLIGHT_LENGTH_LABELS"),
+  riskLabels: listSetting("src/models/predict.py", "RISK_LABELS"),   // [upper limit, label]
+  averageLate: metrics.training.late_rate,
+  trainYears: metrics.training.years,
+  modelRule: metrics.late_rule === currentRule ? null : (metrics.late_rule ?? "unknown"),   // null = same rule as the site
+  flown,
+}));
 
 console.log(`Website data: ${route.length} route rows, ${Object.keys(byOrigin).length} origin files, `
   + `${airportRows.length} airport rows, ${Object.keys(byAirport).length} airport files, `

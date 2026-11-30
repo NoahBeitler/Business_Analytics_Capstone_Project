@@ -12,7 +12,10 @@ export type Site = {
   airports: [code: string, city: string, state: string, name: string, latitude: number | null, longitude: number | null][];
   rows: RouteRow[];
 };
-export type OriginData = { hours: Record<string, DetailRow[]>; months: Record<string, DetailRow[]> };
+export type OriginData = {
+  hours: Record<string, DetailRow[]>; months: Record<string, DetailRow[]>;
+  minutes?: Record<string, Record<string, number>>;   // dest -> airline -> typical scheduled minutes
+};
 export type AirportRow = [airport: number, direction: number, year: number, airline: number,
   scheduled: number, cancelled: number, completed: number, late: number];
 type CauseRow = [year: number, airline: number, lateFlights: number, ...minutes: number[]];
@@ -49,7 +52,8 @@ export const loadSite = () => cached<Site>("routes.json");
 export const loadOrigin = (code: string) => cached<OriginData>(`origin/${code}.json`);
 export const loadAirports = () => cached<AirportRow[]>("airports.json");
 export const loadAirport = (code: string) => cached<AirportData>(`airport/${code}.json`);
-export const loadTime = (code = "") => cached<TimeData>(code ? `time/${code}.json` : "time.json");
+export const loadModel = () => cached<Model>("model.json");
+export const loadTime =(code = "") => cached<TimeData>(code ? `time/${code}.json` : "time.json");
 
 const empty = (): Counts => ({ scheduled: 0, cancelled: 0, completed: 0, late: 0 });
 
@@ -130,6 +134,54 @@ export function addUpLateAircraft(rows: HourCauseRow[] | undefined, site: Site, 
   }
   return hours;
 }
+
+/** The final logistic regression, written by scripts/build-data.mjs from models/final_model_coefficients.csv. */
+export type Model = {
+  intercept: number;
+  terms: Record<string, { reference: string; levels: Record<string, number>; infrequent: number | null }>;
+  lengthBands: number[]; lengthLabels: string[];
+  riskLabels: [limit: number, label: string][];
+  averageLate: number; trainYears: number[];
+  modelRule: string | null;   // the model's late rule when it differs from the site's, else null
+  flown: Record<string, Record<string, string[]>>;   // routes still flown: origin -> dest -> airlines
+};
+export type Flight = { airline: string; origin: string; dest: string; date: string; hour: number; minutes: number };
+
+/** The model's predictors for one planned flight, as src/models/predict.py model_input() makes them. */
+export function predictors(model: Model, f: Flight): Record<string, string> {
+  const [year, month, day] = f.date.split("-").map(Number);
+  const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();   // 0 = Sunday
+  const band = model.lengthBands.findLastIndex((edge) => f.minutes >= edge);   // bands include their lower edge
+  return {
+    Reporting_Airline: f.airline, Origin: f.origin, Dest: f.dest, Month: String(month),
+    DayOfWeek: String(((weekday + 6) % 7) + 1),   // BTS: 1 = Monday ... 7 = Sunday
+    DepHour: String(f.hour % 24), FlightLength: model.lengthLabels[band],
+  };
+}
+
+/** Chance of arriving late. Reference level = 0; a level without its own coefficient is "infrequent". */
+export function chanceLate(model: Model, f: Flight): number {
+  let z = model.intercept;
+  for (const [name, value] of Object.entries(predictors(model, f))) {
+    const t = model.terms[name];
+    if (!t || value === t.reference) continue;
+    z += t.levels[value] ?? t.infrequent ?? 0;
+  }
+  return 1 / (1 + Math.exp(-z));
+}
+
+/** Airline or airports with too little training data to have their own coefficient. */
+export function rarelySeen(model: Model, f: Flight): string[] {
+  const values = predictors(model, f);
+  return ["Reporting_Airline", "Origin", "Dest"].filter((name) => {
+    const t = model.terms[name];
+    return t && values[name] !== t.reference && !(values[name] in t.levels);
+  }).map((name) => values[name]);
+}
+
+export const riskLabel = (model: Model, chance: number) => model.riskLabels.find(([limit]) => chance < limit)![1];
+/** Minutes late that count as late for a flight of this length (whichever bar is lower). */
+export const lateFrom = (site: Site, minutes: number) => Math.ceil(Math.min(site.lateMinutes, site.lateShare * minutes) - 1e-9);
 
 /** Add up one route's hours or months: key -> counts. */
 export function addUpDetail(rows: DetailRow[] | undefined, site: Site, filters: Filters): Map<number, Counts> {

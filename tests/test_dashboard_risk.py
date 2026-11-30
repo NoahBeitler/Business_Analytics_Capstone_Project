@@ -3,7 +3,7 @@
 import pandas as pd
 
 from dashboard.components import risk
-from src.data.dashboard_tables import history_table
+from src.data.dashboard_tables import history_table, minutes_table
 
 
 def test_history_counts_late_cancelled_and_latest_year():
@@ -34,3 +34,9 @@ def test_past_late_rate_hides_small_groups():
 def test_labels_and_hours():
     assert [risk.risk_label(p) for p in (0.1, 0.15, 0.3, 1.0)] == ["Low", "Medium", "High", "High"]
     assert [risk.hour_name(h) for h in (0, 12, 17)] == ["12 am", "12 pm", "5 pm"]
+
+
+def test_minutes_table_weights_by_flights():
+    history = pd.DataFrame({"Origin": "AAA", "Dest": "BBB", "Reporting_Airline": "DL", "DepHour": [8, 9, 10],
+                            "flights": [3, 1, 0], "minutes": [100, 120, 200]})  # 0 flights still counts once
+    assert minutes_table(history)["minutes"].tolist() == [round((300 + 120 + 200) / 5)]

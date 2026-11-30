@@ -4,6 +4,9 @@
         flights (completed), late, flights_latest_year (scheduled in the last data year, to know what
         is still flown), minutes (typical scheduled flight time)
     data/processed/dashboard_airports.csv      airport code and city
+    reports/tables/dashboard/route_minutes.csv typical scheduled minutes per origin, destination and airline
+        (for the website's page 5; `python -m src.data.dashboard_tables --minutes` rebuilds only this file
+        from the history table above)
 
 Years 2023-2025; late = the current rule in src/config.py. Rerun if that rule changes.
 
@@ -23,6 +26,7 @@ log = get_logger(__name__)
 
 HISTORY_FILE = config.DATA_PROCESSED / "dashboard_history.parquet"
 AIRPORTS_FILE = config.DATA_PROCESSED / "dashboard_airports.csv"
+MINUTES_FILE = config.PROJECT_ROOT / "reports" / "tables" / "dashboard" / "route_minutes.csv"
 KEYS = ["Origin", "Dest", "Reporting_Airline", "DepHour"]
 
 
@@ -40,11 +44,26 @@ def history_table(flights):
                          "flights_latest_year": "int32", "minutes": "int16"})
 
 
+def minutes_table(history):
+    """Typical scheduled minutes per route and airline, weighted by flights (as typical_minutes on page 5)."""
+    weights = history["flights"].clip(lower=1)
+    table = (history.assign(weighted=history["minutes"] * weights, weights=weights)
+             .groupby(KEYS[:3], observed=True)[["weighted", "weights"]].sum())
+    return (table["weighted"] / table["weights"]).round().astype(int).rename("minutes").reset_index()
+
+
+def write_minutes(history):
+    MINUTES_FILE.parent.mkdir(parents=True, exist_ok=True)
+    minutes_table(history).to_csv(MINUTES_FILE, index=False)
+    log.info("route minutes -> %s", MINUTES_FILE)
+
+
 def build():
     path = require_file(config.CLEAN_FILE)
     history = history_table(pd.read_parquet(path, columns=KEYS + ["Year", "CRSElapsedTime", "ArrDelay"]))
     history.to_parquet(HISTORY_FILE, index=False)
     log.info("%d rows -> %s", len(history), HISTORY_FILE)
+    write_minutes(history)
 
     airports = (pd.read_parquet(path, columns=["Origin", "OriginCityName"]).drop_duplicates("Origin")
                 .set_axis(["code", "city"], axis=1).sort_values("code"))
@@ -53,4 +72,8 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    import sys
+    if "--minutes" in sys.argv:
+        write_minutes(pd.read_parquet(require_file(HISTORY_FILE)))
+    else:
+        build()
