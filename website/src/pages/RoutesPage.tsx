@@ -1,35 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { BarChart } from "../components/BarChart";
+import { Ranking, type RankItem } from "../components/Ranking";
 import { RouteTable } from "../components/RouteTable";
 import {
-  addUpDetail, addUpRoutes, airlineName, cancelledShare, hourName, lateColor, lateRate, loadOrigin, MIN_BAR, MONTHS, num, pct,
+  addUpDetail, addUpRoutes, airlineName, cancelledShare, hourName, lateRate, loadOrigin, MIN_BAR, MONTHS, num, pct,
   points, SCALE, type Filters, type OriginData, type Route, type Site,
 } from "../data";
 
 const LISTED = 15;
-
-function Ranking({ title, routes, max, city, onPick }: {
-  title: string; routes: Route[]; max: number; city: (c: string) => string; onPick: (r: Route) => void;
-}) {
-  return (
-    <div className="ranking">
-      <h3>{title}</h3>
-      <ol>
-        {routes.map((r) => (
-          <li key={`${r.from}-${r.to}`}>
-            <button type="button" onClick={() => onPick(r)}
-              title={`${city(r.from)} to ${city(r.to)}: ${pct(lateRate(r))} of ${num(r.completed)} arrivals late`}>
-              <span className="code">{r.from}–{r.to}</span>
-              <span className="track"><span className="fill" style={{ width: `${(100 * lateRate(r)) / max}%`, background: lateColor(lateRate(r)) }} /></span>
-              <span className="value">{pct(lateRate(r))}</span>
-            </button>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
 
 export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) {
   const [params, setParams] = useSearchParams();
@@ -57,8 +36,10 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
   const askedTo = params.get("to")?.toUpperCase() ?? "BOS";
   const to = dests.includes(askedTo) ? askedTo : dests[0];
   const pick = (f: string, t: string) => setParams({ from: f, to: t }, { preventScrollReset: true });
-  const pickFromList = (r: Route) => {
-    pick(r.from, r.to);
+  const pickFromList = (r: Route) => pickKey(`${r.from}-${r.to}`);
+  const pickKey = (key: string) => {
+    const [f, t] = key.split("-");
+    pick(f, t);
     top.current?.scrollIntoView({ block: "start" });
     top.current?.focus({ preventScroll: true });
   };
@@ -77,6 +58,10 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
   const worst = ranked.slice(0, LISTED);
   const best = ranked.slice(-LISTED).reverse();
   const max = worst.length ? lateRate(worst[0]) : 1;
+  const rankItems = (list: Route[]): RankItem[] => list.map((r) => ({
+    key: `${r.from}-${r.to}`, label: `${r.from}–${r.to}`, rate: lateRate(r),
+    detail: `${city(r.from)} to ${city(r.to)}: ${pct(lateRate(r))} of ${num(r.completed)} arrivals late`,
+  }));
 
   const ready = detail?.code === from ? detail : undefined;
   const hours = addUpDetail(ready?.data?.hours[to], site, filters);
@@ -154,15 +139,15 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
       <section aria-labelledby="rankings">
         <h2 id="rankings">Most and least reliable routes</h2>
         <p className="how">
-          How to read it: longer bars mean more flights arrived late; the average is {pct(average)}. Only routes
+          How to read it: longer bars mean more flights arrived late; the gray tick is the {pct(average)} average. Only routes
           with {num(site.minFlights)}+ arrivals are ranked ({num(ranked.length)} routes, {who}).
         </p>
         {ranked.length < 2 * LISTED
           ? <p className="notice">Too few routes have {num(site.minFlights)}+ arrivals for a ranking. Add a year or choose all airlines.</p>
           : (
             <div className="charts">
-              <Ranking title={`${LISTED} most often late`} routes={worst} max={max} city={city} onPick={pickFromList} />
-              <Ranking title={`${LISTED} least often late`} routes={best} max={max} city={city} onPick={pickFromList} />
+              <Ranking title={`${LISTED} most often late`} items={rankItems(worst)} max={max} average={average} onPick={pickKey} />
+              <Ranking title={`${LISTED} least often late`} items={rankItems(best)} max={max} average={average} onPick={pickKey} />
             </div>
           )}
       </section>

@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter, Navigate, NavLink, Route, Routes } from "react-router-dom";
 import { lateRule, loadSite, type Filters, type Site } from "./data";
 import { FilterBar } from "./components/FilterBar";
+import { AirportsPage } from "./pages/AirportsPage";
 import { RoutesPage } from "./pages/RoutesPage";
 
 function App() {
@@ -21,7 +22,7 @@ function App() {
       <header className="top">
         <div className="shell top-inner">
           <span className="brand">Flight Delay Guide</span>
-          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink></nav>
+          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink><NavLink to="/airports">Airports</NavLink></nav>
         </div>
       </header>
       {site && <FilterBar site={site} filters={filters} onChange={setFilters} />}
@@ -30,7 +31,8 @@ function App() {
         {!site && !failed && <p className="notice">Loading flight data…</p>}
         {site && (
           <Routes>
-            <Route path="/routes" element={<RoutesPage site={site} filters={filters} />} />
+            <Route path="/routes" element={<><title>Routes · Flight Delay Guide</title><RoutesPage site={site} filters={filters} /></>} />
+            <Route path="/airports" element={<><title>Airports · Flight Delay Guide</title><AirportsPage site={site} filters={filters} /></>} />
             <Route path="*" element={<Navigate to="/routes" replace />} />
           </Routes>
         )}

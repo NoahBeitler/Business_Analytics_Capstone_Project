@@ -8,10 +8,15 @@ type DetailRow = [key: number, year: number, airline: number,
 
 export type Site = {
   lateMinutes: number; lateShare: number; minFlights: number;
-  years: number[]; airlines: string[]; airports: [code: string, city: string, state: string][];
+  years: number[]; airlines: string[];
+  airports: [code: string, city: string, state: string, name: string, latitude: number | null, longitude: number | null][];
   rows: RouteRow[];
 };
 export type OriginData = { hours: Record<string, DetailRow[]>; months: Record<string, DetailRow[]> };
+export type AirportRow = [airport: number, direction: number, year: number, airline: number,
+  scheduled: number, cancelled: number, completed: number, late: number];
+type CauseRow = [year: number, airline: number, lateFlights: number, ...minutes: number[]];
+export type AirportData = { hours: DetailRow[][]; months: DetailRow[][]; causes: CauseRow[][] };
 export type Filters = { years: number[]; airline: string };   // airline "" = all
 export type Route = Counts & { from: string; to: string };
 
@@ -39,6 +44,8 @@ function cached<T>(path: string): Promise<T> {
 }
 export const loadSite = () => cached<Site>("routes.json");
 export const loadOrigin = (code: string) => cached<OriginData>(`origin/${code}.json`);
+export const loadAirports = () => cached<AirportRow[]>("airports.json");
+export const loadAirport = (code: string) => cached<AirportData>(`airport/${code}.json`);
 
 const empty = (): Counts => ({ scheduled: 0, cancelled: 0, completed: 0, late: 0 });
 
@@ -58,6 +65,49 @@ export function addUpRoutes(site: Site, filters: Filters): { routes: Route[]; to
     }
   }
   return { routes: [...routes.values()], total };
+}
+
+export type Airport = Counts & { code: string; index: number };
+
+/** Add up every airport (and the total) for one direction (0 departing, 1 arriving), years and airline. */
+export function addUpAirports(rows: AirportRow[], site: Site, filters: Filters, direction: number) {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+  const airports = new Map<number, Airport>();
+  const total = empty();
+  for (const [i, d, y, a, scheduled, cancelled, completed, late] of rows) {
+    if (d !== direction || !years.has(y) || (airline >= 0 && a !== airline)) continue;
+    let r = airports.get(i);
+    if (!r) airports.set(i, (r = { code: site.airports[i][0], index: i, ...empty() }));
+    for (const c of [r, total]) {
+      c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
+    }
+  }
+  return { airports: [...airports.values()], total };
+}
+
+/** Cause order and plain names (BTS delay causes, src/analysis/delay_causes.py). */
+export const CAUSES = [
+  { name: "The airline (crew, maintenance, …)", controllable: true },
+  { name: "Late incoming aircraft", controllable: true },
+  { name: "Air traffic system", controllable: false },
+  { name: "Extreme weather", controllable: false },
+  { name: "Security", controllable: false },
+];
+
+/** Flights 15+ minutes late and each cause's share of their delay minutes. */
+export function addUpCauses(rows: CauseRow[] | undefined, site: Site, filters: Filters) {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+  let flights = 0;
+  const minutes = CAUSES.map(() => 0);
+  for (const [y, a, late, ...m] of rows ?? []) {
+    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+    flights += late;
+    m.forEach((x, i) => (minutes[i] += x));
+  }
+  const total = minutes.reduce((a, b) => a + b, 0);
+  return { flights, shares: minutes.map((m) => (total ? m / total : NaN)) };
 }
 
 /** Add up one route's hours or months: key -> counts. */

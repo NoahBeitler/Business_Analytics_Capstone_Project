@@ -2,6 +2,8 @@
 //   reports/tables/dashboard/*.csv (Ron), data/reference/airports.csv, src/config.py, src/analysis/metrics.py
 //   -> public/data/routes.json          every route, per year and airline (counts)
 //   -> public/data/origin/<CODE>.json   hours and months of the routes leaving one airport
+//   -> public/data/airports.json        every airport, departing and arriving, per year and airline (counts)
+//   -> public/data/airport/<CODE>.json  one airport's hours, months and delay causes
 // Runs automatically before "npm run dev" and "npm run build".
 
 import fs from "node:fs";
@@ -43,7 +45,7 @@ const codeIndex = new Map(codes.map((c, i) => [c, i]));
 const counts = (r) => [r.scheduled, r.cancelled, r.completed, r.late].map(Number);
 
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, "origin"), { recursive: true });
+for (const dir of ["origin", "airport"]) fs.mkdirSync(path.join(out, dir), { recursive: true });
 
 fs.writeFileSync(path.join(out, "routes.json"), JSON.stringify({
   lateMinutes: setting("src/config.py", "DELAY_THRESHOLD_MIN"),
@@ -51,7 +53,9 @@ fs.writeFileSync(path.join(out, "routes.json"), JSON.stringify({
   minFlights: setting("src/analysis/metrics.py", "MIN_FLIGHTS"),
   years,
   airlines,
-  airports: codes.map((c) => [c, place[c]?.city ?? "", place[c]?.state ?? ""]),
+  // [code, city, state, airport name, latitude, longitude]
+  airports: codes.map((c) => [c, place[c]?.city ?? "", place[c]?.state ?? "", place[c]?.name ?? "",
+    place[c]?.latitude ? Number(place[c].latitude) : null, place[c]?.longitude ? Number(place[c].longitude) : null]),
   // [origin, dest, year, airline, scheduled, cancelled, completed, late] (first four are positions in the lists)
   rows: route.map((r) => [codeIndex.get(r.Origin), codeIndex.get(r.Dest), years.indexOf(Number(r.Year)),
     airlineIndex.get(r.Reporting_Airline), ...counts(r)]),
@@ -69,4 +73,34 @@ for (const [key, column, file] of [["hours", "DepHour", "route_hour"], ["months"
 for (const [code, data] of Object.entries(byOrigin)) {
   fs.writeFileSync(path.join(out, "origin", `${code}.json`), JSON.stringify(data));
 }
-console.log(`Website data: ${route.length} route rows, ${Object.keys(byOrigin).length} origin files`);
+
+// Airports: direction 0 = departing (hours are scheduled departure), 1 = arriving (scheduled arrival)
+const direction = (r) => ["Departing", "Arriving"].indexOf(r.Direction);
+const position = (r) => {
+  const i = codeIndex.get(r.Airport);
+  if (i === undefined) throw new Error(`Airport ${r.Airport} is not in route.csv`);
+  return i;
+};
+const airportRows = csv(`${tables}/airport.csv`);
+fs.writeFileSync(path.join(out, "airports.json"), JSON.stringify(
+  // [airport, direction, year, airline, scheduled, cancelled, completed, late]
+  airportRows.map((r) => [position(r), direction(r), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline), ...counts(r)])));
+
+const byAirport = {};
+const forAirport = (r) => (byAirport[r.Airport] ??= { hours: [[], []], months: [[], []], causes: [[], []] });
+for (const [key, column, file] of [["hours", "Hour", "airport_hour"], ["months", "Month", "airport_month"]]) {
+  for (const r of csv(`${tables}/${file}.csv`)) {
+    forAirport(r)[key][direction(r)].push([Number(r[column]), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline), ...counts(r)]);
+  }
+}
+const CAUSES = ["carrier", "late_aircraft", "nas", "weather", "security"];
+for (const r of csv(`${tables}/airport_causes.csv`)) {
+  // [year, airline, flights 15+ min late, minutes per cause in CAUSES order]
+  forAirport(r).causes[direction(r)].push([years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline),
+    Number(r.late_15min_flights), ...CAUSES.map((c) => Math.round(Number(r[c])))]);
+}
+for (const [code, data] of Object.entries(byAirport)) {
+  fs.writeFileSync(path.join(out, "airport", `${code}.json`), JSON.stringify(data));
+}
+console.log(`Website data: ${route.length} route rows, ${Object.keys(byOrigin).length} origin files, `
+  + `${airportRows.length} airport rows, ${Object.keys(byAirport).length} airport files`);
