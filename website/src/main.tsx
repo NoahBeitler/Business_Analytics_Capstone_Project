@@ -7,6 +7,7 @@ import { lateRule, loadSite, type Filters, type Site } from "./data";
 import { FilterBar } from "./components/FilterBar";
 import { AirportsPage } from "./pages/AirportsPage";
 import { RoutesPage } from "./pages/RoutesPage";
+import { TimePage } from "./pages/TimePage";
 
 function App() {
   const [site, setSite] = useState<Site>();
@@ -22,7 +23,7 @@ function App() {
       <header className="top">
         <div className="shell top-inner">
           <span className="brand">Flight Delay Guide</span>
-          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink><NavLink to="/airports">Airports</NavLink></nav>
+          <nav aria-label="Pages"><NavLink to="/routes">Routes</NavLink><NavLink to="/airports">Airports</NavLink><NavLink to="/time">Time of day</NavLink></nav>
         </div>
       </header>
       {site && <FilterBar site={site} filters={filters} onChange={setFilters} />}
@@ -33,7 +34,8 @@ function App() {
           <Routes>
             <Route path="/routes" element={<><title>Routes · Flight Delay Guide</title><RoutesPage site={site} filters={filters} /></>} />
             <Route path="/airports" element={<><title>Airports · Flight Delay Guide</title><AirportsPage site={site} filters={filters} /></>} />
-            <Route path="*" element={<Navigate to="/routes" replace />} />
+            <Route path="/time" element={<><title>Time of Day · Flight Delay Guide</title><TimePage site={site} filters={filters} /></>} />
+            <Route path="*"element={<Navigate to="/routes" replace />} />
           </Routes>
         )}
       </main>

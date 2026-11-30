@@ -1,6 +1,6 @@
 # Flight Delay Guide (website)
 
-**Owner:** Nadav · Built with React, TypeScript and Vite. Page 1 (Routes) follows Ron's `docs/dashboard_design_pages_1_3.md`.
+**Owner:** Nadav · Built with React, TypeScript and Vite. Pages 1–3 (Routes, Airports, Time of day) follow Ron's `docs/dashboard_design_pages_1_3.md`.
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -19,6 +19,6 @@ run the site again and it picks them up.
 | File | What it does |
 |---|---|
 | `src/data.ts` | Loads the data and adds up counts (same definitions as `summarise()` in `src/analysis/dashboard_tables.py`) |
-| `src/pages/RoutesPage.tsx` | Page 1 |
-| `src/components/` | Filter bar, bar chart and route table, shared by later pages |
+| `src/pages/RoutesPage.tsx`, `AirportsPage.tsx`, `TimePage.tsx` | Pages 1, 2 and 3 |
+| `src/components/` | Filter bar, bar chart, line chart, heatmap, rankings, U.S. map and route table |
 | `vercel.json` | Lets page links work on Vercel (set the project's root directory to `website`) |

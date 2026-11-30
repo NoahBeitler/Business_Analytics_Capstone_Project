@@ -140,6 +140,30 @@ tbody tr:hover { background: #f3f7fc; }
 .map-label { position: absolute; transform: translate(-50%, calc(-100% - 16px)); background: var(--ink); color: #fff; font-size: .82rem; padding: 4px 9px; border-radius: 5px; white-space: nowrap; pointer-events: none; }
 .map-label strong { color: #86b6ef; }
 
+/* page 3 */
+.time-row { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+.line-box { margin-top: 8px; overflow: hidden; }
+.line-box svg { display: block; }
+.line-chart .grid { stroke: var(--line); }
+.line-chart .tick { fill: var(--muted); font-size: 12px; }
+.line-chart .reference { stroke: var(--average); stroke-width: 2; }
+.line-chart .reference-label { fill: var(--average); font-size: 12px; font-weight: 600; }
+.line-chart .line { fill: none; stroke: var(--navy); stroke-width: 2.5; stroke-linejoin: round; }
+.line-chart .point { stroke: #fff; stroke-width: 1.5; }
+.line-chart .cursor { stroke: var(--ink); stroke-dasharray: 3 3; }
+.line-chart .end-label { fill: var(--ink); font-size: 13px; font-weight: 700; }
+.heat-scroll { overflow-x: auto; margin-top: 10px; }
+.heat { display: grid; gap: 3px; min-width: 640px; }
+.heat-row { display: contents; }
+.heat-hour, .heat-day { font-size: .75rem; color: var(--muted); align-self: center; }
+.heat-hour { text-align: center; }
+.heat-cell { height: 34px; border-radius: 4px; display: grid; place-items: center; font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--ink); }
+.heat-cell.dark { color: #fff; }
+.heat-cell.empty, .empty-key { background: repeating-linear-gradient(45deg, #eef2f6 0 4px, #e1e8ef 4px 8px); }
+.heat-cell.marked { outline: 3px solid #e8590c; outline-offset: -1px; font-weight: 700; }
+.heat-cell:hover { outline: 2px solid var(--ink); outline-offset: 1px; }
+section.chart .scale { margin-top: 12px; }
+
 @media (max-width: 1000px) {
   .charts.three { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .charts.three > :last-child { grid-column: 1 / -1; }
