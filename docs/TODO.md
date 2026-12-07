@@ -6,7 +6,7 @@ Everyone does an equal share of the work. Noach writes most of the code; Nadav, 
 
 ## Done so far (whole team)
 
-Data downloaded, combined, cleaned and validated (36 months, 20.9 million flights); data dictionary; EDA and predictor choice; delay-cause analysis; models 1–8, extra-predictor tests, tree comparison, and the 2025 test (10% sample). Earlier work under the 15-minute definition is in `archive/`.
+Data downloaded, combined, cleaned and validated (36 months, 20.9 million flights); data dictionary; EDA and predictor choice; delay-cause analysis; models 1–8, extra-predictor tests, tree comparison, and the 2025 test (10% sample); dashboard website live at https://business-analytics-capstone-project.vercel.app (deployed from Noach's Vercel on Dec 7; it updates itself on every push to `main`). Earlier work under the 15-minute definition is in `archive/`.
 
 ---
 
@@ -16,7 +16,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Write the modeling results into the new project review (drafted by Noach, Nov 18: `docs/modeling_progress_review.md`; Nadav to review)
 - [x] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations (drafted by Noach, Nov 18; Nadav and Ron to review)
 - [x] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels (first version built in `dashboard/pages/5_delay_risk_predictor.py`, Nov 25)
-- [ ] User-test the dashboard as a travel agent would, with Ron
+- [ ] User-test the dashboard as a travel agent would, with Ron (use the live site)
 - [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections
 - [ ] Write the modeling answers in the technical Q&A appendix
 - [ ] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides
@@ -26,7 +26,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 - [ ] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks
 - [ ] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks
-- [ ] Design dashboard page 4 (delay and cancellation reasons) (a draft is on the website's Delay reasons page for you to review, Nov 30)
+- [ ] Design dashboard page 4 (delay and cancellation reasons) (a draft is on the website's Delay reasons page for you to review, Nov 30; live at https://business-analytics-capstone-project.vercel.app/reasons)
 - [ ] Test the dashboard in a clean environment and report bugs
 - [ ] Write the data and cleaning sections of the report and the data answers in the Q&A appendix
 - [ ] Export the report to PDF and check the formatting
