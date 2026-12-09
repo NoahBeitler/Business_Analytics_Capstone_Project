@@ -1,4 +1,4 @@
-"""Five-fold ROC AUC for Models 1–8 under three late-arrival definitions.
+"""Five-fold ROC AUC for Models 1–14 (one per predictor, then all 13 combined) under three late-arrival definitions.
 
 Run from the repository root with:
     python -m src.models.cross_validate --sample 0.1
@@ -16,13 +16,13 @@ from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import StratifiedKFold
 
 from src import config
-from src.features.build_features import flight_length, proportional_threshold
+from src.features.build_features import add_weather, flight_length, proportional_threshold
 from src.models.logit import Logit
 from src.utils import hhmm_to_hour
 
 N_FOLDS = 5
 SOURCE_COLUMNS = [
-    "Year", "Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek",
+    "FlightDate", "Year", "Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek",
     "CRSDepTime", "CRSElapsedTime", "ArrDelay",
 ]
 OUTCOMES = ["project_10_percent", "fixed_15_minutes", "15_minutes_or_10_percent"]
@@ -35,6 +35,7 @@ def prepare(flights):
     flights["DepHour"] = hhmm_to_hour(flights["CRSDepTime"]).to_numpy()
     minutes = flights["CRSElapsedTime"]
     flights["FlightLength"] = flight_length(minutes).to_numpy()
+    flights = add_weather(flights)   # the 6 weather predictors (Dec 8, 2026)
     delay = flights["ArrDelay"]
     # The Nov 18-23 project rule: 10% of the scheduled time, at least 10 minutes, 45 minutes from 7 hours
     flights["project_10_percent"] = (delay >= proportional_threshold(minutes, 0.10, floor=10)).astype("int8")

@@ -6,22 +6,28 @@
     "Month",
     "DayOfWeek",
     "DepHour",
-    "FlightLength"
+    "FlightLength",
+    "OriginRain",
+    "OriginSnow",
+    "OriginGusts",
+    "DestRain",
+    "DestSnow",
+    "DestGusts"
   ],
   "fit_year": 2023,
   "check_year": 2024,
   "logistic_regression": {
-    "roc_auc": 0.6453610484553922,
-    "pr_auc": 0.344348930258114,
-    "brier": 0.16904967316726052,
-    "log_loss": 0.5174795922747607
+    "roc_auc": 0.674315733511632,
+    "pr_auc": 0.3859478141115602,
+    "brier": 0.16456594672211755,
+    "log_loss": 0.5057831485080417
   },
   "gradient_boosted_trees": {
-    "roc_auc": 0.6489799467971563,
-    "pr_auc": 0.35051618544902474,
-    "brier": 0.16904665176098047,
-    "log_loss": 0.5169576557223269
+    "roc_auc": 0.6798579158457534,
+    "pr_auc": 0.3909986543390993,
+    "brier": 0.16402251349302122,
+    "log_loss": 0.5037082661344618
   },
   "trees_used": 300,
-  "auc_difference": 0.0036188983417640985
+  "auc_difference": 0.005542182334121404
 }

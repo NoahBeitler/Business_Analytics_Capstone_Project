@@ -8,6 +8,10 @@ Generated columns (all known before departure):
     ArrHour   = hour of the scheduled arrival time CRSArrTime (2400 -> 0)
     IsWeekend = 1 if DayOfWeek is 6 (Saturday) or 7 (Sunday), else 0
     Route     = Origin + "-" + Dest, e.g. "JFK-LAX"
+    OriginRain, OriginSnow, OriginGusts, DestRain, DestSnow, DestGusts
+              = the day's weather at the departure / arrival airport on FlightDate, in bands
+                (config.WEATHER_BANDS), from config.WEATHER_FILE (src/data/weather.py);
+                no weather in the file for that airport and day: a fair day (none / none / calm)
 
 The dependent variable LateArrival (see src/config.py):
     late = ArrDelay >= 15 minutes, or ArrDelay >= 10% of the scheduled time CRSElapsedTime
@@ -90,9 +94,38 @@ def add_predictors(df):
     return df
 
 
-def make_model_table(df):
+def weather_bands(weather):
+    """Daily weather numbers -> one row per airport and day with the Rain, Snow and Gusts bands."""
+    out = pd.DataFrame({"airport": weather["airport"].astype(str), "FlightDate": pd.to_datetime(weather["date"])})
+    for kind, (column, edges, labels) in config.WEATHER_BANDS.items():
+        out[kind] = pd.cut(weather[column], edges + [np.inf], labels=labels, right=False).astype(object)
+    return out
+
+
+def add_weather(df, weather=None):
+    """Add the weather predictors for both ends of each flight (config.WEATHER_PREDICTORS)."""
+    if weather is None:
+        weather = pd.read_csv(config.WEATHER_FILE)
+    bands = weather_bands(weather)
+    kinds = list(config.WEATHER_BANDS)
+    out = df.copy()
+    dates = pd.to_datetime(out["FlightDate"])
+    for end in ["Origin", "Dest"]:
+        keys = pd.DataFrame({"airport": out[end].astype(str).to_numpy(), "FlightDate": dates.to_numpy()})
+        joined = keys.merge(bands, on=["airport", "FlightDate"], how="left")
+        # No weather for that airport and day: a fair day (the first band: none / none / calm). A separate
+        # "unknown" level would duplicate the airport dummies of the airports without weather data (the
+        # regression could not separate them); the airport's own coefficient carries its average instead.
+        for kind in kinds:
+            out[f"{end}{kind}"] = joined[kind].fillna(config.WEATHER_BANDS[kind][2][0]).to_numpy()
+    return out
+
+
+def make_model_table(df, weather=None):
     """Keep flights with an arrival result and only the model columns."""
     df = add_target(df)
+    if set(config.WEATHER_PREDICTORS) - set(df.columns):
+        df = add_weather(df, weather)
     if "FlightLength" not in df:  # clean files built before FlightLength existed
         df["FlightLength"] = flight_length(df["CRSElapsedTime"]).to_numpy()
     df["ScheduledDepartures"] = scheduled_departures(df).to_numpy()  # before cancelled flights go

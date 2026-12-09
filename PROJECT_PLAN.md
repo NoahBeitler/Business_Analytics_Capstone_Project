@@ -68,11 +68,13 @@ Only information known when the schedule is planned. Chosen with evidence in `no
 
 `Distance` is **not** a predictor: correlation 0.98 with scheduled flight time (a near-duplicate).
 
-**Models (8):** one simple logistic regression for each of the 7 predictors above, then one with all 7 combined (model 8).
+**Weather predictors (added Dec 8, 2026, team decision):** `OriginRain`, `OriginSnow`, `OriginGusts`, `DestRain`, `DestSnow`, `DestGusts`: rain, snow and wind gusts that day at the departure and arrival airports, in bands, from Open-Meteo's historical weather archive (`src/data/weather.py` → `data/reference/weather_daily.csv`; details in `docs/03_methodology.md`). They are the weather that really happened (like a perfect forecast), so the model is for checking a flight close to departure. BTS's `WeatherDelay` is still never used (it is filled in after the flight). The free archive allows ~128 airports a day; airports not downloaded yet count as a fair day.
 
-**Subsets** (`python -m src.models.subset_search`): a model for every subset of the 7 predictors (127 models) on a 10% sample, each predictor's average AUC gain when added, and the leaders refitted on every flight to confirm. **Associations** (`python -m src.models.explore`): Cramér's V between every pair of predictors (the qualitative version of a correlation matrix).
+**Models (14):** one simple logistic regression for each of the 13 predictors (7 schedule + 6 weather), then one with all 13 combined (model 14).
 
-**Extra terms**: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day), `Route` entered as its past late rate (learned from the fitting years only), and the **20 interactions** between pairs of predictors (e.g. `Month:DepHour`: the evening effect may differ by month). Each is screened on its own against model 8; then, best first, each is added to the growing model and kept only if the likelihood-ratio test is significant and the 2024 AUC still rises by at least 0.002.
+**Subsets** (`python -m src.models.subset_search`): a model for every subset of 8 blocks (the 7 schedule predictors and the 6 weather predictors as one block; 255 models) on a 10% sample, each block's average AUC gain when added, and the leaders refitted on a separate 50% sample to confirm. **Associations** (`python -m src.models.explore`): Cramér's V between every pair of predictors (the qualitative version of a correlation matrix).
+
+**Extra terms**: `ScheduledDepartures` (airport busyness: flights scheduled to leave the same airport in the same hour of the same day), `Route` entered as its past late rate (learned from the fitting years only), and the **20 interactions** between pairs of schedule predictors (e.g. `Month:DepHour`: the evening effect may differ by month). Each is screened on its own against the combined model; then, best first, each is added to the growing model and kept only if the likelihood-ratio test is significant and the 2024 AUC still rises by at least 0.002.
 
 **Comparison model:** gradient-boosted trees on the final model's predictors, to show whether a more flexible method finds much more than the logistic regression. Logistic regression stays the main model because it can be explained.
 
@@ -81,18 +83,18 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 **Leakage rule (never use as predictors):** actual departure/arrival times, actual delay minutes, `DepDel15`, taxi and wheels times, delay-cause minutes, cancellation and diversion fields. These describe what happened *after* the schedule was made.
 
 ### 4.3 Train / test split (time-based)
-- **Fit:** 2023 flights (models 1–8, candidate tests, tree comparison). **Check:** 2024 flights (compare models, choose predictors and the threshold).
+- **Fit:** 2023 flights (models 1–14, candidate tests, tree comparison). **Check:** 2024 flights (compare models, choose predictors and the threshold).
 - **Final model:** refitted on all of 2023–2024. **Test:** 2025 flights, used only once, at the end.
 - Only flights with an arrival result are used (cancelled and diverted flights have none).
 - This mimics real use: learn from the past, predict the future.
-- **5-fold cross-validation** (`python -m src.models.cross_validation`): models 1–8 are each fitted 5 times on 2023–2024, each time on 4/5 of the flights and scored on the remaining 1/5, so every flight is validated once; reported as the mean and standard deviation of the 5 validation AUCs and Brier scores. Two fold schemes: stratified random folds (the standard version) and 5 consecutive time blocks (each fold validated on a period the model did not see). 2025 is not used.
+- **5-fold cross-validation** (`python -m src.models.cross_validation`): models 1–14 are each fitted 5 times on 2023–2024, each time on 4/5 of the flights and scored on the remaining 1/5, so every flight is validated once; reported as the mean and standard deviation of the 5 validation AUCs and Brier scores. Two fold schemes: stratified random folds (the standard version) and 5 consecutive time blocks (each fold validated on a period the model did not see). 2025 is not used.
 
 ### 4.4 Model
 - **Binary logistic regression**, plain maximum likelihood with full statistical output (one class, `src/models/logit.py`; matches statsmodels):
   - Dummy variables for qualitative predictors, with the most common category as the reference. Categories with fewer than 1,000 fitting flights share one "infrequent" dummy, which also scores categories first seen in 2025.
   - `ScheduledDepartures` per 10 departures; `Route` as its past late rate, per 10 percentage points (smoothed toward the average for routes with few flights, and cross-fitted so a flight's own outcome never feeds its own value).
   - Interactions `A:B`: one 0/1 column per combination of a level of A and a level of B with 1,000+ fitting flights; its odds ratio multiplies the two main effects for that combination.
-- **Probability threshold** for "high risk": the one that maximizes F1 on 2024.
+- **Probability threshold** for "high risk": the one that maximizes **F0.5** on 2024 (team vote, Dec 8, 2026: precision counts twice as much as recall, because a false "late" warning is the worst mistake; before, best F1). The confusion matrix at this and other cut-offs: `python -m src.models.confusion`.
 - **Baseline for comparison:** predict the training-set late-arrival rate for every flight.
 
 ### 4.5 Evaluation
@@ -160,5 +162,5 @@ Business_Analytics_Capstone_Project/
 | Missing or incomplete months | Download log with row counts per month |
 | Data leakage | Leakage rule in 4.2, a check that stops the build, and tests |
 | Many airports make the model large | Airports with under 1,000 flights share one "infrequent" group |
-| Weather and air-traffic events not in our predictors | State it as a limitation; the model is about schedule-level risk |
+| Weather and air-traffic events not in our predictors | Weather added Dec 8 (daily weather at both airports, Open-Meteo); air traffic, crews and late incoming planes remain a limitation |
 | Scope creep | Finish the core dashboard and logistic regression before any optional work |

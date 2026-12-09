@@ -1,8 +1,9 @@
 Predictor,Subset pairs compared,Average AUC gain when added,Smallest gain,Largest gain
-Departure hour,63,0.0709,0.0551,0.0993
-Month,63,0.0186,0.0098,0.0386
-Airline,63,0.0102,0.0035,0.0269
-Day of week,63,0.0059,0.003,0.0173
-Origin airport,63,0.0054,-0.0007,0.0204
-Destination airport,63,0.0043,0.0008,0.0139
-Flight length,63,0.0038,0.0006,0.0088
+Departure hour,127,0.0611,0.0439,0.0993
+Weather (6 predictors),127,0.0409,0.0284,0.0744
+Month,127,0.0146,0.0072,0.0386
+Airline,127,0.0084,0.0035,0.0269
+Day of week,127,0.0049,0.0026,0.0173
+Origin airport,127,0.0046,-0.0007,0.0204
+Destination airport,127,0.0036,0.0008,0.0139
+Flight length,127,0.0034,0.0006,0.0088

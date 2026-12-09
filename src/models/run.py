@@ -1,10 +1,11 @@
 """Fit and test every model with one command:  python -m src.models.run  [--sample 0.1]
 
-1. The 8 models (fit on 2023, checked on 2024):
-       models 1-7: LateArrival ~ one predictor;   model 8: LateArrival ~ all 7 predictors
+1. The 14 models (fit on 2023, checked on 2024):
+       models 1-13: LateArrival ~ one predictor;   model 14: LateArrival ~ all 13 predictors
+       (7 from the schedule + 6 weather predictors, see src/config.py)
    -> models/logistic_regression/summary.csv, model_<k>_<name>.csv, alone_vs_combined.csv
 2. Extra terms: airport busyness, the route's past late rate, and the 20 interactions between
-   pairs of predictors (e.g. Month:DepHour). Each is first added to model 8 on its own
+   pairs of schedule predictors (e.g. Month:DepHour). Each is first added to model 14 on its own
    (likelihood-ratio test + 2024 AUC). Then, best first, each is added to the growing model and
    kept only if it still raises the 2024 AUC by at least config.MIN_AUC_GAIN (LR p < 0.05).
    -> models/candidate_tests.csv, candidate_tests.json
@@ -12,7 +13,7 @@
    are not much better, the modest AUC comes from the data, not from logistic regression.
    -> models/tree_comparison.json
 4. The final model fitted on all of 2023-2024, tested once on 2025 against a baseline
-   (every flight gets the 2023-2024 late rate). High-risk threshold = best F1 on 2024 in step 2.
+   (every flight gets the 2023-2024 late rate). High-risk threshold = best F0.5 on 2024 in step 2 (config.THRESHOLD_BETA).
    -> models/model_metrics.json, final_model_coefficients.csv, calibration.csv,
       results_by_group.csv, delay_model.joblib (used by src/models/predict.py)
 
@@ -76,10 +77,18 @@ def scores(y, p, threshold=None):
     return out
 
 
-def best_f1_threshold(y, p):
+def best_fbeta_threshold(y, p, beta=None):
+    """The cut-off with the best F-beta on (y, p). beta = config.THRESHOLD_BETA (0.5: precision counts
+    twice as much as recall); beta = 1 is plain F1."""
+    beta = config.THRESHOLD_BETA if beta is None else beta
     precision, recall, thresholds = precision_recall_curve(y, p)
-    f1 = 2 * precision * recall / np.clip(precision + recall, 1e-12, None)
-    return float(thresholds[int(np.nanargmax(f1[:-1]))])
+    score = (1 + beta ** 2) * precision * recall / np.clip(beta ** 2 * precision + recall, 1e-12, None)
+    return float(thresholds[int(np.nanargmax(score[:-1]))])
+
+
+def best_f1_threshold(y, p):
+    """The cut-off with the best F1 (kept for comparison with the earlier rule)."""
+    return best_fbeta_threshold(y, p, beta=1)
 
 
 def fit_and_check(predictors, fit, check):
@@ -92,7 +101,7 @@ def fit_and_check(predictors, fit, check):
 
 
 def compare_models(fit, check):
-    """Step 1: models 1-7 (one predictor each) and model 8 (all combined), fit 2023 -> check 2024."""
+    """Step 1: one model per predictor and one with all of them combined, fit 2023 -> check 2024."""
     ensure_dir(REGRESSIONS)
     rows, tables = [], {}
     names = config.PREDICTORS + [f"All {len(config.PREDICTORS)} combined"]
@@ -110,7 +119,7 @@ def compare_models(fit, check):
     summary = pd.DataFrame(rows)
     summary.to_csv(REGRESSIONS / "summary.csv", index=False)
 
-    # Each odds ratio alone (models 1-7) next to the same one in model 8
+    # Each odds ratio alone (one-predictor models) next to the same one in the combined model
     alone = pd.concat([tables[p].iloc[1:] for p in config.PREDICTORS])
     compare = alone.merge(tables[names[-1]][["term", "odds_ratio", "p_value"]], on="term",
                           suffixes=("_alone", "_combined"))
@@ -140,7 +149,7 @@ def added_predictor_test(fit, check, base_predictors, extra):
 def candidate_tests(fit, check):
     """Step 2: screen every extra term on its own, then add them best first while they still help.
 
-    Returns the final predictors and the high-risk threshold (best F1 on 2024 for that model)."""
+    Returns the final predictors and the high-risk threshold (best F0.5 on 2024 for that model)."""
     _, p_final, base = fit_and_check(config.PREDICTORS, fit, check)
     rows = []
     for extra in config.CANDIDATE_PREDICTORS + config.INTERACTIONS:          # a. each on its own
@@ -167,14 +176,14 @@ def candidate_tests(fit, check):
             table.loc[i, "joins_final_model"] = True
             log.info("  + %s joins: AUC %d %.4f", r["candidate"], CHECK_YEAR, current["auc_check"])
 
-    threshold = best_f1_threshold(check[config.TARGET], p_final)
-    results = {"model_8": base, "final_predictors": predictors, "final_model_check": current, "threshold": threshold,
-               "auc_gain_over_model_8": current["auc_check"] - base["auc_check"],
+    threshold = best_fbeta_threshold(check[config.TARGET], p_final)
+    results = {"combined_model": base, "final_predictors": predictors, "final_model_check": current, "threshold": threshold,
+               "auc_gain_over_combined_model": current["auc_check"] - base["auc_check"],
                "rule": f"screened alone; then added best first if the {CHECK_YEAR} AUC still rises by at least "
                        f"{config.MIN_AUC_GAIN} and LR p < 0.05"}
     table.to_csv(OUT / "candidate_tests.csv", index=False)
     (OUT / "candidate_tests.json").write_text(json.dumps(results, indent=2, default=float) + "\n")
-    log.info("Final model: %s  (AUC %d %.4f, model 8 %.4f)", " + ".join(predictors), CHECK_YEAR,
+    log.info("Final model: %s  (AUC %d %.4f, all predictors combined %.4f)", " + ".join(predictors), CHECK_YEAR,
              current["auc_check"], base["auc_check"])
     return predictors, threshold
 

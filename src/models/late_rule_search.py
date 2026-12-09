@@ -36,7 +36,7 @@ import pandas as pd
 from sklearn.metrics import brier_score_loss, roc_auc_score
 
 from src import config
-from src.features.build_features import add_predictors, proportional_threshold
+from src.features.build_features import add_predictors, add_weather, proportional_threshold
 from src.models.logit import Logit
 from src.utils import ensure_dir, get_logger, require_file
 
@@ -50,7 +50,7 @@ LONG_FLIGHT_MINUTES = [45, 30, 60, None]       # fixed minutes from 7 hours; Non
 MIN_BAND_FLIGHTS = 1000                        # length bands with fewer flights are left out of the gap and AUC
 LENGTH_BANDS = [0, 60, 120, 180, 240, 300, 360, 420, np.inf]
 LENGTH_LABELS = ["<1h", "1-2h", "2-3h", "3-4h", "4-5h", "5-6h", "6-7h", "7h+"]
-COLUMNS = ["Year", "Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek", "CRSDepTime", "CRSArrTime",
+COLUMNS = ["FlightDate", "Year", "Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek", "CRSDepTime", "CRSArrTime",
            "CRSElapsedTime", "ArrDelay"]
 
 
@@ -67,6 +67,8 @@ def load_flights(sample=None):
 def prepare(flights):
     """Add the model's predictors and a 1-hour length band to flights that have ArrDelay."""
     flights = add_predictors(flights)
+    if set(config.WEATHER_PREDICTORS) - set(flights.columns):
+        flights = add_weather(flights)
     flights = flights.dropna(subset=config.PREDICTORS + ["ArrDelay", "CRSElapsedTime"]).reset_index(drop=True)
     flights["LengthBand"] = pd.cut(flights["CRSElapsedTime"].astype(float), LENGTH_BANDS, labels=LENGTH_LABELS,
                                    right=False).astype(str)

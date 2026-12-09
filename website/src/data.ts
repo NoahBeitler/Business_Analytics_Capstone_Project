@@ -172,7 +172,15 @@ export type Model = {
   modelRule: string | null;   // the model's late rule when it differs from the site's, else null
   flown: Record<string, Record<string, string[]>>;   // routes still flown: origin -> dest -> airlines
 };
-export type Flight = { airline: string; origin: string; dest: string; date: string; hour: number; minutes: number };
+export type Flight = { airline: string; origin: string; dest: string; date: string; hour: number; minutes: number;
+  weather?: Record<string, string> };   // e.g. { OriginRain: "heavy" }; weather not given = a fair day (the reference)
+
+/** The weather bands the model uses (config.WEATHER_BANDS in src/config.py); the first is a fair day. */
+export const WEATHER_BANDS: Record<string, { label: string; levels: string[]; note: string }> = {
+  Rain: { label: "Rain", levels: ["none", "light", "moderate", "heavy", "very heavy"], note: "mm in the day: under 0.1 / 2.5 / 10 / 25 / 25+" },
+  Snow: { label: "Snow", levels: ["none", "some", "heavy"], note: "cm in the day: 0 / under 2 / 2+" },
+  Gusts: { label: "Wind", levels: ["calm", "windy", "very windy"], note: "strongest gust, km/h: under 40 / 40–60 / 60+" },
+};
 
 /** The model's predictors for one planned flight, as src/models/predict.py model_input() makes them. */
 export function predictors(model: Model, f: Flight): Record<string, string> {
@@ -183,6 +191,7 @@ export function predictors(model: Model, f: Flight): Record<string, string> {
     Reporting_Airline: f.airline, Origin: f.origin, Dest: f.dest, Month: String(month),
     DayOfWeek: String(((weekday + 6) % 7) + 1),   // BTS: 1 = Monday ... 7 = Sunday
     DepHour: String(f.hour % 24), FlightLength: model.lengthLabels[band],
+    ...(f.weather ?? {}),
   };
 }
 

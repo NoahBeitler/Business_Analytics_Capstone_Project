@@ -34,6 +34,9 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `CRSElapsedTime` | Builds `FlightLength` and the late bar | Numeric (minutes) | Scheduled flight duration, gate to gate. |
 | `DepHour` | Predictor (generated) | Categorical (0–23) | Hour of the scheduled departure, from `CRSDepTime`. |
 | `FlightLength` | Predictor (generated) | Categorical | Scheduled flight time band: <1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+. |
+| `OriginRain`, `DestRain` | Predictor (weather) | Categorical | Precipitation that day at the departure / arrival airport: none (<0.1 mm), light (<2.5), moderate (<10), heavy (<25), very heavy (25+); a fair day (none / none / calm) if the airport has no weather data yet. From `data/reference/weather_daily.csv` (Open-Meteo archive). |
+| `OriginSnow`, `DestSnow` | Predictor (weather) | Categorical | Snowfall that day: none, some (<2 cm), heavy (2+ cm). |
+| `OriginGusts`, `DestGusts` | Predictor (weather) | Categorical | Strongest wind gust that day: calm (<40 km/h), windy (40–60), very windy (60+). |
 | `ScheduledDepartures` | Candidate predictor (generated) | Numeric | Flights scheduled to leave the same airport in the same hour of the same day (cancelled flights included), i.e. airport busyness. |
 | `ArrHour` | Analysis only (generated) | Categorical (0–23) | Hour of the scheduled arrival, from `CRSArrTime`. |
 | `IsWeekend` | Analysis only (generated) | Binary (0/1) | 1 if the flight is on Saturday or Sunday. |
@@ -48,6 +51,7 @@ Fields used from the BTS Reporting Carrier On-Time Performance table, plus deriv
 | `IsWeekend` | `DayOfWeek` | 1 if `DayOfWeek` ∈ {6, 7}, else 0 | Analysis + dashboard |
 | `Route` | `Origin`, `Dest` | `Origin + "-" + Dest` | Model candidate + dashboard |
 | `FlightLength` | `CRSElapsedTime` | Bands at 60, 120, 180, 240, 360 minutes | Model |
+| `OriginRain` … `DestGusts` | `Origin`/`Dest`, `FlightDate`, `data/reference/weather_daily.csv` | Join on airport and day; numbers cut into bands (`config.WEATHER_BANDS`) | Model |
 | `ScheduledDepartures` | `Origin`, `FlightDate`, `DepHour` | Count of scheduled flights in that airport-day-hour | Model candidate |
 | `FlightDate` | `Year`, `Month`, `DayofMonth` | Real date (checked against the raw `FlightDate` text) | Dashboard, sorting |
 | `FlightStatus` | `Cancelled`, `Diverted` | "Cancelled", "Diverted", or "Completed" | Dashboard |
@@ -83,10 +87,11 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 | `data/raw/bts_ontime_YYYY_MM.zip` | one month each | Original BTS files, never modified | No |
 | `data/interim/flights_combined.parquet` | all flights | 33 kept columns, same types for every month, values unchanged | No |
 | `data/processed/flights_clean.parquet` | all flights, incl. cancelled/diverted | Clean table + derived fields, for the dashboard | No |
-| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 7 predictors, `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `LateThresholdMin` | No |
+| `data/processed/model_train.parquet` | 2023–2024, flights with an arrival result | `FlightDate`, `Year`, 13 predictors (7 schedule + 6 weather), `ScheduledDepartures`/`Route` (candidates), `ArrHour`/`IsWeekend`/`CRSElapsedTime`/`Distance` (analysis), `LateArrival`, `ArrDel15`, `LateThresholdMin` | No |
 | `data/processed/model_test.parquet` | 2025, flights with an arrival result | Same columns as train | No |
 | `docs/data_dictionary/Airline_Delay_Data_Dictionary.xlsx` | 11 variables | Original Excel Data Dictionary (January 2025): planned use, description, range, categorical levels, missing values | Yes |
 
 ## Reference Tables
 
 `data/reference/airports.csv`, `carriers.csv`, and `delay_cause_definitions.csv` hold lookup names for the dashboard (owned by Ron and Kobi).
+`data/reference/weather_daily.csv` holds the daily weather at each airport, 2023–2025 (`airport`, `date`, `precipitation_mm`, `snowfall_cm`, `wind_gusts_kmh`, `temp_min_c`, `weather_code` (WMO)), from the Open-Meteo Historical Weather API (ERA5 reanalysis, CC BY 4.0), made by `python -m src.data.weather` (owned by Ron). The model's six weather predictors are built from it.

@@ -17,13 +17,16 @@ python -m src.data.load
 echo "3/8 Clean and add predictors -> data/processed/flights_clean.parquet"
 python -m src.data.clean
 
+echo "    Daily weather at the airports -> data/reference/weather_daily.csv (skips airports already there;"
+echo "    the free Open-Meteo archive allows about 128 airports a day, so run it again on later days)"
+python -m src.data.weather --top 400 || echo "    weather download stopped (daily limit?); airports without weather count as a fair day"
 echo "4/8 Build model tables -> data/processed/model_train.parquet and model_test.parquet"
 python -m src.features.build_features
 
 echo "5/8 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
-echo "    5-fold cross-validation of models 1-8 on 2023-2024 -> models/cross_validation/"
+echo "    5-fold cross-validation of models 1-14 on 2023-2024 -> models/cross_validation/"
 python -m src.models.cross_validation
 
 echo "    Which proportional late rule? -> models/late_rule_search/ (values go into src/config.py)"
@@ -33,10 +36,15 @@ echo "6/8 Predictor associations -> models/exploration/"
 python -m src.models.explore
 
 echo "7/8 A model for every subset of the predictors -> models/subset_search/"
-python -m src.models.subset_search
+python -m src.models.subset_search --confirm-sample 0.5
 
 echo "8/8 Fit and test every model -> models/ (add --sample 0.1 if memory is short)"
-echo "    the 8 logistic regressions (2023 -> 2024), extra terms and interactions, tree comparison, final 2025 test"
+echo "    the 14 logistic regressions (2023 -> 2024), extra terms and interactions, tree comparison, final 2025 test"
 python -m src.models.run
+echo "    With vs without weather, confusion matrix and cut-offs, results tables, calculator page"
+python -m src.models.weather_test --sample 0.1
+python -m src.models.confusion --sample 0.1
+python scripts/make_results_tables.py
+python scripts/export_calculator_model.py
 
 echo "Done. Dashboard (when built): streamlit run dashboard/app.py"

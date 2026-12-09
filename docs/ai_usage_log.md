@@ -36,6 +36,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-11-25 | Nadav | Claude Code | Built dashboard page 5 (delay-risk predictor), its history tables and tests | `dashboard/pages/5_delay_risk_predictor.py`, `dashboard/components/risk.py`, `src/data/dashboard_tables.py`, `tests/test_dashboard_risk.py` |
 | 2026-11-25 | Nadav | Claude Code | Built the website and its page 1 (Routes) from Ron's design and tables | `website/` |
 | 2026-11-25 | Noach | Claude Code | Read the rerun under Kobi's late rule and updated the findings, project review, README, methodology and results tables with the new numbers; checked the 5-fold results against Kobi's and his calculator against the final model | `docs/04_findings_and_recs.md`, `docs/modeling_progress_review.md`, `README.md`, `docs/03_methodology.md`, `PROJECT_PLAN.md`, `scripts/make_results_tables.py`, `reports/tables/` |
+| 2026-12-08 | Ron | Claude Code | Added the day's weather to the model (Open-Meteo archive download, 6 weather predictors, with-vs-without test), switched the high-risk cut-off to best F0.5 after the team vote, reran every model, and updated the docs, results tables, notebook text, calculator page and website page 5 with the new numbers | `src/data/weather.py`, `src/models/weather_test.py`, `src/config.py`, `src/features/build_features.py`, `src/models/`, `docs/`, `reports/tables/`, `website/src/` |
 
 ## TODO
 

@@ -82,8 +82,15 @@ def synthetic_flights(n=6000, seed=0):
         "CRSDepTime": dep, "CRSArrTime": (dep + 200) % 2400,
         "Distance": rng.integers(200, 2600, n)})
     df["CRSElapsedTime"] = (df["Distance"] * 0.12 + 45).round().astype(int)
+    # Made-up weather at both ends (the real weather file is not used in tests); heavy rain or snow adds delays
+    for end in ["Origin", "Dest"]:
+        df[f"{end}Rain"] = rng.choice(["none", "light", "moderate", "heavy"], n, p=[0.55, 0.2, 0.15, 0.1])
+        df[f"{end}Snow"] = rng.choice(["none", "some", "heavy"], n, p=[0.9, 0.06, 0.04])
+        df[f"{end}Gusts"] = rng.choice(["calm", "windy", "very windy"], n, p=[0.6, 0.3, 0.1])
+    bad_weather = (df["OriginRain"] == "heavy") | (df["OriginSnow"] == "heavy")
     risk = (-1.6 + 0.9 * (df["Reporting_Airline"] == "F9") + 0.8 * df["Month"].isin([6, 7])
-            + 0.08 * (dep // 100 - 14) + 0.7 * ((df["Origin"] == "ORD") & (df["Dest"] == "LAX")))
+            + 0.08 * (dep // 100 - 14) + 0.7 * ((df["Origin"] == "ORD") & (df["Dest"] == "LAX"))
+            + 0.8 * bad_weather)
     late = rng.random(n) < 1 / (1 + np.exp(-risk))
     df["ArrDelay"] = np.where(late, rng.integers(25, 120, n), rng.integers(-20, 10, n)).astype(float)
     df[config.BTS_LATE] = (df["ArrDelay"] >= 15).astype(float)
@@ -175,13 +182,15 @@ def test_subset_search_and_associations(tables):
     train, _ = tables
     fit, check = train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
     results = subset_search.search(fit, check)
-    assert len(results) == 2 ** len(config.PREDICTORS) - 1
+    blocks = len(subset_search.BLOCKS)                                # 7 schedule predictors + the Weather block
+    assert blocks == len(config.CATEGORICAL_PREDICTORS) + 1
+    assert len(results) == 2 ** blocks - 1
     assert (results["predictors"].str.count(r" \+ ") + 1 == results["size"]).all()
     best = subset_search.best_by_size(results)
-    assert best["size"].tolist() == list(range(1, len(config.PREDICTORS) + 1))
+    assert best["size"].tolist() == list(range(1, blocks + 1))
     gains = subset_search.contribution(results)
-    # the synthetic delays are driven by airline, month and hour: those add the most
-    assert set(gains["predictor"].head(3)) == {"Reporting_Airline", "Month", "DepHour"}
+    # the synthetic delays are driven by airline, month, hour and bad weather: those add the most
+    assert set(gains["predictor"].head(4)) == {"Reporting_Airline", "Month", "DepHour", "Weather"}
     assoc = explore.predictor_association(fit)
     assert (assoc.to_numpy().diagonal() == 1).all() and (assoc.values == assoc.values.T).all()
 
@@ -217,14 +226,16 @@ def outputs(tables, tmp_path, monkeypatch):
     return summary, (predictors, trees), metrics, tmp_path
 
 
-def test_eight_models(outputs):
+def test_one_model_per_predictor_and_all_combined(outputs):
     summary, _, _, out = outputs
     models = summary[summary["model"] != "-"]
-    assert len(models) == 8
-    assert models["name"].tolist()[-1] == "All 7 combined"
-    assert "DepHour" in models["name"].tolist() and "Distance" not in models["name"].tolist()
-    assert models.iloc[-1]["mcfadden_r2"] > models.iloc[:7]["mcfadden_r2"].max()
-    for name in ["summary.csv", "alone_vs_combined.csv", "model_8_all_7_combined.csv"]:
+    n = len(config.PREDICTORS)                                         # 13: 7 schedule + 6 weather
+    assert len(models) == n + 1
+    assert models["name"].tolist()[-1] == f"All {n} combined"
+    assert "DepHour" in models["name"].tolist() and "OriginRain" in models["name"].tolist()
+    assert "Distance" not in models["name"].tolist()
+    assert models.iloc[-1]["mcfadden_r2"] > models.iloc[:n]["mcfadden_r2"].max()
+    for name in ["summary.csv", "alone_vs_combined.csv", f"model_{n + 1}_all_{n}_combined.csv"]:
         assert (out / "logistic_regression" / name).exists()
 
 
@@ -326,8 +337,21 @@ def test_cross_validate(tables):
     from src.models import cross_validation as cv
     train, _ = tables
     folds, summary = cv.cross_validate(train)
-    assert len(folds) == 2 * 5 * 8 and len(summary) == 2 * 8
+    m = len(config.PREDICTORS) + 1                                    # one model per predictor + all combined
+    assert len(folds) == 2 * 5 * m and len(summary) == 2 * m
     assert folds["auc"].between(0, 1).all()
-    model_8 = summary[summary["model"] == 8].set_index("scheme")["auc_mean"]
-    singles = summary[summary["model"] < 8].groupby("scheme")["auc_mean"].max()
-    assert (model_8 > singles).all()                                  # combining the predictors helps in every scheme
+    combined = summary[summary["model"] == m].set_index("scheme")["auc_mean"]
+    singles = summary[summary["model"] < m].groupby("scheme")["auc_mean"].max()
+    assert (combined > singles).all()                                  # combining the predictors helps in every scheme
+
+
+def test_predict_one_with_weather(outputs):
+    """Bad weather given for the day raises the chance; a wrong band name stops with a message."""
+    *_, out = outputs
+    path = out / "delay_model.joblib"
+    fair = predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, model_path=path)
+    storm = predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150,
+                                weather={"OriginRain": "heavy", "OriginSnow": "heavy"}, model_path=path)
+    assert storm["delay_probability"] > fair["delay_probability"]
+    with pytest.raises(ValueError, match="OriginRain"):
+        predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, weather={"OriginRain": "lots"}, model_path=path)

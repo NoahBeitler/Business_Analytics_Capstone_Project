@@ -15,18 +15,20 @@ From those:
 
 Same rules as src/models/run.py, so the 2025 numbers are comparable:
 1. Choose the cut-offs on 2024: the final model's predictors are fitted on 2023 and scored on
-   2024. Cut-offs = the team's best-F1 cut-off (run.best_f1_threshold) plus "flag the riskiest
+   2024. Cut-offs = the team's best-F0.5 cut-off (run.best_fbeta_threshold; precision counts twice as
+   much as recall, team vote Dec 8, 2026), the best-F1 cut-off for comparison, plus "flag the riskiest
    10/20/30/50% of flights" (the 2024 chance that marks that share).
 2. Test once on 2025: refit on all of 2023-2024, score 2025 with the SAME cut-off values.
 
 -> models/confusion_matrix/cutoffs_2024.csv, test_2025.csv, and
-   reports/figures/confusion_matrix_2025.png (the team's best-F1 cut-off)
+   reports/figures/confusion_matrix_2025.png (the team's best-F0.5 cut-off)
 """
 
 # Owner: Ron
 
 import argparse
 import gc
+import json
 
 import matplotlib
 
@@ -66,7 +68,7 @@ def confusion(y, p, cutoff):
 
 def cutoffs(y, p):
     """Cut-off name -> value, chosen on the 2024 check year."""
-    out = {"best F1 (team)": run.best_f1_threshold(y, p)}
+    out = {"best F0.5 (team)": run.best_fbeta_threshold(y, p), "best F1": run.best_f1_threshold(y, p)}
     for share in FLAG_SHARES:
         out[f"riskiest {share:.0%}"] = float(np.quantile(p, 1 - share))
     return out
@@ -105,8 +107,9 @@ def main():
     args = parser.parse_args()
     ensure_dir(OUT)
     ensure_dir(config.FIGURES_DIR)
-    predictors = config.PREDICTORS
-    keep = ["Year"] + predictors + [config.TARGET]           # only what the model needs, to save memory
+    final = config.MODELS_DIR / "candidate_tests.json"     # the final model's predictors (src/models/run.py)
+    predictors = json.loads(final.read_text())["final_predictors"] if final.exists() else config.PREDICTORS
+    keep = list(dict.fromkeys(["Year"] + [c for p in predictors for c in p.split(":")] + [config.TARGET]))           # only what the model needs, to save memory
     train, test = (t[keep] for t in run.load(args.sample))
 
     # 1. Choose the cut-offs on 2024 (fit 2023, check 2024)

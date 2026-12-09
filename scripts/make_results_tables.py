@@ -5,7 +5,7 @@
 -> reports/tables/model_results.xlsx (one sheet per table, plus a README sheet)
    reports/tables/table<k>_<name>.csv (the same tables as CSV)
 
-Run it after python -m src.models.run (and late_rule_search, subset_search), so the tables
+Run it after python -m src.models.run (and late_rule_search, subset_search, weather_test, confusion), so the tables
 always match the latest results.
 """
 
@@ -27,7 +27,10 @@ MODELS = config.MODELS_DIR
 OUT = config.PROJECT_ROOT / "reports" / "tables"
 NAMES = {"Reporting_Airline": "Airline", "Origin": "Origin airport", "Dest": "Destination airport", "Month": "Month",
          "DayOfWeek": "Day of week", "DepHour": "Departure hour", "FlightLength": "Flight length",
-         "ScheduledDepartures": "Airport busyness", "Route": "Route's past late rate"}
+         "ScheduledDepartures": "Airport busyness", "Route": "Route's past late rate",
+         "OriginRain": "Rain at origin", "OriginSnow": "Snow at origin", "OriginGusts": "Wind at origin",
+         "DestRain": "Rain at destination", "DestSnow": "Snow at destination", "DestGusts": "Wind at destination",
+         "Weather": "Weather (6 predictors)"}
 MONTHS = dict(enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September",
                          "October", "November", "December"], 1))
 DAYS = dict(enumerate(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"], 1))
@@ -52,7 +55,7 @@ def level_name(predictor, level):
     return level
 
 
-def models_1_to_8():
+def models_1_to_14():
     s = pd.read_csv(MODELS / "logistic_regression" / "summary.csv")
     s["name"] = [readable(n) if m != "-" else n for m, n in zip(s["model"], s["name"], strict=True)]
     cols = {"model": "Model", "name": "Predictor(s)", "variable_type": "Type", "n_flights": "Flights (fit 2023)",
@@ -71,7 +74,7 @@ def best_subsets():
     confirmed = folder / "confirmed_all_flights.csv"
     if confirmed.exists():
         c = pd.read_csv(confirmed).set_index("predictors")
-        out["AUC 2024, every flight"] = best["predictors"].map(c["auc_check"])
+        out["AUC 2024, 50% confirmation sample"] = best["predictors"].map(c["auc_check"])
     return out
 
 
@@ -93,7 +96,7 @@ def cross_validation():
 
 def extra_terms():
     c = pd.read_csv(MODELS / "candidate_tests.csv")
-    return pd.DataFrame({"Term added to model 8": c["candidate"].map(readable), "LR chi-square": c["lr_chi2_alone"],
+    return pd.DataFrame({"Term added to the combined model": c["candidate"].map(readable), "LR chi-square": c["lr_chi2_alone"],
                          "df": c["lr_df_alone"], "LR p-value": c["lr_p_value_alone"],
                          "AUC gain 2024": c["auc_gain_alone"],
                          "Joins final model": c["joins_final_model"].map({True: "yes", False: "no"})})
@@ -121,7 +124,8 @@ def final_test():
 def odds_ratios(min_flights=5000):
     f = pd.read_csv(MODELS / "final_model_coefficients.csv")
     f = f[(f["predictor"] != "Intercept") & ~f["level"].astype(str).str.contains("infrequent")]
-    f = f[(f["flights"] >= min_flights) | f["predictor"].isin(["DepHour", "FlightLength", "Month", "DayOfWeek"])]
+    f = f[(f["flights"] >= min_flights) | f["predictor"].isin(["DepHour", "FlightLength", "Month", "DayOfWeek",
+                                                               *config.WEATHER_PREDICTORS])]
     return pd.DataFrame({"Predictor": f["predictor"].map(NAMES),
                          "Category": [level_name(p, v) for p, v in zip(f["predictor"], f["level"], strict=True)],
                          "Compared with": [level_name(p, v) for p, v in zip(f["predictor"], f["reference"], strict=True)],
@@ -143,7 +147,26 @@ def late_rule_search():
                          "Late-rate gap across lengths (pts)": r["length_gap_pts"], "Brier skill": r["brier_skill"]})
 
 
-TABLES = [("models_1_to_8", "Models 1-8", models_1_to_8),
+def weather_comparison():
+    c = pd.read_csv(MODELS / "weather_test" / "comparison.csv")
+    return pd.DataFrame({"Model": c["model"], "Predictors": c["predictors"], "Coefficients": c["coefficients"],
+                         "AUC 2024": c["auc_2024"], "Brier 2024": c["brier_2024"],
+                         "Precision, riskiest 20% flagged": c["precision_top20_2024"],
+                         "Recall, riskiest 20% flagged": c["recall_top20_2024"],
+                         "LR chi-square": c.get("lr_chi2"), "LR df": c.get("lr_df"), "LR p-value": c.get("lr_p_value")})
+
+
+def cutoffs():
+    a = pd.read_csv(MODELS / "confusion_matrix" / "cutoffs_2024.csv").assign(year="2024 (choose)")
+    b = pd.read_csv(MODELS / "confusion_matrix" / "test_2025.csv").assign(year="2025 (test once)")
+    c = pd.concat([a, b], ignore_index=True)
+    return pd.DataFrame({"Year": c["year"], "Rule": c["rule"], "Cut-off": c["cutoff"], "Flights": c["flights"],
+                         "True positives": c["tp"], "False positives": c["fp"], "False negatives": c["fn"],
+                         "True negatives": c["tn"], "Precision": c["precision"], "Recall": c["recall"],
+                         "Share flagged": c["flagged_share"], "Accuracy": c["accuracy"]})
+
+
+TABLES = [("models_1_to_14", "Models 1-14", models_1_to_14),
           ("best_subsets", "Best subsets", best_subsets),
           ("predictor_contribution", "Predictor gains", predictor_contribution),
           ("extra_terms", "Extra terms", extra_terms),
@@ -151,26 +174,34 @@ TABLES = [("models_1_to_8", "Models 1-8", models_1_to_8),
           ("odds_ratios", "Odds ratios", odds_ratios),
           ("calibration", "Calibration 2025", calibration),
           ("late_rule_search", "Late rule search", late_rule_search),
-          ("cross_validation", "5-fold CV", cross_validation)]
+          ("cross_validation", "5-fold CV", cross_validation),
+          ("weather_comparison", "With vs without weather", weather_comparison),
+          ("cutoffs", "Cut-offs", cutoffs)]
 
 README = [
-    "Results of the logistic regression for LateArrival (late = 10%+ of the scheduled flight time, at least 10 min; "
-    "45+ min from 7 hours).",
+    f"Results of the logistic regression for LateArrival (late = {config.DELAY_THRESHOLD_MIN}+ min late, or "
+    f"{config.LATE_SHARE:.0%}+ of the scheduled flight time late, whichever is lower).",
+    "Predictors: 7 from the schedule + 6 weather predictors (rain, snow, wind at the departure and arrival airports "
+    "that day, Open-Meteo archive; a fair day where an airport has no weather data yet).",
     "Data: BTS On-Time Performance, 10% random sample of flights with an arrival result. "
     "Fit 2023, compared on 2024, final model fitted on 2023-2024 and tested once on 2025.",
     "Built from models/ by scripts/make_results_tables.py; rerun it after the models change.",
     "",
     "Sheets:",
-    "Models 1-8: each predictor alone (1-7) and all 7 combined (8), with fit statistics and 2024 scores.",
-    "Best subsets: the best model with 1 to 7 predictors (127 models tried); last column refitted on every flight.",
-    "Predictor gains: average 2024 AUC gain when a predictor is added to a subset without it.",
-    "Extra terms: busyness, route history and interactions added to model 8 (joins only if AUC rises 0.002+).",
+    "Models 1-14: each predictor alone (1-13) and all 13 combined (14), with fit statistics and 2024 scores.",
+    "Best subsets: the best model with 1 to 8 blocks (7 schedule predictors + the 6 weather predictors as one block; "
+    "255 models tried); last column refitted on a separate 50% sample of flights.",
+    "Predictor gains: average 2024 AUC gain when a predictor (or the weather block) is added to a subset without it.",
+    "Extra terms: busyness, route history and interactions added to the combined model (joins only if AUC rises 0.002+).",
     "Final test 2025: final model vs baseline, plus the tree-model comparison.",
     "Odds ratios: final model, each category vs its reference, other predictors held fixed "
     "(airports with 5,000+ training flights).",
     "Calibration 2025: predicted vs actual late rate by tenth of predicted risk.",
     "Late rule search: candidate definitions of late, compared at BTS's 15-minute late rate.",
-    "5-fold CV: models 1-8 cross-validated on 2023-2024 (random stratified folds and 5 time blocks), mean and sd.",
+    "5-fold CV: models 1-14 cross-validated on 2023-2024 (random stratified folds and 5 time blocks), mean and sd.",
+    "With vs without weather: the 7 schedule predictors alone and with the 6 weather predictors, same flights, 2024.",
+    "Cut-offs: confusion matrix at each cut-off rule, chosen on 2024 and tested once on 2025; the team uses best F0.5 "
+    "(precision counts twice as much as recall).",
 ]
 
 

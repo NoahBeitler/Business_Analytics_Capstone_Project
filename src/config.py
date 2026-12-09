@@ -72,10 +72,27 @@ BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison a
 #   changed: scheduled flight time enters as length bands (FlightLength), because the late
 #            rate is flat up to ~3 hours and then falls, which one straight-line term misses
 #   dropped: Distance (correlation 0.98 with flight time, a near-duplicate)
-# This gives 8 models: one logistic regression per predictor, plus all 7 combined (model 8).
+# Plus the 6 weather predictors below (Dec 8, 2026).
+# This gives 14 models: one logistic regression per predictor (models 1-13), plus all 13 combined (model 14).
 CATEGORICAL_PREDICTORS = ["Reporting_Airline", "Origin", "Dest", "Month", "DayOfWeek", "DepHour", "FlightLength"]
 NUMERIC_PREDICTORS = []
-PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS
+
+# Weather predictors (team decision, Dec 8, 2026): the day's weather at the departure and arrival
+# airports, from Open-Meteo's historical archive (src/data/weather.py -> WEATHER_FILE), joined on the
+# airport and FlightDate in src/features/build_features.py. Each is a few bands (WEATHER_BANDS).
+# The real weather is like a perfect forecast: the model is for checking a flight shortly before it
+# leaves, when the forecast is known; weeks ahead the weather is not known. Airports not yet in
+# WEATHER_FILE count as a fair day (their airport dummy carries their average).
+# BTS's WeatherDelay is NOT used: it is filled in after the flight (see LEAKAGE_COLUMNS).
+WEATHER_FILE = DATA_REFERENCE / "weather_daily.csv"
+WEATHER_PREDICTORS = ["OriginRain", "OriginSnow", "OriginGusts", "DestRain", "DestSnow", "DestGusts"]
+WEATHER_BANDS = {   # column in WEATHER_FILE -> (band edges, labels); a value v is in [edge_i, edge_i+1)
+    "Rain": ("precipitation_mm", [0, 0.1, 2.5, 10, 25], ["none", "light", "moderate", "heavy", "very heavy"]),
+    "Snow": ("snowfall_cm", [0, 0.01, 2], ["none", "some", "heavy"]),
+    "Gusts": ("wind_gusts_kmh", [0, 40, 60], ["calm", "windy", "very windy"]),
+}
+
+PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS + WEATHER_PREDICTORS
 
 # Scheduled flight time bands for FlightLength (minutes; the last band is open-ended)
 FLIGHT_LENGTH_BANDS = [0, 60, 120, 180, 240, 360]
@@ -90,6 +107,12 @@ FLIGHT_LENGTH_LABELS = ["<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+"]
 CANDIDATE_PREDICTORS = ["ScheduledDepartures", "Route"]
 MIN_AUC_GAIN = 0.002
 
+# High-risk cut-off (team vote, Dec 8, 2026): the cut-off with the best F-beta score on 2024, with
+# beta = 0.5, which counts precision (a "late" warning that is right) twice as much as recall.
+# Why: telling a customer a flight will be late when it leaves on time is the worst mistake.
+# (Before: best F1, beta = 1, precision and recall equal.)
+THRESHOLD_BETA = 0.5
+
 # Interactions tested the same way: every pair of the 7 predictors, e.g. "Month:DepHour" lets the
 # evening effect differ by month. Origin:Dest is left out: that is the route (tested above).
 INTERACTIONS = [f"{a}:{b}" for i, a in enumerate(CATEGORICAL_PREDICTORS) for b in CATEGORICAL_PREDICTORS[i + 1:]
@@ -99,7 +122,7 @@ INTERACTIONS = [f"{a}:{b}" for i, a in enumerate(CATEGORICAL_PREDICTORS) for b i
 # used as categories, so each value gets its own coefficient (e.g. the model can
 # learn that July is high risk and October low risk).
 VARIABLE_TYPES = {
-    **{p: "Qualitative" for p in CATEGORICAL_PREDICTORS},
+    **{p: "Qualitative" for p in CATEGORICAL_PREDICTORS + WEATHER_PREDICTORS},
     "ScheduledDepartures": "Quantitative",
     "Route": "Qualitative (entered as its past late rate)",
     TARGET: "Qualitative (binary dependent variable)",

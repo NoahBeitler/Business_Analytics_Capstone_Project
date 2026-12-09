@@ -1,0 +1,3 @@
+Model,Predictors,Coefficients,AUC 2024,Brier 2024,"Precision, riskiest 20% flagged","Recall, riskiest 20% flagged",LR chi-square,LR df,LR p-value
+without weather,7,254,0.6454,0.169,0.3793,0.3292,,,
+with weather,13,270,0.6743,0.1646,0.4158,0.361,13178.5545,16.0,0.0

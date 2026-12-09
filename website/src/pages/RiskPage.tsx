@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { HourRiskChart, type HourRisk } from "../components/HourRiskChart";
 import {
-  airlineName, chanceLate, hourName, lateFrom, loadModel, loadOrigin, num, pct, rarelySeen, riskLabel,
+  WEATHER_BANDS, airlineName, chanceLate, hourName, lateFrom, loadModel, loadOrigin, num, pct, rarelySeen, riskLabel,
   type Flight, type Model, type OriginData, type Site,
 } from "../data";
 
@@ -32,6 +32,7 @@ export function RiskPage({ site }: { site: Site }) {
   const [date, setDate] = useState(inTwoWeeks);
   const [time, setTime] = useState("17:30");
   const [typed, setTyped] = useState<{ key: string; value: string }>();
+  const [weather, setWeather] = useState<Record<string, string>>({});   // forecast at both airports; empty = fair day
 
   useEffect(() => { loadModel().then(setModel, () => setFailed(true)); }, []);
 
@@ -87,7 +88,8 @@ export function RiskPage({ site }: { site: Site }) {
   const ownHours = [...ownLatest].filter(([, n]) => n >= MIN_LATEST_YEAR).map(([h]) => h);
   const hours = [...new Set([...ownHours, hour])].sort((a, b) => a - b);
 
-  const flight = (h: number): Flight => ({ airline, origin: from, dest: to, date, hour: h, minutes });
+  const flight = (h: number): Flight => ({ airline, origin: from, dest: to, date, hour: h, minutes, weather });
+  const usesWeather = Object.keys(model.terms).some((name) => /^(Origin|Dest)(Rain|Snow|Gusts)$/.test(name));
   const rows: HourRisk[] = ready ? hours.map((h) => {
     const rate = pastRate(past.get(h));
     return { hour: h, chance: chanceLate(model, flight(h)), past: rate === undefined ? undefined : { rate, flights: past.get(h)!.flights } };
@@ -136,6 +138,22 @@ export function RiskPage({ site }: { site: Site }) {
             <small>{typical ? `Filled in with this airline’s typical time on the route (${typical} min).` : "Gate to gate."}</small>
           </label>
         </div>
+        {usesWeather && (
+          <fieldset className="risk-form weather-form">
+            <legend>Weather forecast for the flight date (leave on the first choice for a fair day)</legend>
+            {(["Origin", "Dest"] as const).map((end) => Object.entries(WEATHER_BANDS).map(([kind, band]) => {
+              const key = `${end}${kind}`;
+              return (
+                <label className="field" key={key}>{band.label} at {end === "Origin" ? from : to}
+                  <select value={weather[key] ?? band.levels[0]} onChange={(e) => setWeather({ ...weather, [key]: e.target.value })}>
+                    {band.levels.map((l) => <option key={l} value={l}>{l}</option>)}
+                  </select>
+                  <small>{band.note}</small>
+                </label>
+              );
+            }))}
+          </fieldset>
+        )}
         {switched && (
           <p className="few-note switched">
             {asked.from}–{asked.to ?? "?"}{asked.airline ? ` on ${airlineName(asked.airline)}` : ""} wasn’t flown regularly
@@ -223,7 +241,7 @@ export function RiskPage({ site }: { site: Site }) {
                 <ul>
                   <li><b>Late</b> means arriving {site.lateMinutes}+ minutes late, or {Math.round(100 * site.lateShare)}%+ of the scheduled flight time late, whichever is lower. For this flight, that is {lateFrom(site, minutes)} or more minutes.</li>
                   <li><b>Risk labels:</b> Low is under {pct(low, 0)}, Medium is {pct(low, 0)} to under {pct(medium, 0)}, High is {pct(medium, 0)} and over.</li>
-                  <li><b>The estimate</b> comes from a logistic regression on {model.trainYears.join("–")} flights, using airline, airports, month, weekday, departure hour and flight length. It is computed in your browser from the model’s published coefficients.</li>
+                  <li><b>The estimate</b> comes from a logistic regression on {model.trainYears.join("–")} flights, using airline, airports, month, weekday, departure hour, flight length and the day’s weather at both airports (a fair day unless you choose a forecast above). It is computed in your browser from the model’s published coefficients.</li>
                   <li><b>Limits:</b> it ranks flights by risk and can’t say whether one flight will be late. It doesn’t know the day’s weather, air traffic or the incoming plane, and it covers late arrivals only, not cancellations.</li>
                 </ul>
               </details>

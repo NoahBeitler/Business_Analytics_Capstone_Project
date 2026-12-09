@@ -1,4 +1,4 @@
-"""5-fold cross-validation of models 1-8:  python -m src.models.cross_validation --sample 0.1
+"""5-fold cross-validation of models 1-14:  python -m src.models.cross_validation --sample 0.1
 
 Data: the training years 2023-2024 only (2025 stays untouched for the one final test).
 Each model is fitted 5 times, each time on 4/5 of the flights, and scored on the 1/5 it did not see,
@@ -38,7 +38,7 @@ SCHEMES = ["random", "time"]
 
 
 def models():
-    """Models 1-7 (one predictor each) and model 8 (all 7), as in src/models/run.py."""
+    """One model per predictor (models 1-13) and all of them combined (model 14), as in src/models/run.py."""
     names = config.PREDICTORS + [f"All {len(config.PREDICTORS)} combined"]
     return [(k, name, config.PREDICTORS if k == len(names) else [name]) for k, name in enumerate(names, start=1)]
 
@@ -72,7 +72,7 @@ def cross_validate(train, schemes=SCHEMES, k=K):
                              "validation_late_rate": float(y.mean()),
                              "auc": float(roc_auc_score(y, p)), "brier": float(brier_score_loss(y, p)),
                              "log_loss": float(log_loss(y, p, labels=[0, 1]))})
-            log.info("%s fold %d: model 8 AUC %.4f (validation %s to %s)", scheme, fold, rows[-1]["auc"],
+            log.info("%s fold %d: combined model AUC %.4f (validation %s to %s)", scheme, fold, rows[-1]["auc"],
                      rows[-1]["validation_from"], rows[-1]["validation_to"])
     table = pd.DataFrame(rows)
     summary = (table.groupby(["scheme", "model", "name"], sort=False)
@@ -84,7 +84,7 @@ def cross_validate(train, schemes=SCHEMES, k=K):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="5-fold cross-validation of models 1-8 on 2023-2024")
+    parser = argparse.ArgumentParser(description="5-fold cross-validation of models 1-14 on 2023-2024")
     parser.add_argument("--sample", type=float, help="use this random fraction of the flights, e.g. 0.1")
     parser.add_argument("--schemes", nargs="+", default=SCHEMES, choices=SCHEMES)
     args = parser.parse_args()

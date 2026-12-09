@@ -1,18 +1,18 @@
 {
-  "model_8": {
-    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength",
+  "combined_model": {
+    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + OriginRain + OriginSnow + OriginGusts + DestRain + DestSnow + DestGusts",
     "n_flights": 674290,
-    "coefficients": 254,
-    "log_likelihood": -342039.0300822633,
-    "null_log_likelihood": -363325.457433117,
-    "lr_chi2": 42572.85470170737,
+    "coefficients": 270,
+    "log_likelihood": -335449.752836669,
+    "null_log_likelihood": -363325.4574331169,
+    "lr_chi2": 55751.409192895866,
     "lr_p_value": 0.0,
-    "mcfadden_r2": 0.05858776729063142,
-    "aic": 684588.0601645266,
-    "bic": 687500.5211334532,
+    "mcfadden_r2": 0.07672378586787976,
+    "aic": 671441.505673338,
+    "bic": 674536.7092912954,
     "newton_iterations": 6,
-    "auc_check": 0.6453610484553922,
-    "brier_check": 0.16904967316726052
+    "auc_check": 0.674315733511632,
+    "brier_check": 0.16456594672211755
   },
   "final_predictors": [
     "Reporting_Airline",
@@ -21,24 +21,30 @@
     "Month",
     "DayOfWeek",
     "DepHour",
-    "FlightLength"
+    "FlightLength",
+    "OriginRain",
+    "OriginSnow",
+    "OriginGusts",
+    "DestRain",
+    "DestSnow",
+    "DestGusts"
   ],
   "final_model_check": {
-    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength",
+    "predictors": "Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + OriginRain + OriginSnow + OriginGusts + DestRain + DestSnow + DestGusts",
     "n_flights": 674290,
-    "coefficients": 254,
-    "log_likelihood": -342039.0300822633,
-    "null_log_likelihood": -363325.457433117,
-    "lr_chi2": 42572.85470170737,
+    "coefficients": 270,
+    "log_likelihood": -335449.752836669,
+    "null_log_likelihood": -363325.4574331169,
+    "lr_chi2": 55751.409192895866,
     "lr_p_value": 0.0,
-    "mcfadden_r2": 0.05858776729063142,
-    "aic": 684588.0601645266,
-    "bic": 687500.5211334532,
+    "mcfadden_r2": 0.07672378586787976,
+    "aic": 671441.505673338,
+    "bic": 674536.7092912954,
     "newton_iterations": 6,
-    "auc_check": 0.6453610484553922,
-    "brier_check": 0.16904967316726052
+    "auc_check": 0.674315733511632,
+    "brier_check": 0.16456594672211755
   },
-  "threshold": 0.2142586607547151,
-  "auc_gain_over_model_8": 0.0,
+  "threshold": 0.31828334762013305,
+  "auc_gain_over_combined_model": 0.0,
   "rule": "screened alone; then added best first if the 2024 AUC still rises by at least 0.002 and LR p < 0.05"
 }

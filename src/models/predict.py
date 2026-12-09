@@ -2,6 +2,10 @@
 
     from src.models.predict import predict_one
     predict_one("DL", "ATL", "BOS", "2025-07-04", dep_time=1730, crs_elapsed_time=144)
+    predict_one("DL", "ATL", "BOS", "2025-07-04", 1730, 144, weather={"OriginRain": "heavy", "DestGusts": "windy"})
+
+Weather (config.WEATHER_PREDICTORS): the day's forecast at the departure and arrival airports, in the
+bands of config.WEATHER_BANDS. Any weather not given is taken as a fair day (no rain, no snow, calm).
 
 Uses the final model saved by `python -m src.models.run` (models/delay_model.joblib).
 """
@@ -20,6 +24,8 @@ from src.utils import hhmm_to_hour, require_file
 
 DEFAULT_MODEL_PATH = config.MODELS_DIR / "delay_model.joblib"
 RISK_LABELS = [(0.15, "Low"), (0.30, "Medium"), (1.01, "High")]
+FAIR_WEATHER = {f"{end}{kind}": labels[0] for end in ("Origin", "Dest")
+                for kind, (_, _, labels) in config.WEATHER_BANDS.items()}   # none / none / calm
 
 
 @lru_cache(maxsize=2)
@@ -32,7 +38,8 @@ def load_model(path=DEFAULT_MODEL_PATH):
 def model_input(flights, busyness=None):
     """The model's predictors from schedule fields: Month and DayOfWeek come from the date,
     DepHour from the departure time (hhmm), FlightLength from the scheduled minutes.
-    Missing ScheduledDepartures are filled with the airport's typical count for that hour."""
+    Missing ScheduledDepartures are filled with the airport's typical count for that hour;
+    missing weather with a fair day (FAIR_WEATHER)."""
     df = flights.copy()
     for col in ("Reporting_Airline", "Origin", "Dest"):
         df[col] = df[col].astype(str).str.strip().str.upper()
@@ -49,6 +56,12 @@ def model_input(flights, busyness=None):
     df["DepHour"] = hhmm_to_hour(df["CRSDepTime"]).to_numpy()
     df["FlightLength"] = flight_length(df["CRSElapsedTime"]).to_numpy()
     df["Route"] = df["Origin"] + "-" + df["Dest"]
+    for col, fair in FAIR_WEATHER.items():
+        given = df[col] if col in df else pd.Series(None, index=df.index, dtype=object)
+        bad = given.notna() & ~given.isin(config.WEATHER_BANDS[col.removeprefix("Origin").removeprefix("Dest")][2])
+        if bad.any():
+            raise ValueError(f"{col} must be one of {config.WEATHER_BANDS[col.removeprefix('Origin').removeprefix('Dest')][2]}")
+        df[col] = given.fillna(fair)
     if busyness is not None:
         typical = [busyness.get((o, h), busyness.mean()) for o, h in zip(df["Origin"], df["DepHour"])]
         given = df["ScheduledDepartures"] if "ScheduledDepartures" in df else pd.Series(np.nan, index=df.index)
@@ -57,14 +70,16 @@ def model_input(flights, busyness=None):
 
 
 def predict_one(airline, origin, dest, flight_date, dep_time, crs_elapsed_time, scheduled_departures=None,
-                model_path=DEFAULT_MODEL_PATH):
-    """Score one planned flight (dep_time as hhmm, e.g. 1730); returns what the dashboard shows."""
+                weather=None, model_path=DEFAULT_MODEL_PATH):
+    """Score one planned flight (dep_time as hhmm, e.g. 1730); returns what the dashboard shows.
+    weather: optional dict, e.g. {"OriginRain": "heavy", "DestSnow": "some"}; the rest is a fair day."""
     bundle = load_model(model_path)
     model = bundle["model"]
     flight = model_input(pd.DataFrame([{"Reporting_Airline": airline, "Origin": origin, "Dest": dest,
                                         "FlightDate": flight_date, "CRSDepTime": dep_time,
                                         "CRSElapsedTime": crs_elapsed_time,
-                                        "ScheduledDepartures": scheduled_departures}]), bundle.get("busyness"))
+                                        "ScheduledDepartures": scheduled_departures, **(weather or {})}]),
+                         bundle.get("busyness"))
     probability = float(model.predict_proba(flight)[0])
     rarely_seen = {col: flight[col].iloc[0] for col in ("Reporting_Airline", "Origin", "Dest")
                    if col in model.categorical and str(flight[col].iloc[0]) not in model.known_levels(col)}

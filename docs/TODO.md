@@ -2,11 +2,15 @@
 
 Everyone does an equal share of the work. Noach writes most of the code; Nadav, Kobi, and Ron plan, analyze, test, write, and present. Check off your boxes as you finish them. Dates follow `docs/project_timeline.md`.
 
-**Agreed rules:** we predict `LateArrival` (15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower) with logistic regression, on flights with an arrival result. Predictors must be known when a flight is booked; the 7 in the model were chosen in `notebooks/03_eda.ipynb`. Fit on 2023, compare on 2024, test once on 2025. Details: `PROJECT_PLAN.md` and `docs/03_methodology.md`.
+**Agreed rules:** we predict `LateArrival` (15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower) with logistic regression, on flights with an arrival result. Predictors: the 7 schedule predictors chosen in `notebooks/03_eda.ipynb`, plus 6 weather predictors (rain, snow, wind at both airports that day; added Dec 8). The high-risk cut-off is the best F0.5 on 2024 (team vote, Dec 8). Fit on 2023, compare on 2024, test once on 2025. Details: `PROJECT_PLAN.md` and `docs/03_methodology.md`.
+
+## Note for the team (Ron, Dec 8)
+
+The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.674** (0.639 before); at the cut-off 0.318, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Delay risk page and the calculator page use the new model (the website page has weather-forecast inputs). Weather covers the 111 busiest airports so far (the free archive allows ~128 a day); flights at the other airports count as a fair day until we add them and rerun.
 
 ## Done so far (whole team)
 
-Data downloaded, combined, cleaned and validated (36 months, 20.9 million flights); data dictionary; EDA and predictor choice; delay-cause analysis; models 1–8, extra-predictor tests, tree comparison, and the 2025 test (10% sample); dashboard website live at https://business-analytics-capstone-project.vercel.app (deployed from Noach's Vercel on Dec 7; it updates itself on every push to `main`). Earlier work under the 15-minute definition is in `archive/`.
+Data downloaded, combined, cleaned and validated (36 months, 20.9 million flights); data dictionary; EDA and predictor choice; delay-cause analysis; models 1–14 with the weather predictors, extra-predictor tests, tree comparison, F0.5 cut-off and confusion matrix, and the 2025 test (10% sample); dashboard website live at https://business-analytics-capstone-project.vercel.app (deployed from Noach's Vercel on Dec 7; it updates itself on every push to `main`). Earlier work under the 15-minute definition is in `archive/`.
 
 ---
 
@@ -44,6 +48,9 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [ ] Individual updates
 
 ## Ron: analysis and visualization lead
+
+- [x] Add the day's weather to the model and rerun everything (Dec 8): `src/data/weather.py`, `src/models/weather_test.py`, 6 weather predictors, F0.5 cut-off, calculator weather inputs
+- [ ] Download the weather for the remaining airports (`python -m src.data.weather --top 400`, ~128 airports a day; 111 of 362 so far), then rebuild the model tables and rerun the models
 
 - [x] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline controls
 - [ ] Review the EDA charts and findings in `notebooks/03_eda.ipynb` and add to the headline findings
