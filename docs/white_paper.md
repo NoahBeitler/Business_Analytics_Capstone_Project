@@ -6,7 +6,7 @@
 **Team:** Nadav Yehuda Ohayon, Kobi Luzhanskiy, Noach Beitler, Ron Meir Edery
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project (branch `main`)
 **Live dashboard:** https://business-analytics-capstone-project.vercel.app
-**Written:** December 14, 2026. Describes the code and results on `main` as of the December 8 weather update.
+**Written:** December 14, 2026. Describes the code and results on `main` as of December 14 (weather for all 362 airports, December 9; risk labels tied to the cut-off, December 14).
 
 ---
 
@@ -28,7 +28,7 @@ It is written in the order you would work:
 | 14. Recipes | Step-by-step instructions for the changes people most often need |
 | 15. Troubleshooting | Error messages we have hit, what causes them, and the fix |
 | 16. Known limitations and open issues | What is not finished or not perfect |
-| Appendices | Settings, output files, glossary |
+| Appendices | Settings, output files, glossary, and an index of every code file |
 
 Code in this paper is copied from the repository. When a block is shortened, the omitted lines are marked `...`. File paths are relative to the repository root, and every command is run from the repository root.
 
@@ -59,10 +59,10 @@ All results come from a 10% random sample of flights (1.37 million training flig
 
 | Measure | Model | Baseline (every flight gets the average) |
 |---|---|---|
-| ROC AUC (0.5 = coin flip, 1 = perfect) | **0.674** | 0.500 |
-| Late rate, riskiest tenth of flights | 50.2% | 24.5% |
+| ROC AUC (0.5 = coin flip, 1 = perfect) | **0.675** | 0.500 |
+| Late rate, riskiest tenth of flights | 50.6% | 24.5% |
 | Late rate, safest tenth of flights | 10.2% | 24.5% |
-| Flights flagged "high risk" at the cut-off 0.318 | 21% | — |
+| Flights flagged "high risk" at the cut-off 0.320 | 21% | — |
 | Of the flagged flights, how many were late (precision) | 43% | — |
 
 Without the weather predictors the 2025 AUC is 0.639. The model ranks flights by risk well. It cannot promise that any single flight will be on time, because most delays come from things a schedule cannot see.
@@ -73,7 +73,7 @@ Without the weather predictors the 2025 AUC is 0.639. The model ranks flights by
 2. A group modeling notebook with its outputs (`notebooks/06_modeling.ipynb`).
 3. A dashboard website with five pages: routes, airports, time of day, delay reasons and delay risk (`website/`).
 4. A single-page delay calculator (`docs/index.html`).
-5. 75 automated tests (`tests/`).
+5. 76 automated tests (`tests/`).
 
 ---
 
@@ -113,7 +113,7 @@ Check the install before going further:
 pytest
 ```
 
-You should see `74 passed, 1 skipped` (the count grows as tests are added). The skipped test is the comparison with `statsmodels`; `pip install statsmodels` and it runs and passes. The tests use small made-up tables, so they need no flight data.
+You should see `75 passed, 1 skipped` (the count grows as tests are added). The skipped test is the comparison with `statsmodels`; `pip install statsmodels` and it runs and passes. The tests use small made-up tables, so they need no flight data.
 
 ### 2.3 Rebuild the data (once, about 1–1.5 hours)
 
@@ -135,7 +135,7 @@ python -m src.data.validate
 | `build_features` | `data/processed/model_train.parquet` (2023–2024) and `model_test.parquet` (2025) | A few minutes | The log prints the late rate: about 23.0% for train and 24.4% for test. |
 | `validate` | `docs/data_validation_report.md` | A few minutes | Every check reads Pass. |
 
-**Do not run `python -m src.data.weather` if you want our exact numbers.** The weather file our results used is already in the repository (`data/reference/weather_daily.csv`, the 111 busiest airports). Downloading more airports changes the predictors, and with them every result. Section 14.4 explains how to extend it on purpose.
+**You do not need to download the weather.** The weather file our results used is already in the repository (`data/reference/weather_daily.csv`: all 362 airports, every day of 2023–2025). `python -m src.data.weather` skips airports already in the file, so running it adds nothing. Section 14.4 explains how to download it again from scratch.
 
 ### 2.4 Rerun the models (about 40–60 minutes on the 10% sample)
 
@@ -172,12 +172,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 Compare what you get with section 10.
 
-**About `scripts/run_pipeline.sh`.** This script runs every step in one go (Git Bash or any Unix shell). It is good for a first build, but it differs from the published run in two ways:
-
-- it runs `src.data.weather --top 400`, which adds airports;
-- it runs `src.models.run` and `cross_validation` on every flight.
-
-So its numbers will differ from ours, and it needs much more memory. To match the paper, use the commands above.
+**About `scripts/run_pipeline.sh`.** This script runs every step in one go (Git Bash or any Unix shell). It is good for a first build, but it runs `src.models.run` and `cross_validation` on **every flight**, not on the 10% sample. So its numbers will differ slightly from ours, and it needs much more memory (section 2.1). To match the paper, use the commands above.
 
 ---
 
@@ -330,7 +325,7 @@ Points to know:
 - **Coordinates** come from `data/reference/airports.csv`. "Busiest" is measured from `reports/tables/dashboard/route.csv` (committed), so this step does not need the flight data.
 - **Rate limit.** The free archive allows about 5,000 "units" an hour, and three years at one airport costs about 80. In practice that is about 128 airports a day. On a `429 Too Many Requests` the script waits a minute and tries again, for up to 70 minutes.
 - **It resumes.** It saves after every airport and skips airports already in the file, so you can run it again on later days.
-- **Coverage today:** 111 of the 362 airports in the data. Flights at the other airports are treated as a fair day (section 6.3).
+- **Coverage:** all 362 airports in the data, every day of 2023–2025 (completed December 9, 2026). A day missing from the file would count as a fair day (section 6.3).
 - **Days are local days** (`timezone=auto`), matching BTS's local `FlightDate`.
 
 ### 4.5 Model tables (`src/features/build_features.py`)
@@ -492,7 +487,7 @@ def add_weather(df, weather=None):
 
 **An airport or day with no weather in the file counts as a fair day** (none / none / calm). A separate "unknown" level would duplicate the airport dummies of the airports without weather, and the regression could not tell the two apart. With the fair-day fill, the airport's own coefficient carries its average instead.
 
-**This is the most important caveat in the project.** The weather columns hold the weather that *really happened*, which works like a perfect forecast. So the model is meant for checking a flight shortly before departure, when a forecast exists. Weeks ahead, nobody knows the weather: at that point the honest number is the schedule-only AUC (0.639 on 2025), not 0.674. Section 16 lists this with the other limitations.
+**This is the most important caveat in the project.** The weather columns hold the weather that *really happened*, which works like a perfect forecast. So the model is meant for checking a flight shortly before departure, when a forecast exists. Weeks ahead, nobody knows the weather: at that point the honest number is the schedule-only AUC (0.639 on 2025), not 0.675. Section 16 lists this with the other limitations.
 
 ### 6.4 Candidates that were tested and left out
 
@@ -649,11 +644,11 @@ if lr_test(current, bigger)["lr_p_value"] < 0.05 and gain >= config.MIN_AUC_GAIN
     predictors.append(r["candidate"])
 ```
 
-Result: **none joined.** The best, airline × departure hour, added 0.0018 to the AUC with χ² = 2,380 on 166 degrees of freedom. Several interactions had χ² in the thousands but *lowered* the 2024 AUC (airline × month: χ² 2,387, AUC −0.0025): they describe 2023's calendar, not a lasting pattern. The final predictors are saved in `models/candidate_tests.json`.
+Result: **none joined.** The best, airline × departure hour, added 0.0017 to the AUC with χ² = 2,366 on 166 degrees of freedom. Several interactions had χ² in the thousands but *lowered* the 2024 AUC (airline × month: χ² 2,350, AUC −0.0025): they describe 2023's calendar, not a lasting pattern. The final predictors are saved in `models/candidate_tests.json`.
 
 ### 8.4 Step 3: a more flexible comparison model (`tree_comparison`)
 
-Gradient-boosted trees (scikit-learn `HistGradientBoostingClassifier`, 300 trees) on the same predictors. Trees learn curves and interactions by themselves, so they show how much a black box could add. On 2024 they score **0.680** against **0.674** for the regression. The limit is the information in the data, not the method.
+Gradient-boosted trees (scikit-learn `HistGradientBoostingClassifier`, 300 trees) on the same predictors. Trees learn curves and interactions by themselves, so they show how much a black box could add. On 2024 they score **0.681** against **0.676** for the regression. The limit is the information in the data, not the method.
 
 ### 8.5 Step 4: the final model (`final_test`)
 
@@ -702,7 +697,7 @@ Random folds always score a little higher, because flights in the same fold shar
 
 ### 8.8 With and without weather: `weather_test.py`
 
-The same 7 schedule predictors, with and without the 6 weather predictors, are fitted and scored on exactly the same flights. On 2024 the AUC rose from 0.645 to 0.674 (LR χ² = 13,179 on 16 degrees of freedom).
+The same 7 schedule predictors, with and without the 6 weather predictors, are fitted and scored on exactly the same flights. On 2024 the AUC rose from 0.645 to 0.676 (LR χ² = 13,901 on 16 degrees of freedom).
 
 ---
 
@@ -723,18 +718,20 @@ The cut-off is chosen on 2024 and then applied unchanged to 2025. `src/models/co
 
 | Rule (chosen on 2024) | Cut-off | 2025: flagged | Precision | Recall |
 |---|---|---|---|---|
-| **Best F0.5 (team)** | **0.318** | **21%** | **43.1%** | **37.1%** |
-| Best F1 | 0.220 | 46% | 34.5% | 65.3% |
-| Riskiest 10% | 0.392 | 10% | 50.1% | 20.8% |
-| Riskiest 30% | 0.273 | 31% | 39.0% | 49.6% |
+| **Best F0.5 (team)** | **0.320** | **21%** | **43.4%** | **37.1%** |
+| Best F1 | 0.226 | 44% | 35.1% | 63.4% |
+| Riskiest 10% | 0.394 | 10% | 50.4% | 20.9% |
+| Riskiest 30% | 0.273 | 31% | 39.2% | 49.6% |
 
 For comparison, 24.5% of all 2025 flights were late. At the team's cut-off, a flagged flight was 1.8 times as likely as average to be late.
 
-Separately from the yes/no flag, `src/models/predict.py` gives the dashboard three labels:
+`src/models/predict.py` also gives the dashboard three labels. **High starts exactly at the cut-off**, so a High label and a "late" warning always agree (team decision, December 14):
 
 ```python
-RISK_LABELS = [(0.15, "Low"), (0.30, "Medium"), (1.01, "High")]
+RISK_LABELS = [(0.15, "Low"), (0.3196, "Medium"), (1.01, "High")]   # [upper limit, label]
 ```
+
+The 0.3196 is typed in by hand. A test (`tests/test_models.py`) fails if it no longer matches the cut-off saved in the model, which reminds you to update it after a rerun.
 
 To change the cut-off rule, see section 14.5.
 
@@ -742,7 +739,7 @@ To change the cut-off rule, see section 14.5.
 
 ## 10. Results you should get
 
-These are the published numbers. They come from the 10% sample and the committed weather file for 111 airports. A rebuild with the same data and commands should match **to within about ±0.002 AUC**. Larger differences mean something is different: a weather file with more airports, a run on every flight, or a different late rule.
+These are the published numbers. They come from the 10% sample and the committed weather file (all 362 airports). A rebuild with the same data and commands should match **to within about ±0.002 AUC**. Larger differences mean something is different: a changed weather file, a run on every flight, or a different late rule.
 
 ### 10.1 Data
 
@@ -766,43 +763,43 @@ These are the published numbers. They come from the 10% sample and the committed
 | 5 | Day of week | 6 | 0.002 | 0.532 |
 | 6 | Departure hour | 20 | 0.027 | **0.618** |
 | 7 | Flight length | 5 | 0.001 | 0.520 |
-| 8 | Origin rain | 4 | 0.011 | 0.563 |
-| 9 | Origin snow | 2 | 0.002 | 0.510 |
-| 10 | Origin gusts | 2 | 0.002 | 0.523 |
-| 11 | Destination rain | 4 | 0.009 | 0.557 |
-| 12 | Destination snow | 2 | 0.001 | 0.505 |
-| 13 | Destination gusts | 2 | 0.003 | 0.526 |
-| **14** | **All 13** | **270** | **0.077** | **0.674** |
+| 8 | Origin rain | 4 | 0.012 | 0.567 |
+| 9 | Origin snow | 2 | 0.003 | 0.512 |
+| 10 | Origin gusts | 2 | 0.002 | 0.524 |
+| 11 | Destination rain | 4 | 0.010 | 0.562 |
+| 12 | Destination snow | 2 | 0.001 | 0.506 |
+| 13 | Destination gusts | 2 | 0.003 | 0.528 |
+| **14** | **All 13** | **270** | **0.078** | **0.676** |
 
-Baseline: AUC 0.500, Brier score 0.1773. Model 14's Brier score is 0.1646.
+Baseline: AUC 0.500, Brier score 0.1773. Model 14's Brier score is 0.1644.
 
 ### 10.3 5-fold cross-validation (2023–2024)
 
 | | Random folds: AUC mean ± sd | Time folds: AUC mean ± sd |
 |---|---|---|
 | Best single predictor (departure hour) | 0.616 ± 0.001 | 0.614 ± 0.024 |
-| All 13 (model 14) | **0.687 ± 0.001** | 0.669 ± 0.019 |
+| All 13 (model 14) | **0.688 ± 0.001** | 0.670 ± 0.019 |
 
 ### 10.4 Final model on 2025
 
 | | Model | Baseline |
 |---|---|---|
-| ROC AUC | 0.674 | 0.500 |
-| PR AUC | 0.407 | 0.245 |
-| Brier score | 0.1712 | 0.1851 |
-| Log loss | 0.5215 | 0.5573 |
-| At cut-off 0.318: precision / recall / flagged | 0.431 / 0.371 / 21.1% | — |
+| ROC AUC | 0.675 | 0.500 |
+| PR AUC | 0.409 | 0.245 |
+| Brier score | 0.1710 | 0.1851 |
+| Log loss | 0.5209 | 0.5573 |
+| At cut-off 0.320: precision / recall / flagged | 0.434 / 0.371 / 21.0% | — |
 
-Calibration (riskiest to safest tenth): predicted 47.2% vs actual 50.2% at the top, 7.2% vs 10.2% at the bottom. The predictions run 0.5–3 points low across the tenths, because 2025 was a worse year than 2023–2024 (24.5% late against 23.0%).
+Calibration (riskiest to safest tenth): predicted 47.4% vs actual 50.6% at the top, 7.1% vs 10.2% at the bottom. The predictions run 0.7–3 points low across the tenths, because 2025 was a worse year than 2023–2024 (24.5% late against 23.0%).
 
 ### 10.5 Selected odds ratios (final model, all p < 0.001)
 
 | Predictor (reference) | Level | Odds ratio |
 |---|---|---|
-| Origin rain (none) | very heavy | 2.18 |
-| Origin snow (none) | heavy | 2.73 |
-| Origin gusts (calm) | very windy | 1.27 |
-| Destination rain (none) | very heavy | 2.11 |
+| Origin rain (none) | very heavy | 2.13 |
+| Origin snow (none) | heavy | 2.72 |
+| Origin gusts (calm) | very windy | 1.25 |
+| Destination rain (none) | very heavy | 2.07 |
 
 The full table is in `models/final_model_coefficients.csv` and in `reports/tables/table6_odds_ratios.csv`.
 
@@ -819,7 +816,7 @@ predict_one("DL", "ATL", "BOS", "2025-07-04", dep_time=1730, crs_elapsed_time=14
 ```
 
 ```
-{'delay_probability': 0.2967, 'risk_label': 'Medium', 'flagged_late': False,
+{'delay_probability': 0.3031, 'risk_label': 'Medium', 'flagged_late': False,
  'average_late_rate': 0.2300, 'rarely_seen_in_training': {}}
 ```
 
@@ -833,7 +830,7 @@ The arguments:
 | `crs_elapsed_time` | Scheduled minutes, gate to gate. Must be positive |
 | `weather` | Optional, e.g. `{"OriginRain": "heavy", "DestGusts": "windy"}`. Anything not given is a fair day |
 
-The same flight with heavy rain at Atlanta and wind in Boston scores 0.451 (**High**, flagged). Leaving at 7:00 am instead scores 0.129 (**Low**).
+The same flight with heavy rain at Atlanta and wind in Boston scores 0.451 (**High**, flagged). Leaving at 7:00 am instead scores 0.132 (**Low**).
 
 `rarely_seen_in_training` lists any airline or airport that was scored as "infrequent". For such a flight the prediction leans on the other predictors.
 
@@ -843,16 +840,16 @@ A logistic regression adds up one coefficient for each predictor's level (0 for 
 
 | Term | Coefficient |
 |---|---|
-| Intercept | −2.5571 |
-| Airline DL (vs WN) | −0.4016 |
-| Destination BOS (vs ATL) | +0.1137 |
-| Month 7 (vs October) | +0.7615 |
-| Friday (vs Monday) | +0.1541 |
-| Departure hour 17 (vs 6 am) | +1.3029 |
-| Length 2–3h (vs 1–2h) | −0.2367 |
-| **Sum z** | **−0.8632** |
+| Intercept | −2.5289 |
+| Airline DL (vs WN) | −0.3999 |
+| Destination BOS (vs ATL) | +0.1135 |
+| Month 7 (vs October) | +0.7649 |
+| Friday (vs Monday) | +0.1543 |
+| Departure hour 17 (vs 6 am) | +1.3017 |
+| Length 2–3h (vs 1–2h) | −0.2382 |
+| **Sum z** | **−0.8325** |
 
-1 / (1 + e^0.8632) = **0.2967**. That is exactly what `predict_one` returned. The website and the calculator page do the same sum in JavaScript.
+1 / (1 + e^0.8325) = **0.3031**. That is exactly what `predict_one` returned. The website and the calculator page do the same sum in JavaScript.
 
 ---
 
@@ -927,7 +924,7 @@ pytest -k late_threshold     # tests whose name matches
 |---|---|---|
 | `test_clean.py` | 4 | Dates, duplicates, status labels, cancellation reasons |
 | `test_features.py` | 9 | Generated predictors, flight-length bands, the leakage guard, the time split, busyness counted before cancellations, older clean files |
-| `test_models.py` | 27 | The late rule at its edges (`[60, 120, 149, 150, 300, 600]` minutes → bars `[6, 12, 14.9, 15, 15, 15]`); `Logit` against `statsmodels`; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees and the final test on made-up data; `predict_one`, with and without weather, and its input checks; cross-validation folds (each flight validated once, stratified, in time order) |
+| `test_models.py` | 28 | The late rule at its edges (`[60, 120, 149, 150, 300, 600]` minutes → bars `[6, 12, 14.9, 15, 15, 15]`); `Logit` against `statsmodels`; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees and the final test on made-up data; `predict_one`, with and without weather, and its input checks; cross-validation folds (each flight validated once, stratified, in time order); the High risk label matching the saved cut-off |
 | `test_metrics.py` | 5 | Late-rate summaries and the 1,000-flight minimum |
 | `test_delay_causes.py` | 8 | Delay-cause shares and cancellations |
 | `test_subset_search.py` | 2 | Subset search and predictor contributions |
@@ -970,26 +967,27 @@ Each recipe lists every file to touch, in order. After any recipe, run `pytest`,
 4. Update `JAN_2025_DICTIONARY` in `src/data/validate.py` if you want the dictionary cross-check to cover the new year.
 5. Rerun section 2.4 and the dashboard tables.
 
-### 14.4 Download weather for more airports
+### 14.4 Download the weather again (new airports, or a fresh copy)
 
 ```
 python -m src.data.weather --top 400
 ```
 
-- Run it once a day until it stops adding airports (about 128 a day).
+- The script only adds airports that are **not yet** in `data/reference/weather_daily.csv`. For a fresh copy, move the file away first.
+- Run it once a day until it stops adding airports (about 128 a day at the free limit; all 362 take three days).
 - Then rebuild the model tables and rerun section 2.4.
-- Expect every result to move a little: flights at newly covered airports stop counting as fair days.
-- Record the new airport count in the README and here.
+- Open-Meteo's archive is a reanalysis that is occasionally revised, so a fresh copy can move the results slightly.
 
 ### 14.5 Change the high-risk cut-off rule
 
 - Set `THRESHOLD_BETA` in `src/config.py`: 0.5 = precision first (current), 1 = F1, 2 = recall first.
 - Rerun `python -m src.models.run --sample 0.1` and `python -m src.models.confusion --sample 0.1`.
+- Set the Medium limit in `RISK_LABELS` (`src/models/predict.py`) to the new cut-off (`models/model_metrics.json` → `test.model.threshold`, rounded to 4 decimals). `pytest` fails until you do.
 - To use a fixed share of flights instead (for example the riskiest 20%), replace the call to `best_fbeta_threshold` in `candidate_tests()` (`run.py`) with `float(np.quantile(p_final, 0.8))`.
 
 ### 14.6 Run on every flight instead of the 10% sample
 
-Leave out `--sample`. You need 16 GB of memory or more; a fit on every 2023–2024 flight with 13 predictors needs more than 8 GB. Keep `subset_search` at `--confirm-sample 0.5` unless you have 32 GB. Expect AUCs within about 0.003 of the sample's: the confirmation on a separate 50% sample (`models/subset_search/confirmed_all_flights.csv`; the file name is older than the 50% option) gave 0.677 against 0.674.
+Leave out `--sample`. You need 16 GB of memory or more; a fit on every 2023–2024 flight with 13 predictors needs more than 8 GB. Keep `subset_search` at `--confirm-sample 0.5` unless you have 32 GB. Expect AUCs within about 0.003 of the sample's: the confirmation on a separate 50% sample (`models/subset_search/confirmed_all_flights.csv`; the file name is older than the 50% option) gave 0.678 against 0.676.
 
 ### 14.7 Update the website after any rerun
 
@@ -1022,9 +1020,9 @@ Commit and push `models/` and `reports/tables/`. Vercel rebuilds the site from `
 
 **Modeling limitations (state these in any report that uses the numbers).**
 
-1. **The weather is observed, not forecast.** The 0.674 AUC assumes a perfect forecast, which suits a check a day or two before departure. At booking weeks ahead, use the schedule-only model: AUC 0.639 on 2025.
-2. **Weather covers 111 of 362 airports.** Flights at the other 251 count as fair days, which makes their bad-weather days look safer than they are. Finish the download (section 14.4) and rerun.
-3. **A schedule cannot see most causes of delay.** Late incoming aircraft, crew problems, air-traffic restrictions and the day's knock-on delays are not known in advance. The tree model's small gain (+0.006) shows that a more flexible method would not change this.
+1. **The weather is observed, not forecast.** The 0.675 AUC assumes a perfect forecast, which suits a check a day or two before departure. At booking weeks ahead, use the schedule-only model: AUC 0.639 on 2025.
+2. **The weather is coarse.** It is one value per airport per day (daily totals and the day's strongest gust) from a reanalysis grid, not the airport's own hourly observations. A storm at 6 pm counts the same for a 7 am flight.
+3. **A schedule cannot see most causes of delay.** Late incoming aircraft, crew problems, air-traffic restrictions and the day's knock-on delays are not known in advance. The tree model's small gain (+0.005) shows that a more flexible method would not change this.
 4. **The probabilities drift with the year's delay level.** 2025 was worse than the training years, so predictions ran low, most of all in October–December. Refit each year.
 5. **Small airports share one coefficient** (fewer than 1,000 fitting flights), so their own risk is not estimated.
 6. **Delay causes** come from BTS only for flights 15 or more minutes late, so the cause shares describe those flights.
@@ -1034,9 +1032,10 @@ Commit and push `models/` and `reports/tables/`. Vercel rebuilds the site from `
 | Issue | Where | What to do |
 |---|---|---|
 | Package versions are not pinned, and `statsmodels` is missing | `requirements.txt` | Pin to the versions that built the published run (scikit-learn 1.9.1 at least) and add `statsmodels` |
-| `run_pipeline.sh` differs from the published run: more weather airports, every flight, and a stale last line about Streamlit | `scripts/run_pipeline.sh` | Add `--sample 0.1`, make the weather step optional, update the last line |
+| `run_pipeline.sh` differs from the published run (every flight instead of the 10% sample), and its last line still mentions Streamlit | `scripts/run_pipeline.sh` | Add `--sample 0.1`; update the last line |
 | The dashboard count tables are not rebuilt by the pipeline | `src.analysis.dashboard_tables`, `src.data.dashboard_tables` | Run them by hand after a change to the late rule; or add them to the pipeline |
 | The validation report is dated October 28 | `docs/data_validation_report.md` | Rerun `python -m src.data.validate` |
+| `notebooks/02_cleaning.ipynb` is still a template | `notebooks/` | Fill it from `docs/data_validation_report.md`, or point readers to the report |
 | Two copies of the calculator page | `Flight_Delay_Calculator.html` (old) and `docs/index.html` (current) | Remove or relabel the root copy |
 | Earlier late rules are still in the code | `late_rule_search.py`, `proportional_threshold()`, `cross_validate.py` | Kept on purpose as a record; not used by the current model |
 
@@ -1065,7 +1064,7 @@ Other constants worth knowing:
 |---|---|---|---|
 | `MIN_CATEGORY_FLIGHTS` | 1,000 | `src/models/logit.py` | Fewer fitting flights means the "infrequent" dummy |
 | `MIN_FLIGHTS` | 1,000 | `src/analysis/metrics.py` | Smallest group shown in rankings |
-| `RISK_LABELS` | 0.15 / 0.30 | `src/models/predict.py` | Low / Medium / High |
+| `RISK_LABELS` | 0.15 / 0.3196 | `src/models/predict.py` | Low / Medium / High; High starts at the cut-off |
 
 ## Appendix B. Output files
 
@@ -1106,6 +1105,62 @@ Other constants worth knowing:
 | **Leakage** | Using information that is only known after the outcome. It makes a model look better than it can be in use |
 | **Target encoding** | Replacing a category by its past outcome rate, learned without the row's own outcome |
 | **Infrequent** | The shared dummy for categories with fewer than 1,000 fitting flights |
+
+
+## Appendix D. Code index
+
+Every line of code is in the repository on `main`. This index lists each file, what it does, how to run it, and who owns it. Each file opens with a docstring that explains it in more detail, and the important functions carry their own comments. Notebooks are committed with their outputs, so they can be read on GitHub without running them.
+
+**Pipeline and analysis (Python, run from the repository root).**
+
+| File | Lines | What it does | Run with | Owner |
+|---|---|---|---|---|
+| `src/config.py` | 138 | Every project setting (Appendix A) | Imported | Noach |
+| `src/utils.py` | 49 | Logger, folder creation, `hhmm_to_hour`, missing-file messages | Imported | Noach |
+| `src/data/download_bts.py` | 105 | Downloads the 36 monthly BTS zips; writes a checksum log | `python -m src.data.download_bts` | Noach |
+| `src/data/load.py` | 90 | Combines the months with fixed columns and types | `python -m src.data.load` | Noach |
+| `src/data/clean.py` | 71 | Cleaning rules; adds generated columns | `python -m src.data.clean` | Noach (rules: Kobi) |
+| `src/data/weather.py` | 86 | Daily weather per airport from Open-Meteo | `python -m src.data.weather --top 400` | Ron |
+| `src/data/validate.py` | 360 | Data checks; writes the validation report | `python -m src.data.validate` | Kobi (code: Noach) |
+| `src/data/dashboard_tables.py` | 79 | History tables for the risk page | `python -m src.data.dashboard_tables` | Nadav |
+| `src/features/build_features.py` | 169 | The late rule, predictors, weather join, model tables, time split | `python -m src.features.build_features` | Noach |
+| `src/analysis/metrics.py` | 75 | Late-rate summaries used by the EDA | Imported | Noach |
+| `src/analysis/delay_causes.py` | 144 | Delay-cause shares and cancellations | Imported by notebook 04 | Ron |
+| `src/analysis/dashboard_tables.py` | 194 | Count tables for website pages 1–4 | `python -m src.analysis.dashboard_tables` | Ron |
+| `src/models/logit.py` | 252 | The logistic regression (section 7) | Imported | Noach |
+| `src/models/run.py` | 294 | Models 1–14, extra terms, trees, final 2025 test | `python -m src.models.run --sample 0.1` | Noach |
+| `src/models/cross_validation.py` | 102 | 5-fold cross-validation, random and time folds | `python -m src.models.cross_validation --sample 0.1` | Noach |
+| `src/models/cross_validate.py` | 131 | Kobi's independent 5-fold check under three late rules | `python -m src.models.cross_validate --sample 0.1` | Kobi |
+| `src/models/explore.py` | 66 | Cramér's V between predictors | `python -m src.models.explore --sample 0.1` | Noach |
+| `src/models/subset_search.py` | 150 | A model for every group of predictors | `python -m src.models.subset_search --confirm-sample 0.5` | Ron |
+| `src/models/weather_test.py` | 83 | With vs without weather | `python -m src.models.weather_test --sample 0.1` | Ron |
+| `src/models/confusion.py` | 134 | Confusion matrix at each cut-off | `python -m src.models.confusion --sample 0.1` | Ron |
+| `src/models/late_rule_search.py` | 186 | The earlier search for a proportional late rule (record only) | `python -m src.models.late_rule_search --sample 0.1` | Noach |
+| `src/models/predict.py` | 96 | Scores one planned flight | Imported (section 11) | Noach |
+| `scripts/make_results_tables.py` | 254 | The report's results tables | `python scripts/make_results_tables.py` | Noach |
+| `scripts/export_calculator_model.py` | 62 | Writes the model into `docs/index.html` | `python scripts/export_calculator_model.py` | Ron |
+| `scripts/run_pipeline.sh` | 50 | Every step in order | `bash scripts/run_pipeline.sh` | Noach |
+
+**Notebooks** (open from the repository root; *Restart & Run All*).
+
+| Notebook | What it shows | Owner |
+|---|---|---|
+| `notebooks/02_cleaning.ipynb` | Planned: cleaning rules with before-and-after counts. **Still a template**; the same counts are in `docs/data_validation_report.md` | Kobi |
+| `notebooks/03_eda.ipynb` | Late rates by every candidate predictor; the evidence for the predictor choice | Noach, Ron |
+| `notebooks/04_delay_causes.ipynb` | Which delay causes airlines control; cancellations | Ron |
+| `notebooks/06_modeling.ipynb` | The group modeling notebook: every model and test, with charts | Whole team |
+
+**Website** (`website/`, TypeScript and React; owner Nadav).
+
+| File | What it does |
+|---|---|
+| `scripts/build-data.mjs` | Turns the committed CSV tables and the model coefficients into JSON (section 12.1) |
+| `src/main.tsx` | The page frame, navigation and shared filters |
+| `src/data.ts` | Loading the JSON, adding up counts, and scoring a flight (`chanceLate`) |
+| `src/pages/RoutesPage.tsx`, `AirportsPage.tsx`, `TimePage.tsx`, `ReasonsPage.tsx`, `RiskPage.tsx` | The five pages |
+| `src/components/*.tsx` | Shared charts, map, tables and the filter bar |
+
+**Tests** (`tests/`): see section 13.
 
 ---
 
