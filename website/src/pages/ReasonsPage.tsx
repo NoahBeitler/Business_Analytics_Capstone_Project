@@ -1,4 +1,4 @@
-// Page 4 (DRAFT for Kobi to review): why flights are late or cancelled.
+// Page 4 (approved by Kobi, Dec 14): why flights are late or cancelled.
 // Delay causes follow the filters (years, airline, departing airport); cancellation reasons come from
 // notebooks/04_delay_causes.ipynb and cover 2023-2024 for all airlines (no filters).
 
@@ -124,7 +124,6 @@ export function ReasonsPage({ site, filters }: { site: Site; filters: Filters })
   return (
     <>
       <section className="picker" aria-labelledby="page-title">
-        <p className="draft-badge">Draft · for Kobi’s review</p>
         <h1 id="page-title">Why are flights late or cancelled?</h1>
         <div className="picker-row time-row">
           <label className="field">Departing from
