@@ -1,9 +1,9 @@
 Predictors,Best subset,Coefficients,McFadden R²,BIC,AUC 2024,Brier 2024,"AUC 2024, 50% confirmation sample"
 1,Departure hour,20,0.0271,707264.3357,0.6182,0.172,
-2,Departure hour + Weather (6 predictors),36,0.0476,692571.6277,0.6527,0.1677,
-3,Month + Departure hour + Weather (6 predictors),47,0.0568,685991.3722,0.6605,0.1664,0.6608
-4,Airline + Month + Departure hour + Weather (6 predictors),61,0.0683,677823.7676,0.6651,0.166,0.666
-5,Airline + Month + Day of week + Departure hour + Weather (6 predictors),67,0.0699,676770.3314,0.6683,0.1655,0.6692
-6,Airline + Origin airport + Month + Day of week + Departure hour + Weather (6 predictors),166,0.0731,675784.7918,0.6704,0.1652,0.6721
-7,Airline + Origin airport + Month + Day of week + Departure hour + Flight length + Weather (6 predictors),171,0.0744,674912.1358,0.6723,0.1649,0.6741
-8,Airline + Origin airport + Destination airport + Month + Day of week + Departure hour + Flight length + Weather (6 predictors),270,0.0767,674536.7093,0.6743,0.1646,0.6765
+2,Departure hour + Weather (6 predictors),36,0.0481,692191.6936,0.6549,0.1675,
+3,Month + Departure hour + Weather (6 predictors),47,0.0573,685639.6136,0.6628,0.1661,0.663
+4,Airline + Month + Departure hour + Weather (6 predictors),61,0.0695,676968.3805,0.6673,0.1657,0.6682
+5,Airline + Month + Day of week + Departure hour + Weather (6 predictors),67,0.0711,675913.5617,0.6705,0.1652,0.6713
+6,Airline + Destination airport + Month + Day of week + Departure hour + Weather (6 predictors),166,0.0731,675794.615,0.6722,0.165,0.6733
+7,Airline + Destination airport + Month + Day of week + Departure hour + Flight length + Weather (6 predictors),171,0.0741,675111.5251,0.6739,0.1648,0.6751
+8,Airline + Origin airport + Destination airport + Month + Day of week + Departure hour + Flight length + Weather (6 predictors),270,0.0777,673814.6821,0.6759,0.1644,0.6778

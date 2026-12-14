@@ -1,23 +1,23 @@
 Term added to the combined model,LR chi-square,df,LR p-value,AUC gain 2024,Joins final model
-Airline × Departure hour,2380.4738,166,0.0,0.0018,no
-Route's past late rate,1194.2398,1,1.0893383785064043e-261,0.0009,no
-Airline × Origin airport,1252.4643,98,1.6397701978712654e-199,0.0009,no
-Departure hour × Flight length,856.7699,68,7.96784982199772e-137,0.0006,no
-Month × Departure hour,1578.5266,187,1.5702484488641003e-218,0.0006,no
-Destination airport × Departure hour,718.2542,109,2.0537606155886875e-90,0.0006,no
-Airport busyness,343.4939,1,1.1065541727733568e-76,0.0004,no
-Airline × Destination airport,778.0675,96,2.613753231741881e-107,0.0004,no
-Destination airport × Flight length,548.5118,102,2.5344129514049398e-62,0.0004,no
-Airline × Flight length,382.2455,42,1.924310371095323e-56,0.0003,no
-Origin airport × Departure hour,1198.7573,116,2.868800020391643e-179,0.0003,no
-Origin airport × Flight length,433.7365,97,4.3562737091432906e-44,0.0003,no
-Day of week × Departure hour,383.4365,102,3.296882922750019e-34,0.0001,no
-Day of week × Flight length,147.2987,30,2.0154237047313272e-17,-0.0001,no
-Month × Flight length,469.4041,47,5.261549770843115e-71,-0.0001,no
-Airline × Day of week,402.157,82,9.80306137425815e-44,-0.0003,no
-Destination airport × Day of week,445.1872,172,4.213266677796022e-26,-0.0004,no
-Origin airport × Day of week,619.0812,172,9.292314485840272e-52,-0.0006,no
-Destination airport × Month,993.7142,174,6.189047072884162e-115,-0.0011,no
-Month × Day of week,2295.1906,66,0.0,-0.0016,no
-Origin airport × Month,1423.2128,178,5.486559018098516e-193,-0.0017,no
-Airline × Month,2387.2656,136,0.0,-0.0025,no
+Airline × Departure hour,2365.7275,166,0.0,0.0017,no
+Airline × Origin airport,1248.7267,98,9.2088714767878e-199,0.0009,no
+Route's past late rate,1172.3343,1,6.278896155233702e-257,0.0008,no
+Month × Departure hour,1563.7858,187,1.0483727691881648e-215,0.0006,no
+Departure hour × Flight length,846.6557,68,8.469552021001243e-135,0.0006,no
+Destination airport × Departure hour,719.1705,109,1.390288772052165e-90,0.0006,no
+Airport busyness,346.4043,1,2.5713661773081424e-77,0.0004,no
+Airline × Destination airport,764.9086,96,8.46358205018249e-105,0.0004,no
+Destination airport × Flight length,549.3652,102,1.7872503079683663e-62,0.0004,no
+Airline × Flight length,391.4243,42,3.1338015026896906e-58,0.0003,no
+Origin airport × Departure hour,1206.3552,116,9.203539308175977e-181,0.0003,no
+Origin airport × Flight length,436.7117,97,1.3591628052975872e-44,0.0003,no
+Day of week × Departure hour,384.7675,102,2.012826205726953e-34,0.0001,no
+Day of week × Flight length,146.1702,30,3.1872727339052817e-17,-0.0001,no
+Month × Flight length,478.412,47,8.911555441258806e-73,-0.0001,no
+Airline × Day of week,403.2401,82,6.347757152588426e-44,-0.0003,no
+Destination airport × Day of week,443.7306,172,6.61901449276866e-26,-0.0004,no
+Origin airport × Day of week,615.9736,172,2.8706618129900565e-51,-0.0006,no
+Destination airport × Month,1002.0025,174,2.0014188464527663e-116,-0.001,no
+Month × Day of week,2301.3312,66,0.0,-0.0015,no
+Origin airport × Month,1413.4367,178,3.973249184366101e-191,-0.0017,no
+Airline × Month,2350.0196,136,0.0,-0.0025,no
