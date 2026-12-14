@@ -104,7 +104,7 @@ For travel agents and their customers, in order of impact:
 4. **Factor in the airline.** When fares and times are similar, Republic, Endeavor and Delta flights were late least often; Hawaiian, Frontier and JetBlue most often.
 5. **Prefer Tuesday and Wednesday travel** when the dates are flexible; Thursday, Friday and Sunday evenings are the riskiest slots of the week.
 6. **Pad short hops in a tight itinerary.** Short flights (under an hour) miss their schedule by a few minutes more often than any other length; when one feeds a connection, leave extra time.
-7. **Show the risk band at booking, and check again before departure.** Use the model to label each option Low / Medium / High risk (dashboard page 5). A few days before the flight, enter the weather forecast for both airports: heavy rain, snow or strong wind can turn a Medium flight into a High-risk one. Warn customers on High-risk itineraries with tight plans ("high risk of delay, check your flight status"), never "your flight will be late".
+7. **Show the risk band at booking, and check again before departure.** Use the model to label each option Low / Medium / High risk (dashboard page 5: Low under 15%, Medium 15–32%, High from 32%, the same cut-off as the "late" warning). A few days before the flight, enter the weather forecast for both airports: heavy rain, snow or strong wind can turn a Medium flight into a High-risk one. Warn customers on High-risk itineraries with tight plans ("high risk of delay, check your flight status"), never "your flight will be late".
 
 ## What to Monitor
 
