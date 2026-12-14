@@ -173,6 +173,6 @@ with st.expander("How to read this"):
 - **Late** under the current rule means {rule}. For this flight, that is {late_from} or more minutes.
 - **Risk labels:** Low is under {low:.0%}, Medium is {low:.0%} to under {medium:.0%}, High is {medium:.0%} and over.
 - **The estimate** comes from a logistic regression on 2023–2024 flights, using airline, airports, month, weekday, departure hour and flight length.
-- **Limits:** it ranks flights by risk and can't say whether one flight will be late. It doesn't know the day's weather, air traffic or the incoming plane, and it covers late arrivals only, not cancellations.
+- **Limits:** it ranks flights by risk and can't say whether one flight will be late. It assumes a fair day (the model's weather predictors at their reference: no rain, no snow, calm); it doesn't know air traffic or the incoming plane, and it covers late arrivals only, not cancellations.
 - **Source:** U.S. Bureau of Transportation Statistics, On-Time Performance.
 """)
