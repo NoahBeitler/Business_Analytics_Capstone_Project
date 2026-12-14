@@ -243,6 +243,23 @@ export function points(x: number): string {
   const text = Math.abs(100 * x).toFixed(1);
   return text === "0.0" ? "0.0 points" : `${x > 0 ? "+" : "−"}${text} points`;
 }
+/** Dropdown label for an airport: "DCA – Washington, VA". When a city has more than one airport
+ *  (DCA and IAD, JFK and LGA, ORD and MDW, ...) a short airport name is added so agents can tell them apart:
+ *  "DCA – Washington, VA · Ronald Reagan Washington National". */
+const choiceLabels = new WeakMap<Site, Map<string, string>>();
+export function airportChoice(site: Site, code: string): string {
+  let labels = choiceLabels.get(site);
+  if (!labels) {
+    const place = (a: Site["airports"][number]) => (a[1] ? `${a[1]}, ${a[2]}` : a[0]);
+    const perPlace = new Map<string, number>();
+    for (const a of site.airports) perPlace.set(place(a), (perPlace.get(place(a)) ?? 0) + 1);
+    const short = (name: string) => name.replace(/\s+International\b/, "").replace(/\s+Airport$/, "").trim();
+    labels = new Map(site.airports.map((a) => [a[0],
+      `${a[0]} – ${place(a)}${perPlace.get(place(a))! > 1 && a[3] ? ` · ${short(a[3])}` : ""}`]));
+    choiceLabels.set(site, labels);
+  }
+  return labels.get(code) ?? code;
+}
 export const hourName = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
 export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];   // BTS DayOfWeek 1 ... 7
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];

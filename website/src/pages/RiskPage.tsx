@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { HourRiskChart, type HourRisk } from "../components/HourRiskChart";
 import {
-  WEATHER_BANDS, airlineName, chanceLate, hourName, lateFrom, loadModel, loadOrigin, num, pct, rarelySeen, riskLabel,
+  airportChoice, WEATHER_BANDS, airlineName, chanceLate, hourName, lateFrom, loadModel, loadOrigin, num, pct, rarelySeen, riskLabel,
   type Flight, type Model, type OriginData, type Site,
 } from "../data";
 
@@ -59,10 +59,6 @@ export function RiskPage({ site }: { site: Site }) {
     return () => { current = false; };
   }, [from]);
 
-  const city = (c: string) => {
-    const a = site.airports.find((x) => x[0] === c);
-    return a?.[1] ? `${a[1]}, ${a[2]}` : c;
-  };
 
   if (failed) return <p className="notice">The model couldn’t load. Refresh the page to try again.</p>;
   if (!model) return <p className="notice">Loading the model…</p>;
@@ -115,12 +111,12 @@ export function RiskPage({ site }: { site: Site }) {
         <div className="risk-form">
           <label className="field">From
             <select value={from} onChange={(e) => set({ from: e.target.value })}>
-              {origins.map((c) => <option key={c} value={c}>{c} – {city(c)}</option>)}
+              {origins.map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
           <label className="field">To
             <select value={to} onChange={(e) => set({ to: e.target.value })}>
-              {dests.map((c) => <option key={c} value={c}>{c} – {city(c)}</option>)}
+              {dests.map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
           <label className="field">Operating airline

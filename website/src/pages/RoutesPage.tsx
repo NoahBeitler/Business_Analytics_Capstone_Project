@@ -4,7 +4,7 @@ import { BarChart } from "../components/BarChart";
 import { Ranking, type RankItem } from "../components/Ranking";
 import { RouteTable } from "../components/RouteTable";
 import {
-  addUpDetail, addUpRoutes, airlineName, cancelledShare, hourName, lateRate, loadOrigin, MIN_BAR, MONTHS, num, pct,
+  airportChoice, addUpDetail, addUpRoutes, airlineName, cancelledShare, hourName, lateRate, loadOrigin, MIN_BAR, MONTHS, num, pct,
   points, SCALE, type Filters, type OriginData, type Route, type Site,
 } from "../data";
 
@@ -17,6 +17,7 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
 
   const places = useMemo(() => new Map(site.airports.map(([code, city, state]) => [code, city ? `${city}, ${state}` : code])), [site]);
   const city = (code: string) => places.get(code) ?? code;
+  const cityOnly = (code: string) => city(code).replace(/, [A-Z]{2}$/, "");   // "Las Vegas" for the short route labels
 
   // every route in the data, whatever the filters, for the pickers
   const network = useMemo(() => {
@@ -59,7 +60,7 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
   const best = ranked.slice(-LISTED).reverse();
   const max = worst.length ? lateRate(worst[0]) : 1;
   const rankItems = (list: Route[]): RankItem[] => list.map((r) => ({
-    key: `${r.from}-${r.to}`, label: `${r.from}–${r.to}`, rate: lateRate(r),
+    key: `${r.from}-${r.to}`, label: `${r.from}–${r.to}`, sub: `${cityOnly(r.from)} – ${cityOnly(r.to)}`, rate: lateRate(r),
     detail: `${city(r.from)} to ${city(r.to)}: ${pct(lateRate(r))} of ${num(r.completed)} arrivals late`,
   }));
 
@@ -75,7 +76,7 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
   const tip = !route || !Number.isFinite(rate) ? undefined
     : rate > average
       ? `This route is late more often than average. Suggest the earliest departure${earliest !== undefined
-        ? ` (around ${hourName(earliest)}, ${pct(lateRate(hours.get(earliest)!))} late)` : ""}, or a nonstop instead of a connection.`
+        ? ` (around ${hourName(earliest)}, ${pct(lateRate(hours.get(earliest)!))} late)` : ""}, or another airport nearby if the customer is flexible.`
       : "This route is late no more often than average. The hour still matters: compare the bars below before booking.";
 
   return (
@@ -88,14 +89,14 @@ export function RoutesPage({ site, filters }: { site: Site; filters: Filters }) 
               const next = network.get(e.target.value)!;
               pick(e.target.value, next.has(to) ? to : [...next].sort()[0]);
             }}>
-              {origins.map((c) => <option key={c} value={c}>{c} – {city(c)}</option>)}
+              {origins.map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
           <button type="button" className="swap" aria-label="Swap origin and destination" title="Swap origin and destination"
             disabled={!network.get(to)?.has(from)} onClick={() => pick(to, from)}>⇄</button>
           <label className="field">To
             <select id="to" value={to} onChange={(e) => pick(from, e.target.value)}>
-              {dests.map((c) => <option key={c} value={c}>{c} – {city(c)}</option>)}
+              {dests.map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
         </div>

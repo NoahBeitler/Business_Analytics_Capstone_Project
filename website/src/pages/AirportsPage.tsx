@@ -5,7 +5,7 @@ import { CauseChart } from "../components/CauseChart";
 import { Ranking, type RankItem } from "../components/Ranking";
 import { UsMap, type MapPoint } from "../components/UsMap";
 import {
-  addUpAirports, addUpCauses, addUpDetail, airlineName, CAUSES, cancelledShare, hourName, lateRate, loadAirport, loadAirports,
+  airportChoice, addUpAirports, addUpCauses, addUpDetail, airlineName, CAUSES, cancelledShare, hourName, lateRate, loadAirport, loadAirports,
   MONTHS, num, pct, points, SCALE, type Airport, type AirportData, type AirportRow, type Filters, type Site,
 } from "../data";
 
@@ -61,7 +61,7 @@ export function AirportsPage({ site, filters }: { site: Site; filters: Filters }
   const max = worst.length ? lateRate(worst[0]) : 1;
   const who = filters.airline ? airlineName(filters.airline) : "all airlines";
   const rankItems = (list: Airport[]): RankItem[] => list.map((a) => ({
-    key: a.code, label: a.code, rate: lateRate(a),
+    key: a.code, label: a.code, sub: place(a.code), rate: lateRate(a),
     detail: `${fullName(a.code)}: ${pct(lateRate(a))} of ${num(a.completed)} arrivals late`,
   }));
   const mapPoints: MapPoint[] = airports.flatMap((a) => {
@@ -92,8 +92,8 @@ export function AirportsPage({ site, filters }: { site: Site; filters: Filters }
           </div>
           <label className="field">Airport
             <select id="airport" value={code} onChange={(e) => set({ airport: e.target.value })}>
-              {!airport && <option value={code}>{code} – {place(code)}</option>}
-              {options.map((a) => <option key={a.code} value={a.code}>{a.code} – {place(a.code)}</option>)}
+              {!airport && <option value={code}>{airportChoice(site, code)}</option>}
+              {options.map((a) => <option key={a.code} value={a.code}>{airportChoice(site, a.code)}</option>)}
             </select>
           </label>
         </div>

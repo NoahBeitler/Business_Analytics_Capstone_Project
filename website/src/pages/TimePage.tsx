@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { Heatmap } from "../components/Heatmap";
 import { LineChart, type LinePoint } from "../components/LineChart";
 import {
-  addUpDetail, addUpLateAircraft, airlineName, hourName, lateColor, lateRate, loadTime, MIN_BAR, num, pct, SCALE,
+  airportChoice, addUpDetail, addUpLateAircraft, airlineName, hourName, lateColor, lateRate, loadTime, MIN_BAR, num, pct, SCALE,
   type Counts, type Filters, type Site, type TimeData,
 } from "../data";
 
@@ -19,13 +19,8 @@ export function TimePage({ site, filters }: { site: Site; filters: Filters }) {
   const [failed, setFailed] = useState(false);
   const [detail, setDetail] = useState<{ code: string; data?: TimeData }>();
 
-  const byCode = useMemo(() => new Map(site.airports.map((a, i) => [a[0], i])), [site]);
   const asked = params.get("airport")?.toUpperCase() ?? "";
   const code = all?.origins?.includes(asked) ? asked : "";
-  const place = (c: string) => {
-    const a = site.airports[byCode.get(c) ?? -1];
-    return a?.[1] ? `${a[1]}, ${a[2]}` : c;
-  };
 
   useEffect(() => { loadTime().then(setAll, () => setFailed(true)); }, []);
   useEffect(() => {
@@ -96,7 +91,7 @@ export function TimePage({ site, filters }: { site: Site; filters: Filters }) {
           <label className="field">Departing from
             <select id="airport" value={code} onChange={(e) => setParams(e.target.value ? { airport: e.target.value } : {}, { preventScrollReset: true })}>
               <option value="">All airports</option>
-              {origins.map((c) => <option key={c} value={c}>{c} – {place(c)}</option>)}
+              {origins.map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
         </div>

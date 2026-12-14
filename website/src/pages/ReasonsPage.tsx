@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router-dom";
 import { CauseChart } from "../components/CauseChart";
 import { StackedBars, type StackedRow } from "../components/StackedBars";
 import {
-  addUpCauseMinutes, airlineName, CANCEL_REASONS, CAUSES, causeShares, hourName, loadAirports, loadCancellations, loadTime,
+  airportChoice, addUpCauseMinutes, airlineName, CANCEL_REASONS, CAUSES, causeShares, hourName, loadAirports, loadCancellations, loadTime,
   MIN_BAR, MONTHS, num, pct, points, type AirportRow, type Cancellations, type CauseMinutes, type Filters,
   type Site, type TimeData,
 } from "../data";
@@ -44,14 +44,13 @@ export function ReasonsPage({ site, filters }: { site: Site; filters: Filters })
   if (failed) return <p className="notice">The delay-reason data couldn’t load. Refresh the page to try again.</p>;
   if (!all || !airportRows || !cancellations) return <p className="notice">Loading delay reasons…</p>;
 
-  const place = (c: string) => {
-    const a = site.airports.find((x) => x[0] === c);
-    return a?.[1] ? `${a[1]}, ${a[2]}` : c;
-  };
   const ready = code ? (detail?.code === code ? detail : undefined) : { code, data: all };
   const data = ready?.data;
   const who = filters.airline ? airlineName(filters.airline) : "all airlines";
-  const scope = `${code ? `flights leaving ${code}` : "all flights"} (${who})`;
+  // "Delta Air Lines flights leaving ORD", "all flights leaving ORD (all airlines)", "all flights (all airlines)"
+  const scope = filters.airline
+    ? `${who} flights${code ? ` leaving ${code}` : ""}`
+    : `${code ? `flights leaving ${code}` : "all flights"} (all airlines)`;
   const everyone = { years: filters.years, airline: "" };
 
   // Delay causes for the choice, and for all airports and airlines (the comparison ticks)
@@ -129,7 +128,7 @@ export function ReasonsPage({ site, filters }: { site: Site; filters: Filters })
           <label className="field">Departing from
             <select value={code} onChange={(e) => setParams(e.target.value ? { airport: e.target.value } : {}, { preventScrollReset: true })}>
               <option value="">All airports</option>
-              {(all.origins ?? []).map((c) => <option key={c} value={c}>{c} – {place(c)}</option>)}
+              {(all.origins ?? []).map((c) => <option key={c} value={c}>{airportChoice(site, c)}</option>)}
             </select>
           </label>
         </div>
@@ -154,7 +153,7 @@ export function ReasonsPage({ site, filters }: { site: Site; filters: Filters })
                 {1 - own >= 0.3
                   ? `Another ${pct(1 - own, 0)} comes from air traffic and weather, which no airline can avoid here, so allow extra connection time. `
                   : "Choosing a reliable airline and an early flight (before delays pass from plane to plane) helps most. "}
-                {`Weather causes ${pct(weather, 0)} of cancellations, most in ${topMonths.join(", ")}: in those months, have a backup flight in mind.`}
+                {`Across all airlines (${cancellations.years}), weather causes ${pct(weather, 0)} of cancellations, most in ${topMonths.join(", ")}: in those months, have a backup flight in mind.`}
               </p>
 
               <div className="charts">
@@ -190,7 +189,7 @@ export function ReasonsPage({ site, filters }: { site: Site; filters: Filters })
       <section className="chart" aria-labelledby="cancel-title">
         <h2 id="cancel-title">Why flights are cancelled</h2>
         <p className="few-note">
-          {cancellations.years}, all airlines and airports: these charts don’t follow the filters above yet. A cancelled flight
+          {cancellations.years}, all airlines and airports: these charts don’t change with the filters above. A cancelled flight
           has one reason (BTS codes A–D) and no “late aircraft” reason.
         </p>
         <div className="charts">
