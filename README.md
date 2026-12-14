@@ -8,7 +8,7 @@
 
 **Deliverables:** a dashboard (delay rates by airline, airport, route, time of day and month; cancellations; delay causes; a delay-risk page) and a logistic regression that estimates the probability a flight arrives late.
 
-**Plan and methods:** [PROJECT_PLAN.md](PROJECT_PLAN.md) and [docs/03_methodology.md](docs/03_methodology.md). To rebuild, check or fix the code: the technical white paper, [docs/white_paper.md](docs/white_paper.md). Who does what: [docs/TODO.md](docs/TODO.md).
+**Plan and methods:** [PROJECT_PLAN.md](PROJECT_PLAN.md) and [docs/03_methodology.md](docs/03_methodology.md). To rebuild, check or fix the code: the technical white paper, [docs/white_paper.md](docs/white_paper.md) (PDF copy: [docs/white_paper.pdf](docs/white_paper.pdf)). Who does what: [docs/TODO.md](docs/TODO.md).
 
 ## The model in one paragraph
 
