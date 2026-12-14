@@ -355,3 +355,13 @@ def test_predict_one_with_weather(outputs):
     assert storm["delay_probability"] > fair["delay_probability"]
     with pytest.raises(ValueError, match="OriginRain"):
         predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, weather={"OriginRain": "lots"}, model_path=path)
+
+
+def test_high_risk_label_starts_at_the_saved_cut_off():
+    """The "High" label must start at the model's high-risk cut-off, so labels and warnings match."""
+    metrics = config.MODELS_DIR / "model_metrics.json"
+    if not metrics.exists():
+        pytest.skip("no saved model results")
+    cut_off = json.loads(metrics.read_text())["test"]["model"]["threshold"]
+    medium_limit = dict((label, limit) for limit, label in predict.RISK_LABELS)["Medium"]
+    assert medium_limit == pytest.approx(cut_off, abs=0.00005)

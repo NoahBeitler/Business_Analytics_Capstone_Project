@@ -9,7 +9,7 @@ well as all of them? The 6 weather predictors (config.WEATHER_PREDICTORS) are se
 "Weather", so the search has 8 blocks (7 schedule predictors + Weather) and 2^8 - 1 = 255 groups.
 (Searching the 13 predictors one by one would mean 8,191 groups.)
 
-How (same rules as models 1-8, so the numbers are comparable):
+How (same rules as models 1-14, so the numbers are comparable):
 1. Search: every group is fitted on 2023 and scored on 2024, with the team's Logit and the
    same random sample as `python -m src.models.run --sample 0.1`. 2025 is never used.
    Scores: ROC AUC and Brier on 2024 (out of sample) and BIC on 2023 (fit, penalised for size).
@@ -47,7 +47,7 @@ COMPACT_TOLERANCE = 0.005   # "about as good": 2024 AUC within 0.005 of the best
 
 
 def split(train):
-    """Fit on 2023, check on 2024 (the same years as models 1-8)."""
+    """Fit on 2023, check on 2024 (the same years as models 1-14)."""
     return train[train["Year"] == run.FIT_YEAR], train[train["Year"] == run.CHECK_YEAR]
 
 

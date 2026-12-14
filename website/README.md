@@ -2,7 +2,7 @@
 
 **Owner:** Nadav · Built with React, TypeScript and Vite. Pages 1–3 (Routes, Airports, Time of day) follow Ron's `docs/dashboard_design_pages_1_3.md`;
 page 5 (Delay risk) follows the Streamlit prototype `dashboard/pages/5_delay_risk_predictor.py`.
-Page 4 (Delay reasons) is a **draft** for Kobi to review, built from the to-do list in `dashboard/pages/4_delay_reasons.py`;
+Page 4 (Delay reasons) was approved by Kobi on Dec 14; it is built from the to-do list in `dashboard/pages/4_delay_reasons.py`;
 its cancellation charts read `reports/tables/delay_causes/cancellations_by_month.csv` (2023–2024, no filters).
 
 You need [Node.js](https://nodejs.org) 22 or newer.

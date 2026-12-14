@@ -5,7 +5,7 @@
 
 Needs data/reference/weather_daily.csv (python -m src.data.weather) and the model tables.
 
-Same rules as models 1-8 (src/models/run.py): fit on 2023, score 2024. 2025 is not used here.
+Same rules as models 1-14 (src/models/run.py): fit on 2023, score 2024. 2025 is not used here.
 Both models are fitted and scored on exactly the same flights, so the comparison is fair.
 
 Weather predictors (config.WEATHER_PREDICTORS, built in src/features/build_features.py): the weather

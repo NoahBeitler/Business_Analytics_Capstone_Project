@@ -32,7 +32,7 @@ def test_past_late_rate_hides_small_groups():
 
 
 def test_labels_and_hours():
-    assert [risk.risk_label(p) for p in (0.1, 0.15, 0.3, 1.0)] == ["Low", "Medium", "High", "High"]
+    assert [risk.risk_label(p) for p in (0.1, 0.15, 0.3, 0.3196, 1.0)] == ["Low", "Medium", "Medium", "High", "High"]
     assert [risk.hour_name(h) for h in (0, 12, 17)] == ["12 am", "12 pm", "5 pm"]
 
 

@@ -6,7 +6,7 @@ Everyone does an equal share of the work. Noach writes most of the code; Nadav, 
 
 ## Note for the team (Ron, Dec 8)
 
-The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.674** (0.639 before); at the cut-off 0.318, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Delay risk page and the calculator page use the new model (the website page has weather-forecast inputs). Weather covers the 111 busiest airports so far (the free archive allows ~128 a day); flights at the other airports count as a fair day until we add them and rerun.
+The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.675** (0.639 before); at the cut-off 0.320, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Delay risk page and the calculator page use the new model (the website page has weather-forecast inputs). Weather covers all 362 airports (downloaded over two days; the free archive allows ~128 a day).
 
 ## Done so far (whole team)
 
@@ -30,7 +30,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 - [ ] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks
 - [ ] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks
-- [ ] Design dashboard page 4 (delay and cancellation reasons) (a draft is on the website's Delay reasons page for you to review, Nov 30; live at https://business-analytics-capstone-project.vercel.app/reasons)
+- [x] Design dashboard page 4 (delay and cancellation reasons) (approved as built on the website, Dec 14; https://business-analytics-capstone-project.vercel.app/reasons)
 - [ ] Test the dashboard in a clean environment and report bugs
 - [ ] Write the data and cleaning sections of the report and the data answers in the Q&A appendix
 - [ ] Export the report to PDF and check the formatting
@@ -41,7 +41,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [ ] Rerun `python -m src.models.run` on every flight (or confirm the 10% sample is the final run)
 - [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
 - [x] Build `dashboard/app.py` and the shared filters, KPI cards and charts (built as the website in `website/` instead: shared year/airline filters, cards and charts, Nadav, Nov 30)
-- [ ] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30: pages 1–3 and 5 done; page 4 is a draft until Kobi's design)
+- [x] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30; page 4 approved by Kobi, Dec 14)
 - [ ] Pin package versions in `requirements.txt`
 - [ ] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections
 - [ ] Give the live dashboard demo in the presentation
@@ -50,7 +50,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 ## Ron: analysis and visualization lead
 
 - [x] Add the day's weather to the model and rerun everything (Dec 8): `src/data/weather.py`, `src/models/weather_test.py`, 6 weather predictors, F0.5 cut-off, calculator weather inputs
-- [ ] Download the weather for the remaining airports (`python -m src.data.weather --top 400`, ~128 airports a day; 111 of 362 so far), then rebuild the model tables and rerun the models
+- [x] Download the weather for all 362 airports and rerun the models (Dec 9)
 
 - [x] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline controls
 - [ ] Review the EDA charts and findings in `notebooks/03_eda.ipynb` and add to the headline findings

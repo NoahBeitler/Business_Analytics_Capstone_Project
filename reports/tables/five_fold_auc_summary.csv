@@ -6,7 +6,13 @@ late_rule,model,predictors,folds,mean_roc_auc,sd_roc_auc
 15_minutes_or_10_percent,5,DayOfWeek,5,0.53086465,0.00183500
 15_minutes_or_10_percent,6,DepHour,5,0.61602381,0.00193585
 15_minutes_or_10_percent,7,FlightLength,5,0.51796857,0.00129860
-15_minutes_or_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.66269785,0.00142729
+15_minutes_or_10_percent,8,OriginRain,5,0.56805461,0.00098141
+15_minutes_or_10_percent,9,OriginSnow,5,0.51150778,0.00064719
+15_minutes_or_10_percent,10,OriginGusts,5,0.52529850,0.00117004
+15_minutes_or_10_percent,11,DestRain,5,0.56193821,0.00149139
+15_minutes_or_10_percent,12,DestSnow,5,0.50538936,0.00054459
+15_minutes_or_10_percent,13,DestGusts,5,0.52843228,0.00171981
+15_minutes_or_10_percent,14,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + OriginRain + OriginSnow + OriginGusts + DestRain + DestSnow + DestGusts,5,0.68839198,0.00130053
 fixed_15_minutes,1,Reporting_Airline,5,0.56320775,0.00114892
 fixed_15_minutes,2,Origin,5,0.55375856,0.00099472
 fixed_15_minutes,3,Dest,5,0.54260655,0.00138428
@@ -14,7 +20,13 @@ fixed_15_minutes,4,Month,5,0.57547304,0.00110124
 fixed_15_minutes,5,DayOfWeek,5,0.52993430,0.00216843
 fixed_15_minutes,6,DepHour,5,0.61702477,0.00223686
 fixed_15_minutes,7,FlightLength,5,0.52116913,0.00159379
-fixed_15_minutes,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.66522615,0.00156679
+fixed_15_minutes,8,OriginRain,5,0.57149827,0.00099503
+fixed_15_minutes,9,OriginSnow,5,0.51202822,0.00062864
+fixed_15_minutes,10,OriginGusts,5,0.52541409,0.00122918
+fixed_15_minutes,11,DestRain,5,0.56390447,0.00163300
+fixed_15_minutes,12,DestSnow,5,0.50561042,0.00065757
+fixed_15_minutes,13,DestGusts,5,0.52815440,0.00134345
+fixed_15_minutes,14,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + OriginRain + OriginSnow + OriginGusts + DestRain + DestSnow + DestGusts,5,0.69200502,0.00116661
 project_10_percent,1,Reporting_Airline,5,0.55753847,0.00129123
 project_10_percent,2,Origin,5,0.54901079,0.00146247
 project_10_percent,3,Dest,5,0.54311381,0.00168413
@@ -22,4 +34,10 @@ project_10_percent,4,Month,5,0.57466853,0.00089576
 project_10_percent,5,DayOfWeek,5,0.53136343,0.00198485
 project_10_percent,6,DepHour,5,0.61965258,0.00175333
 project_10_percent,7,FlightLength,5,0.54157972,0.00140878
-project_10_percent,8,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength,5,0.67235304,0.00135604
+project_10_percent,8,OriginRain,5,0.57046542,0.00086124
+project_10_percent,9,OriginSnow,5,0.51206532,0.00078654
+project_10_percent,10,OriginGusts,5,0.52424392,0.00119547
+project_10_percent,11,DestRain,5,0.56424091,0.00173254
+project_10_percent,12,DestSnow,5,0.50587712,0.00060800
+project_10_percent,13,DestGusts,5,0.52709916,0.00188642
+project_10_percent,14,Reporting_Airline + Origin + Dest + Month + DayOfWeek + DepHour + FlightLength + OriginRain + OriginSnow + OriginGusts + DestRain + DestSnow + DestGusts,5,0.69767592,0.00128728

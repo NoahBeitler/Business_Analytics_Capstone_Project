@@ -23,7 +23,11 @@ from src.features.build_features import flight_length
 from src.utils import hhmm_to_hour, require_file
 
 DEFAULT_MODEL_PATH = config.MODELS_DIR / "delay_model.joblib"
-RISK_LABELS = [(0.15, "Low"), (0.30, "Medium"), (1.01, "High")]
+# Risk labels: [upper limit, label]. "High" starts at the model's high-risk cut-off (best F0.5 on 2024,
+# models/model_metrics.json -> test.model.threshold), so a High label and a "late" warning always match
+# (team decision, Dec 14, 2026; before, High started at 30%). After a rerun that moves the cut-off,
+# update the 0.3196 here; tests/test_models.py checks that it matches the saved model.
+RISK_LABELS = [(0.15, "Low"), (0.3196, "Medium"), (1.01, "High")]
 FAIR_WEATHER = {f"{end}{kind}": labels[0] for end in ("Origin", "Dest")
                 for kind, (_, _, labels) in config.WEATHER_BANDS.items()}   # none / none / calm
 

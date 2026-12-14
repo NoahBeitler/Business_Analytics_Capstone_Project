@@ -98,7 +98,7 @@ PREDICTORS = CATEGORICAL_PREDICTORS + NUMERIC_PREDICTORS + WEATHER_PREDICTORS
 FLIGHT_LENGTH_BANDS = [0, 60, 120, 180, 240, 360]
 FLIGHT_LENGTH_LABELS = ["<1h", "1-2h", "2-3h", "3-4h", "4-6h", "6h+"]
 
-# Extra predictors tested one at a time on top of model 8 (src/models/run.py, step 2).
+# Extra predictors tested one at a time on top of the combined model (model 14; src/models/run.py, step 2).
 # A candidate joins the final model if the likelihood-ratio test is significant AND it raises
 # the 2024 AUC by at least MIN_AUC_GAIN.
 #   ScheduledDepartures = flights scheduled to leave the same airport in the same hour of the
@@ -113,7 +113,7 @@ MIN_AUC_GAIN = 0.002
 # (Before: best F1, beta = 1, precision and recall equal.)
 THRESHOLD_BETA = 0.5
 
-# Interactions tested the same way: every pair of the 7 predictors, e.g. "Month:DepHour" lets the
+# Interactions tested the same way: every pair of the 7 schedule predictors, e.g. "Month:DepHour" lets the
 # evening effect differ by month. Origin:Dest is left out: that is the route (tested above).
 INTERACTIONS = [f"{a}:{b}" for i, a in enumerate(CATEGORICAL_PREDICTORS) for b in CATEGORICAL_PREDICTORS[i + 1:]
                 if {a, b} != {"Origin", "Dest"}]

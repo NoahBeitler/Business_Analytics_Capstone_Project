@@ -1,20 +1,20 @@
 Rule,Kind,Late rate,AUC within length bands,AUC,Late-rate gap across lengths (pts),Brier skill
-"Reference: BTS, 15 min for every flight",reference,0.2071,0.6469,0.6478,5.1456,0.0457
-"Reference: Nov 11 rule, 15 min or 7.7% from 3h",reference,0.1999,0.649,0.652,11.3852,0.0478
-"3.0% under 7h, 45 min from 7h",share curve,0.3076,0.6345,0.6362,24.8245,0.0484
-"5.0% under 7h, 45 min from 7h",share curve,0.2744,0.6386,0.6428,23.0466,0.0504
-"7.0% under 7h, 45 min from 7h",share curve,0.2465,0.6429,0.6499,20.9956,0.0524
-"10.0% under 7h, 45 min from 7h",share curve,0.2144,0.6477,0.6582,18.4615,0.0536
-"15.0% under 7h, 45 min from 7h",share curve,0.1741,0.652,0.6669,16.7752,0.0519
-"10.7% under 7h, 45 min from 7h",same late rate as BTS,0.207,0.6483,0.6595,17.7863,0.0532
-"10.7% under 7h, 30 min from 7h",same late rate as BTS,0.2069,0.6483,0.6593,16.5026,0.053
-"10.7% under 7h, 60 min from 7h",same late rate as BTS,0.2071,0.6484,0.6596,20.0483,0.0533
-"10.7% under 7h, same share from 7h",same late rate as BTS,0.2071,0.6484,0.6596,19.2683,0.0532
-"10.7% under 7h, 45 min from 7h, at least 5 min",same late rate as BTS,0.207,0.6483,0.6595,17.718,0.0532
-"10.7% under 7h, 30 min from 7h, at least 5 min",same late rate as BTS,0.2071,0.6483,0.6593,16.5077,0.0531
-"10.7% under 7h, 60 min from 7h, at least 5 min",same late rate as BTS,0.207,0.6484,0.6596,19.9801,0.0533
-"10.7% under 7h, same share from 7h, at least 5 min",same late rate as BTS,0.2071,0.6484,0.6596,19.2,0.0533
-"10.2% under 7h, 45 min from 7h, at least 10 min",same late rate as BTS,0.207,0.6486,0.6574,13.2493,0.0524
-"10.2% under 7h, 30 min from 7h, at least 10 min",same late rate as BTS,0.2071,0.6486,0.6572,11.4862,0.0523
-"10.1% under 7h, 60 min from 7h, at least 10 min",same late rate as BTS,0.2071,0.6486,0.6575,15.5114,0.0524
-"10.1% under 7h, same share from 7h, at least 10 min",same late rate as BTS,0.2071,0.6486,0.6574,14.4193,0.0524
+"Reference: BTS, 15 min for every flight",reference,0.2071,0.6788,0.6796,5.1456,0.0724
+"Reference: Nov 11 rule, 15 min or 7.7% from 3h",reference,0.1999,0.6808,0.6834,11.3852,0.0748
+"3.0% under 7h, 45 min from 7h",share curve,0.3076,0.6623,0.6637,24.8245,0.0733
+"5.0% under 7h, 45 min from 7h",share curve,0.2744,0.6675,0.6711,23.0466,0.0763
+"7.0% under 7h, 45 min from 7h",share curve,0.2465,0.6728,0.6786,20.9956,0.0787
+"10.0% under 7h, 45 min from 7h",share curve,0.2144,0.6786,0.6874,18.4615,0.0802
+"15.0% under 7h, 45 min from 7h",share curve,0.1741,0.6845,0.6969,16.7752,0.0785
+"10.7% under 7h, 45 min from 7h",same late rate as BTS,0.207,0.6796,0.6889,17.7863,0.0799
+"10.7% under 7h, 30 min from 7h",same late rate as BTS,0.2069,0.6796,0.6887,16.5026,0.0797
+"10.7% under 7h, 60 min from 7h",same late rate as BTS,0.2071,0.6796,0.689,20.0483,0.08
+"10.7% under 7h, same share from 7h",same late rate as BTS,0.2071,0.6797,0.689,19.2683,0.08
+"10.7% under 7h, 45 min from 7h, at least 5 min",same late rate as BTS,0.207,0.6796,0.6889,17.718,0.0799
+"10.7% under 7h, 30 min from 7h, at least 5 min",same late rate as BTS,0.2071,0.6796,0.6887,16.5077,0.0798
+"10.7% under 7h, 60 min from 7h, at least 5 min",same late rate as BTS,0.207,0.6797,0.689,19.9801,0.08
+"10.7% under 7h, same share from 7h, at least 5 min",same late rate as BTS,0.2071,0.6797,0.689,19.2,0.08
+"10.2% under 7h, 45 min from 7h, at least 10 min",same late rate as BTS,0.207,0.68,0.6874,13.2493,0.0794
+"10.2% under 7h, 30 min from 7h, at least 10 min",same late rate as BTS,0.2071,0.68,0.6873,11.4862,0.0793
+"10.1% under 7h, 60 min from 7h, at least 10 min",same late rate as BTS,0.2071,0.68,0.6875,15.5114,0.0795
+"10.1% under 7h, same share from 7h, at least 10 min",same late rate as BTS,0.2071,0.68,0.6874,14.4193,0.0794

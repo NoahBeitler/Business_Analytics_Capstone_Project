@@ -68,7 +68,7 @@ Only information known when the schedule is planned. Chosen with evidence in `no
 
 `Distance` is **not** a predictor: correlation 0.98 with scheduled flight time (a near-duplicate).
 
-**Weather predictors (added Dec 8, 2026, team decision):** `OriginRain`, `OriginSnow`, `OriginGusts`, `DestRain`, `DestSnow`, `DestGusts`: rain, snow and wind gusts that day at the departure and arrival airports, in bands, from Open-Meteo's historical weather archive (`src/data/weather.py` → `data/reference/weather_daily.csv`; details in `docs/03_methodology.md`). They are the weather that really happened (like a perfect forecast), so the model is for checking a flight close to departure. BTS's `WeatherDelay` is still never used (it is filled in after the flight). The free archive allows ~128 airports a day; airports not downloaded yet count as a fair day.
+**Weather predictors (added Dec 8, 2026, team decision):** `OriginRain`, `OriginSnow`, `OriginGusts`, `DestRain`, `DestSnow`, `DestGusts`: rain, snow and wind gusts that day at the departure and arrival airports, in bands, from Open-Meteo's historical weather archive (`src/data/weather.py` → `data/reference/weather_daily.csv`; details in `docs/03_methodology.md`). They are the weather that really happened (like a perfect forecast), so the model is for checking a flight close to departure. BTS's `WeatherDelay` is still never used (it is filled in after the flight). The free archive allows ~128 airports a day, so it was downloaded over two days; all 362 airports have weather.
 
 **Models (14):** one simple logistic regression for each of the 13 predictors (7 schedule + 6 weather), then one with all 13 combined (model 14).
 

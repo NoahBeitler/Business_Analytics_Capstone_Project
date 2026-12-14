@@ -6,7 +6,7 @@
   "long_late_min": 45,
   "late_rate": 0.20704372786525296,
   "bts_15min_late_rate": 0.20708093065327365,
-  "auc_within_length": 0.6486243519198013,
+  "auc_within_length": 0.6800254412889983,
   "length_gap_pts": 13.249276022642603,
   "how_chosen": "share solved so each rule shape calls as many flights late as BTS's 15 minutes; then the shape with the highest AUC within flight-length bands",
   "set_in_src_config": {
