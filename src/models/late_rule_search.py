@@ -10,7 +10,7 @@ A rule says how many minutes late counts as "late" for a flight of a given sched
 
 The test, on 2023-2024 only (2025 stays untouched for the final test):
   late_rate          share of flights the rule calls late
-  auc_within_length  model 8 (fit 2023, checked 2024) AUC computed inside each 1-hour length band and
+  auc_within_length  the combined model (fit 2023, checked 2024) AUC computed inside each 1-hour length band and
                      averaged: how well the schedule predicts the rule's late flights, beyond flight
                      length itself (plain AUC rises just because the late bar depends on flight length,
                      which is also a predictor)

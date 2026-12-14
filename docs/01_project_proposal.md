@@ -38,6 +38,6 @@ U.S. Bureau of Transportation Statistics (BTS), Reporting Carrier On-Time Perfor
 | Risk | How we handle it |
 |---|---|
 | Data size (about 20 million rows) | Parquet files, only the needed columns, a random sample when memory is short |
-| Data leakage | Only information known at booking; a check stops the build if after-the-fact columns are present |
-| Weather and the day's events are not in the data | Stated as the main limitation; the model ranks risk rather than predicting individual flights |
+| Data leakage | Only information known before the flight (the schedule, and the day's weather from a forecast); a check stops the build if after-the-fact columns (such as BTS's `WeatherDelay`) are present |
+| Weather and the day's events are not in the BTS data | Daily weather at every airport added from the Open-Meteo archive (Dec 2026); air traffic and the day's knock-on delays remain a limitation, so the model ranks risk rather than predicting individual flights |
 | Scope creep | Core dashboard and model first; optional work (cascade analysis) dropped |

@@ -1,9 +1,9 @@
-"""How the 7 predictors relate to each other.
+"""How the 13 predictors (7 schedule + 6 weather) relate to each other.
 
     python -m src.models.explore --sample 0.1
 
 Association between predictors (fit year, 2023): Cramér's V for every pair (0 = unrelated,
-1 = one decides the other). All 7 are qualitative, so this plays the role of a correlation
+1 = one decides the other). All 13 are qualitative, so this plays the role of a correlation
 matrix; a high value means two predictors carry overlapping information.
 -> models/exploration/predictor_association.csv
 

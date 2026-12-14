@@ -242,7 +242,7 @@ export function RiskPage({ site }: { site: Site }) {
                   <li><b>Late</b> means arriving {site.lateMinutes}+ minutes late, or {Math.round(100 * site.lateShare)}%+ of the scheduled flight time late, whichever is lower. For this flight, that is {lateFrom(site, minutes)} or more minutes.</li>
                   <li><b>Risk labels:</b> Low is under {pct(low, 0)}, Medium is {pct(low, 0)} to under {pct(medium, 0)}, High is {pct(medium, 0)} and over.</li>
                   <li><b>The estimate</b> comes from a logistic regression on {model.trainYears.join("–")} flights, using airline, airports, month, weekday, departure hour, flight length and the day’s weather at both airports (a fair day unless you choose a forecast above). It is computed in your browser from the model’s published coefficients.</li>
-                  <li><b>Limits:</b> it ranks flights by risk and can’t say whether one flight will be late. It doesn’t know the day’s weather, air traffic or the incoming plane, and it covers late arrivals only, not cancellations.</li>
+                  <li><b>Limits:</b> it ranks flights by risk and can’t say whether one flight will be late. It uses the weather you enter (a fair day if you leave it), but it doesn’t know air traffic or the incoming plane, and it covers late arrivals only, not cancellations.</li>
                 </ul>
               </details>
             </>
