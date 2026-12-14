@@ -32,7 +32,8 @@ export function RiskPage({ site }: { site: Site }) {
   const [date, setDate] = useState(inTwoWeeks);
   const [time, setTime] = useState("17:30");
   const [typed, setTyped] = useState<{ key: string; value: string }>();
-  const [weather, setWeather] = useState<Record<string, string>>({});   // forecast at both airports; empty = fair day
+  // Forecast at both airports, tied to the route it was entered for: a new route starts on a fair day (empty = fair day)
+  const [forecast, setForecast] = useState<{ route: string; values: Record<string, string> }>({ route: "", values: {} });
 
   useEffect(() => { loadModel().then(setModel, () => setFailed(true)); }, []);
 
@@ -45,6 +46,8 @@ export function RiskPage({ site }: { site: Site }) {
   const to = pick(dests, asked.to, "BOS");
   const airlines = [...(flown[from]?.[to] ?? [])].sort((a, b) => airlineName(a).localeCompare(airlineName(b)));
   const airline = pick(airlines, asked.airline, "DL");
+  const route = `${from}-${to}`;
+  const weather = forecast.route === route ? forecast.values : {};   // weather entered for other airports is dropped
   const set = (next: { from?: string; to?: string; airline?: string }) =>
     setParams({ from: next.from ?? from, to: next.to ?? to, airline: next.airline ?? airline }, { preventScrollReset: true });
   const switched = (asked.from && asked.from !== from) || (asked.to && asked.to !== to) || (asked.airline && asked.airline !== airline);
@@ -145,7 +148,7 @@ export function RiskPage({ site }: { site: Site }) {
               const key = `${end}${kind}`;
               return (
                 <label className="field" key={key}>{band.label} at {end === "Origin" ? from : to}
-                  <select value={weather[key] ?? band.levels[0]} onChange={(e) => setWeather({ ...weather, [key]: e.target.value })}>
+                  <select value={weather[key] ?? band.levels[0]} onChange={(e) => setForecast({ route, values: { ...weather, [key]: e.target.value } })}>
                     {band.levels.map((l) => <option key={l} value={l}>{l}</option>)}
                   </select>
                   <small>{band.note}</small>

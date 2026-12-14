@@ -221,7 +221,7 @@ section.chart > .few-note { margin-top: 10px; max-width: 80ch; }
 }
 @media (max-width: 800px) {
   .top-inner { flex-wrap: wrap; gap: 0 16px; padding-block: 10px 0; }
-  .top nav { width: 100%; gap: 18px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
+  .top nav { width: 100%; flex-wrap: wrap; gap: 2px 18px; padding-bottom: 6px; }   /* wrap onto two lines so every page stays visible */
   .shell { padding-inline: 16px; }
   .cards { grid-template-columns: 1fr 1fr; }
   .cards > div + div { border-left: 0; border-top: 1px solid var(--line); }

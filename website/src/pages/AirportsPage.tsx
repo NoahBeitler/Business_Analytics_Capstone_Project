@@ -10,6 +10,7 @@ import {
 } from "../data";
 
 const LISTED = 20;
+const CLEAR_GAP = 0.02;   // 2 points: smaller differences from the average are called "about average" in the agent tip
 const DIRECTIONS = [
   { id: "dep", label: "Departing from", verb: "leaving", hour: "scheduled departure hour" },
   { id: "arr", label: "Arriving at", verb: "arriving at", hour: "scheduled arrival hour" },
@@ -114,9 +115,12 @@ export function AirportsPage({ site, filters }: { site: Site; filters: Filters }
           )}
           <p className="tip">
             <strong>Agent tip</strong>
-            {rate > average
-              ? `${code} is late more often than average. For connections through it, book a longer connection time, or connect through a more reliable airport.`
-              : `${code} is late no more often than average, so it is a reasonable airport for connections.`}
+            {/* Only call an airport better or worse when it is clearly so (CLEAR_GAP points), not for a fraction of a point */}
+            {rate > average + CLEAR_GAP
+              ? `${code} is late clearly more often than average. For connections through it, book a longer connection time, or connect through a more reliable airport.`
+              : rate < average - CLEAR_GAP
+                ? `${code} is late clearly less often than average, so it is a good airport for connections.`
+                : `${code} is late about as often as the average airport, so it is a reasonable airport for connections.`}
             {outside >= 0.3 && ` About ${pct(outside, 0)} of its delay minutes come from weather and air traffic, which no airline can avoid there.`}
           </p>
 
