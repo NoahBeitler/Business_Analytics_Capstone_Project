@@ -6,7 +6,7 @@
 **Team:** Nadav Yehuda Ohayon, Kobi Luzhanskiy, Noach Beitler, Ron Meir Edery
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project (branch `main`)
 **Live dashboard:** https://business-analytics-capstone-project.vercel.app
-**Written:** December 14, 2026. Describes the code and results on `main` as of December 14 (weather for all 362 airports, December 9; risk labels tied to the cut-off, December 14).
+**Written:** December 14, 2026; section 9 updated December 16 with Ron's cut-off explanation. Describes the code and results on `main` as of December 16 (weather for all 362 airports, December 9; risk labels tied to the cut-off, December 14).
 
 ---
 
@@ -159,7 +159,7 @@ python scripts/export_calculator_model.py
 | `cross_validation` | 5-fold cross-validation of models 1–14 on 2023–2024 | `models/cross_validation/` |
 | `run` | Models 1–14, the extra-term tests, the tree comparison, and the final 2025 test. Saves the final model. | `models/` |
 | `weather_test` | The same model with and without the weather | `models/weather_test/` |
-| `confusion` | Confusion matrix at each candidate cut-off, chosen on 2024 and tested on 2025 | `models/confusion_matrix/`, `reports/figures/confusion_matrix_2025.png` |
+| `confusion` | Confusion matrix at each candidate cut-off, chosen on 2024 and tested on 2025 | `models/confusion_matrix/`, `reports/figures/confusion_matrix_2025.png`, `confusion_matrix_2025_old_vs_new.png` |
 | `make_results_tables.py` | Formats the outputs above as the report's tables | `reports/tables/model_results.xlsx` and `table1`–`table11` CSVs |
 | `export_calculator_model.py` | Writes the final model's coefficients into the calculator page | `docs/index.html` |
 
@@ -703,7 +703,51 @@ The same 7 schedule predictors, with and without the 6 weather predictors, are f
 
 ## 9. Turning a probability into a warning: the cut-off
 
-The model gives every flight a probability. The dashboard flags a flight **high risk** when its probability reaches a cut-off. The team voted (December 8) to choose the cut-off that maximizes **F0.5** on 2024. F0.5 counts precision twice as much as recall, because a false alarm costs the agency more trust than a missed delay.
+The model gives every flight a probability of arriving late, for example 12% or 45%. A travel agent needs a yes or no, so the dashboard flags a flight **high risk** when its probability is at or above a cut-off. **The cut-off is 0.320 (exactly 0.3196).** The team voted (December 8) to choose it as the cut-off that maximizes **F0.5** on 2024. Before that vote, the code used the best F1 (0.226).
+
+Why not 0.5? Only about 1 flight in 4 is late (24.5% in 2025), so a 32% probability is already well above average risk. At 0.5 the model would flag only a few percent of flights: even the riskiest tenth of 2025 flights averages a 47% predicted chance (`reports/tables/table7_calibration.csv`).
+
+*Ron's longer walk-through of this section, with the questions to expect, is `docs/cutoff_explanation.md`.*
+
+### 9.1 Precision, recall and the F-score
+
+Once a cut-off is set, every flight falls into one of four boxes:
+
+| | Really late | Really on time |
+|---|---|---|
+| **Flagged high risk** | True positive (TP): a correct warning | False positive (FP): a false alarm |
+| **Not flagged** | False negative (FN): a missed late flight | True negative (TN): correctly left alone |
+
+- **Precision = TP ÷ (TP + FP):** the share of warnings that were right.
+- **Recall = TP ÷ (TP + FN):** the share of late flights that got a warning.
+
+Raising the cut-off makes warnings more accurate but rarer, so precision rises and recall falls. Choosing by either one alone fails: maximizing precision pushes the cut-off up until almost nothing is flagged, and maximizing recall pushes it down until almost everything is. The F-score combines the two into one grade per cut-off:
+
+**F-β = (1 + β²) × P × R ÷ (β² × P + R)**
+
+| Rule | β | Meaning |
+|---|---|---|
+| F1 | 1 | Precision and recall count the same |
+| **F0.5** | **0.5** | **Precision counts twice as much as recall** |
+| F2 | 2 | Recall counts twice as much |
+
+The F-score is only a tool for comparing cut-offs with each other; the highest wins. Its value (0.406 at our cut-off) is not a measure of the model. The model's quality is its AUC (0.675 on 2025) and the 2025 results in 9.4.
+
+### 9.2 Why F0.5: the business reason
+
+The choice of β answers a business question: which mistake costs the travel agency more?
+
+- **A false alarm:** the agent warns that a flight is likely to arrive late, and it arrives on time. The agent may have steered the customer away from a good flight, onto one that costs more or fits worse, and warnings that are often wrong soon stop being trusted.
+- **A missed delay:** no warning, and the flight is late. Unwelcome, but it is what happens today without the model.
+
+False alarms cost more, so precision should count more than recall: F0.5. Note that the model predicts a late **arrival**. It never tells a customer to come to the airport later.
+
+### 9.3 How the cut-off is found
+
+1. Fit the model on 2023.
+2. Score every 2024 flight (696,575 in the 10% sample).
+3. Try every distinct probability as a cut-off, and compute precision, recall and F0.5 at each.
+4. Keep the cut-off with the highest F0.5.
 
 ```python
 # src/models/run.py
@@ -714,7 +758,28 @@ def best_fbeta_threshold(y, p, beta=None):
     return float(thresholds[int(np.nanargmax(score[:-1]))])
 ```
 
-The cut-off is chosen on 2024 and then applied unchanged to 2025. `src/models/confusion.py` shows the trade-off at several cut-offs:
+`precision_recall_curve` returns precision and recall at every distinct predicted probability, so step 3 really does try every cut-off. On 2024, the scores rise to one peak and fall again (precision and recall rounded to 3 digits, from `src/models/confusion.py`):
+
+| Cut-off | Precision | Recall | F1 | F0.5 |
+|---|---|---|---|---|
+| 0.200 | 31.7% | 70.5% | 0.437 | 0.356 |
+| **0.226** | 33.8% | 62.8% | **0.439** | 0.372 |
+| 0.250 | 35.7% | 55.7% | 0.435 | 0.385 |
+| 0.300 | 40.0% | 41.7% | 0.408 | 0.403 |
+| **0.320** | 41.7% | 36.6% | 0.390 | **0.406** |
+| 0.350 | 44.1% | 29.5% | 0.354 | 0.402 |
+| 0.400 | 48.1% | 19.5% | 0.278 | 0.372 |
+| 0.450 | 52.0% | 12.2% | 0.197 | 0.314 |
+
+F1 peaks at 0.226 and F0.5 at 0.320. Because F0.5 rewards precision more, it keeps rising to a higher cut-off before it falls.
+
+**Worked example (2024, exact cut-off 0.3196):** TP = 58,866, FP = 82,440, FN = 101,622. Precision = 58,866 ÷ 141,306 = 41.7%. Recall = 58,866 ÷ 160,488 = 36.7%. F0.5 = 1.25 × 0.4166 × 0.3668 ÷ (0.25 × 0.4166 + 0.3668) = **0.406**. For the old cut-off (0.2263): precision 33.8%, recall 62.8%, F1 = **0.439**.
+
+The cut-off is chosen on 2024, never on 2025: 2025 is the test year, and choosing there would be tuning on the test.
+
+### 9.4 The 2025 test
+
+The cut-off is applied unchanged to 2025, once. `src/models/confusion.py` shows the trade-off at several cut-offs:
 
 | Rule (chosen on 2024) | Cut-off | 2025: flagged | Precision | Recall |
 |---|---|---|---|---|
@@ -724,6 +789,21 @@ The cut-off is chosen on 2024 and then applied unchanged to 2025. `src/models/co
 | Riskiest 30% | 0.273 | 31% | 39.2% | 49.6% |
 
 For comparison, 24.5% of all 2025 flights were late. At the team's cut-off, a flagged flight was 1.8 times as likely as average to be late.
+
+The old and the team's cut-off, same model and same 687,948 flights from 2025:
+
+| | Old (best F1, 0.226) | **Team (best F0.5, 0.320)** | Change |
+|---|---|---|---|
+| True positives (flagged, late) | 106,841 | **62,510** | 44,331 fewer |
+| False alarms (flagged, on time) | 197,279 | **81,636** | 115,643 fewer (−59%) |
+| Missed (not flagged, late) | 61,641 | **105,972** | 44,331 more |
+| True negatives (not flagged, on time) | 322,187 | **437,830** | 115,643 more |
+| Precision | 35.1% | **43.4%** | +8.2 points |
+| Recall | 63.4% | 37.1% | −26.3 points |
+
+The team's cut-off cut false alarms by more than half and raised the share of correct warnings from 35% to 43%, at the cost of warning about 37% of late flights instead of 63%. `reports/figures/confusion_matrix_2025_old_vs_new.png` shows both matrices side by side; `confusion_matrix_2025.png` shows the team's alone.
+
+### 9.5 Risk labels on the dashboard
 
 `src/models/predict.py` also gives the dashboard three labels. **High starts exactly at the cut-off**, so a High label and a "late" warning always agree (team decision, December 14):
 
@@ -928,7 +1008,7 @@ pytest -k late_threshold     # tests whose name matches
 | `test_metrics.py` | 5 | Late-rate summaries and the 1,000-flight minimum |
 | `test_delay_causes.py` | 8 | Delay-cause shares and cancellations |
 | `test_subset_search.py` | 2 | Subset search and predictor contributions |
-| `test_confusion.py` | 3 | Confusion-matrix counts and cut-offs |
+| `test_confusion.py` | 4 | Confusion-matrix counts and cut-offs, and the old-vs-team comparison figure |
 | `test_dashboard_tables.py`, `test_dashboard_risk.py` | 12 | Dashboard count tables and the risk-page helpers |
 
 **Rule:** run `pytest` before pushing any change in `src/`. When you change a rule in `config.py`, update the test that pins it: for example `test_late_threshold` if you change the late rule. That way the change is deliberate, not an accident.
@@ -1134,7 +1214,7 @@ Every line of code is in the repository on `main`. This index lists each file, w
 | `src/models/explore.py` | 66 | Cramér's V between predictors | `python -m src.models.explore --sample 0.1` | Noach |
 | `src/models/subset_search.py` | 150 | A model for every group of predictors | `python -m src.models.subset_search --confirm-sample 0.5` | Ron |
 | `src/models/weather_test.py` | 83 | With vs without weather | `python -m src.models.weather_test --sample 0.1` | Ron |
-| `src/models/confusion.py` | 134 | Confusion matrix at each cut-off | `python -m src.models.confusion --sample 0.1` | Ron |
+| `src/models/confusion.py` | 167 | Confusion matrix at each cut-off, and the old-vs-team figure | `python -m src.models.confusion --sample 0.1` | Ron |
 | `src/models/late_rule_search.py` | 186 | The earlier search for a proportional late rule (record only) | `python -m src.models.late_rule_search --sample 0.1` | Noach |
 | `src/models/predict.py` | 96 | Scores one planned flight | Imported (section 11) | Noach |
 | `scripts/make_results_tables.py` | 254 | The report's results tables | `python scripts/make_results_tables.py` | Noach |

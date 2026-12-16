@@ -15,7 +15,7 @@ Our logistic regression gives every flight a **probability of arriving late**, f
 
 **Our cut-off is 0.32 (exactly 0.3196).**
 
-Why not 0.5? Only about 1 flight in 4 is late (24.5% in 2025), so a 32% probability is already well above average risk. With a 0.5 cut-off the model would warn on only about 1% of flights.
+Why not 0.5? Only about 1 flight in 4 is late (24.5% in 2025), so a 32% probability is already well above average risk. With a 0.5 cut-off the model would warn on only a few percent of flights: even the riskiest tenth of 2025 flights averages a 47% predicted chance of arriving late (`reports/tables/table7_calibration.csv`).
 
 ## 2. The four results of a cut-off (the confusion matrix)
 
@@ -72,8 +72,10 @@ The F-score is only the **tool for choosing** the cut-off. It is not the cut-off
 
 The choice between F1, F0.5 and F2 comes from a business question: **which mistake costs the travel agency more?**
 
-- **A false alarm:** we tell the customer "your flight will be late, you can come later", the flight leaves on time, and the customer misses it. This is the worst mistake.
+- **A false alarm:** the agent warns that a flight is likely to arrive late, and it arrives on time. The agent may have steered the customer away from a good flight, onto one that costs more or fits worse. And if warnings are often wrong, agents and customers soon stop trusting them. This is the worse mistake.
 - **A missed delay:** we say nothing and the flight is late. Annoying, but it is what happens today without our model.
+
+(The model predicts a late **arrival**. It never tells a customer to come to the airport later: the departure time is not what it predicts.)
 
 False alarms are worse, so precision should count more than recall. That is F0.5, the standard choice in data science when precision matters more. **The team voted for it on December 8, 2026.** Before that, the code used F1.
 
@@ -117,7 +119,7 @@ Same model, same 687,948 flights in 2025, old cut-off against the team's cut-off
 | False alarms (warned, on time) | 197,279 | **81,636** | 115,643 fewer |
 | Missed (not warned, late) | 61,641 | **105,972** | 44,331 more (the price we pay) |
 | True negatives (not warned, on time) | 322,187 | **437,830** | 115,643 more |
-| **Precision (warnings that were right)** | 35.1% | **43.4%** | **+8.3 points** |
+| **Precision (warnings that were right)** | 35.1% | **43.4%** | **+8.2 points** (35.13% → 43.37%) |
 | Recall (late flights caught) | 63.4% | 37.1% | −26.3 points |
 | Flights warned | 44% | 21% | |
 
@@ -127,7 +129,7 @@ Same model, same 687,948 flights in 2025, old cut-off against the team's cut-off
 
 - **"What is your cut-off?"** 0.32.
 - **"How did you choose it?"** We tried every cut-off on 2024 flights and kept the one with the best F0.5 score, which counts precision twice as much as recall.
-- **"Why precision?"** A false "late" warning can make a customer miss a flight; that is the worst mistake for a travel agency.
+- **"Why precision?"** A false "late" warning steers a customer away from a good flight, and warnings that are often wrong soon get ignored; for a travel agency that is the worse mistake.
 - **"Why not choose on 2025?"** 2025 is the test year; choosing there would be tuning on the test.
 - **"Is the F0.5 value 0.406 good?"** It has no meaning on its own; it is only used to compare cut-offs. The model's quality is shown by the AUC (0.675 on 2025) and by the 2025 results above.
 
