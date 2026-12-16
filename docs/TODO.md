@@ -20,10 +20,10 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Write the modeling results into the new project review (drafted by Noach, Nov 18: `docs/modeling_progress_review.md`; Nadav to review)
 - [x] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations (drafted by Noach, Nov 18; Nadav and Ron to review)
 - [x] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels (first version built in `dashboard/pages/5_delay_risk_predictor.py`, Nov 25)
-- [ ] User-test the dashboard as a travel agent would, with Ron (use the live site)
-- [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections
-- [ ] Write the modeling answers in the technical Q&A appendix
-- [ ] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides
+- [x] User-test the dashboard as a travel agent would, with Ron (use the live site) (Dec 14: `docs/dashboard_user_test.md`, fixes pushed)
+- [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections (sections drafted Dec 14; the one-document edit waits on Kobi's, Ron's and Noach's sections)
+- [x] Write the modeling answers in the technical Q&A appendix (drafted Dec 14: `reports/presentation/appendix/qa_modeling.md`; Nadav to review)
+- [x] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides (APA, Dec 16: References in `reports/final_report.ipynb`; slide text in `docs/ai_usage_log.md`)
 - [ ] Individual updates
 
 ## Kobi: data and cleaning-rules lead

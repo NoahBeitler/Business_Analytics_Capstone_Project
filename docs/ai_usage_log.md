@@ -40,9 +40,31 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-09 | Ron | Claude Code | Downloaded the weather for the remaining 251 airports (all 362 now), reran every model and updated the numbers in the docs, results tables and notebook | `data/reference/weather_daily.csv`, `models/`, `docs/`, `reports/tables/`, `notebooks/06_modeling.ipynb` |
 | 2026-12-14 | Noach | Claude Code | Drafted the technical white paper (how to reproduce the project, how each step and the regression engine work, expected results, recipes for changes, troubleshooting, known issues) from the repository's code and outputs, and checked its numbers against them | `docs/white_paper.md`, `README.md` |
 | 2026-12-14 | Noach | Claude Code | Made a PDF copy of the white paper (pandoc to HTML, printed with Chromium; title page, contents, page numbers) | `docs/white_paper.pdf`, `README.md` |
+| 2026-11-30 | Nadav | Claude Code | Built dashboard website pages 2 (Airports), 3 (Time of day) and 5 (Delay risk), and a draft of page 4 (Delay reasons) for Kobi's review | `website/src/pages/` |
+| 2026-12-14 | Nadav | Claude Code | Wrote up the professor's final submission requirements as a checklist | `docs/final_submission_requirements.md` |
+| 2026-12-14 | Nadav | Claude Code | Drafted Nadav's report sections (executive summary, problem definition, modeling, model performance, recommendations) from the findings and methodology docs | `reports/final_report.ipynb` |
+| 2026-12-14 | Nadav | Claude Code | Drafted the modeling answers for the technical Q&A appendix | `reports/presentation/appendix/qa_modeling.md` |
+| 2026-12-14 | Nadav | Claude Code | Wrote up the dashboard user test notes and fixed the issues it found; removed the page 4 draft badge after Kobi approved it | `docs/dashboard_user_test.md`, `website/src/` |
+| 2026-12-16 | Nadav | Claude Code | Turned this log into APA citations and a generative AI statement for the report and slides | `reports/final_report.ipynb` (References), this file |
 
 ## TODO
 
 - [ ] Add a row every time generative AI is used (tool, purpose, where it appears).
 - [ ] Fill in the team member for the 2026-10-12 scaffolding entry.
-- [ ] Before submission, turn this log into proper MLA/APA citations in the report and presentation.
+- [x] Before submission, turn this log into proper MLA/APA citations in the report and presentation (APA, see below; Dec 16).
+
+## Citations (APA 7)
+
+The full reference list and the generative AI statement are in the References section of `reports/final_report.ipynb`. If the log gets new rows, update the statement there too.
+
+**Reference entry (report and slides):**
+
+> Anthropic. (2026). *Claude Code* [Large language model coding assistant]. https://claude.com/claude-code
+
+**In-text citation:** (Anthropic, 2026)
+
+**For the last slide of the deck:**
+
+> *Use of generative AI.* We used Claude Code (Anthropic, 2026) to help write the project's code, tests, notebooks, documentation, dashboard website and report drafts. Each use is logged by date, team member and file in `docs/ai_usage_log.md`. The team chose the questions, rules and models, reviewed and ran all the code, and checked every number against the outputs.
+>
+> Anthropic. (2026). *Claude Code* [Large language model coding assistant]. https://claude.com/claude-code
