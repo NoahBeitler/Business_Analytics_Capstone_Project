@@ -33,3 +33,10 @@ def test_higher_cutoff_fewer_warnings():
 
 def test_cutoff_at_exactly_the_chance_counts_as_flagged():
     assert cm.confusion(Y, P, 0.6)["tp"] == 2      # flight 2 has exactly 0.6
+
+
+def test_old_vs_new_picture(tmp_path):
+    old, new = cm.confusion(Y, P, 0.5), cm.confusion(Y, P, 0.8)
+    path = tmp_path / "compare.png"
+    cm.plot_compare(old, new, path)
+    assert path.exists() and path.stat().st_size > 0

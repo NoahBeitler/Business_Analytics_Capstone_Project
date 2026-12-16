@@ -21,7 +21,8 @@ Same rules as src/models/run.py, so the 2025 numbers are comparable:
 2. Test once on 2025: refit on all of 2023-2024, score 2025 with the SAME cut-off values.
 
 -> models/confusion_matrix/cutoffs_2024.csv, test_2025.csv, and
-   reports/figures/confusion_matrix_2025.png (the team's best-F0.5 cut-off)
+   reports/figures/confusion_matrix_2025.png (the team's best-F0.5 cut-off) and
+   confusion_matrix_2025_old_vs_new.png (the old best-F1 cut-off next to it)
 """
 
 # Owner: Ron
@@ -46,6 +47,7 @@ log = get_logger(__name__)
 
 OUT = config.MODELS_DIR / "confusion_matrix"
 FIGURE = config.FIGURES_DIR / "confusion_matrix_2025.png"
+COMPARE_FIGURE = config.FIGURES_DIR / "confusion_matrix_2025_old_vs_new.png"
 FLAG_SHARES = [0.10, 0.20, 0.30, 0.50]   # "flag the riskiest X% of flights"
 
 
@@ -101,6 +103,35 @@ def plot(row, path):
     plt.close(fig)
 
 
+def plot_compare(old, new, path):
+    """The old cut-off (best F1) and the team's cut-off (best F0.5) side by side, same model, same 2025 flights,
+    with the same colour scale, so the drop in false alarms is visible at a glance."""
+    names = [["Warned, and late\n(true positive)", "Warned, but on time\n(false alarm)"],
+             ["Not warned, but late\n(missed)", "Not warned, on time\n(true negative)"]]
+    old, new = ({k: (int(v) if k in ("tp", "fp", "fn", "tn", "flights") else v) for k, v in r.items()}
+                for r in (old, new))                       # whole numbers, also when read back from a CSV
+    top = max(old["tn"], new["tn"], old["fp"], new["fp"]) * 1.3
+    fig, axes = plt.subplots(1, 2, figsize=(13, 5.6))
+    for ax, row, title in [(axes[0], old, "Old cut-off: best F1"), (axes[1], new, "Team's cut-off: best F0.5")]:
+        cells = np.array([[row["tp"], row["fp"]], [row["fn"], row["tn"]]])
+        ax.imshow(cells, cmap="Blues", vmin=0, vmax=top)
+        for i in range(2):
+            for j in range(2):
+                ax.text(j, i, f"{names[i][j]}\n\n{cells[i, j]:,}\n{cells[i, j] / row['flights']:.1%} of flights",
+                        ha="center", va="center", fontsize=9.5)
+        ax.set_xticks([0, 1], ["Really late", "Really on time"])
+        ax.set_yticks([0, 1], ["Flagged high risk", "Not flagged"])
+        ax.xaxis.tick_top()
+        ax.set_title(f"{title} (cut-off {row['cutoff']:.3f})\nwarnings right (precision) {row['precision']:.1%}, "
+                     f"late flights caught (recall) {row['recall']:.1%}, {row['flagged_share']:.0%} flagged",
+                     fontsize=10, pad=30)
+    fig.suptitle(f"2025 test, same model and same {new['flights']:,} flights: raising the cut-off cut false alarms "
+                 f"from {old['fp']:,} to {new['fp']:,}", fontsize=11)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Confusion matrix of the final model")
     parser.add_argument("--sample", type=float, help="use this random fraction of the flights, e.g. 0.1")
@@ -125,6 +156,8 @@ def main():
     result = table(test[config.TARGET], p_test, chosen)
     result.to_csv(OUT / "test_2025.csv", index=False)
     plot(result.iloc[0], FIGURE)
+    rows = result.set_index("rule")
+    plot_compare(rows.loc["best F1"], rows.loc["best F0.5 (team)"], COMPARE_FIGURE)
     for r in result.itertuples():
         log.info("2025, %-15s cut-off %.3f: precision %.3f, recall %.3f, flagged %.3f",
                  r.rule, r.cutoff, r.precision, r.recall, r.flagged_share)
