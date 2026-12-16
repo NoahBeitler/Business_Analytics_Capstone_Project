@@ -28,13 +28,13 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 ## Kobi: data and cleaning-rules lead
 
-- [ ] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks
-- [ ] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks
+- [x] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks (Dec 16: executed with outputs; cleaning removed 0 of 20,928,579 flights, assertions reconcile train + test to the 20,588,134 model sample)
+- [x] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks (Dec 16: fresh clone on Linux/Python 3.12, pytest 75 passed / 1 skipped, download+load reproduced 20,928,579 rows; **break found: `src.data.clean` and `src.data.validate` OOM-killed under 6 GB**; chunked rerun counts exact except train/test each 1 row below validation report — 2 negative-CRSElapsedTime flights now dropped; model run reproduced 2025 AUC 0.6754; full detail in `docs/kobi_test_report.md`)
 - [x] Design dashboard page 4 (delay and cancellation reasons) (approved as built on the website, Dec 14; https://business-analytics-capstone-project.vercel.app/reasons)
-- [ ] Test the dashboard in a clean environment and report bugs
-- [ ] Write the data and cleaning sections of the report and the data answers in the Q&A appendix
-- [ ] Export the report to PDF and check the formatting
-- [ ] Individual updates
+- [x] Test the dashboard in a clean environment and report bugs (Dec 16: `npm ci` + build clean from fresh clone, built files match live site; browser click-through of all 5 pages — filters and risk calculator work, numbers reconcile; minor bugs: airports page reliability list says 'arrivals' with counts differing from departing map, right-edge text truncation at wide width; phone width not tested; detail in `docs/kobi_test_report.md`)
+- [x] Write the data and cleaning sections of the report and the data answers in the Q&A appendix (Dec 16: Data and Data cleaning sections in `reports/final_report.ipynb`; 15 answers in `reports/presentation/appendix/qa_data.md`)
+- [x] Export the report to PDF and check the formatting (Dec 16: `reports/final_report.pdf`; headings, tables and figures checked — Ron's EDA, limitations and code-appendix sections are still TODO in the export)
+- [x] Individual updates (Dec 16: `docs/individual_updates/kobi/2026-12-16_update.md`; 2–3 slides still to make from it for class)
 
 ## Noach: lead developer
 
