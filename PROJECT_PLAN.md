@@ -21,7 +21,7 @@ This is the single summary of what we are building, with what data, and how. Who
 
 | # | Deliverable | Where it lives |
 |---|-------------|----------------|
-| 1 | **Dashboard website**: delay rates, airport and route performance, cancellations, scheduling patterns (time of day, day of week, month), and a delay-risk page that uses the model | `website/` |
+| 1 | **Dashboard website**: Check a flight (the model's risk for one flight, a safer hour, other airlines on the route, the route's bad months, cancellations and airports) and Travel tips (time of day, airlines, cancellations by month). Simplified from five pages on Dec 21 at the professor's request | `website/` |
 | 2 | **Binary logistic regression model** predicting `LateArrival` (15+ minutes late, or 10%+ of the scheduled flight time late, whichever is lower) | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` |
 | 3 | Written report with code appendix | `reports/final_report.ipynb` |
 | 4 | Final presentation and technical Q&A appendix | `reports/presentation/` |
@@ -121,7 +121,7 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
 | 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.639 on 2025) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
-| 9 | Dashboard website: KPI pages and delay-risk page | `website/` | In progress (page 1 built; page 5 prototype in `dashboard/`) |
+| 9 | Dashboard website: Check a flight and Travel tips | `website/` | Done (simplified from five pages to two, Dec 21) |
 | 10 | Report and presentation | `reports/` | To do |
 
 Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.

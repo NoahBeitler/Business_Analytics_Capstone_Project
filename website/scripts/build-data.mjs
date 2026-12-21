@@ -3,10 +3,9 @@
 //   -> public/data/routes.json          every route, per year and airline (counts)
 //   -> public/data/origin/<CODE>.json   hours and months of the routes leaving one airport, and typical minutes
 //   -> public/data/airports.json        every airport, departing and arriving, per year and airline (counts)
-//   -> public/data/airport/<CODE>.json  one airport's hours, months and delay causes
-//   -> public/data/time.json            all airports: departure hour x day of week, delay causes by hour
-//   -> public/data/time/<CODE>.json     the same for flights leaving one airport
-//   -> public/data/model.json           the final model's coefficients (models/final_model_coefficients.csv) for page 5
+//   -> public/data/time.json            all airports: departure hour x day of week (Travel tips)
+//   -> public/data/model.json           the final model's coefficients (models/final_model_coefficients.csv)
+//   -> public/data/cancellations.json   cancellations by month and reason (Travel tips)
 // Runs automatically before "npm run dev" and "npm run build".
 
 import fs from "node:fs";
@@ -55,7 +54,7 @@ const codeIndex = new Map(codes.map((c, i) => [c, i]));
 const counts = (r) => [r.scheduled, r.cancelled, r.completed, r.late].map(Number);
 
 fs.rmSync(out, { recursive: true, force: true });
-for (const dir of ["origin", "airport", "time"]) fs.mkdirSync(path.join(out, dir), { recursive: true });
+for (const dir of ["origin"]) fs.mkdirSync(path.join(out, dir), { recursive: true });
 
 fs.writeFileSync(path.join(out, "routes.json"), JSON.stringify({
   lateMinutes: setting("src/config.py", "DELAY_THRESHOLD_MIN"),
@@ -101,51 +100,19 @@ fs.writeFileSync(path.join(out, "airports.json"), JSON.stringify(
   // [airport, direction, year, airline, scheduled, cancelled, completed, late]
   airportRows.map((r) => [position(r), direction(r), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline), ...counts(r)])));
 
-const byAirport = {};
-const forAirport = (r) => (byAirport[r.Airport] ??= { hours: [[], []], months: [[], []], causes: [[], []] });
-for (const [key, column, file] of [["hours", "Hour", "airport_hour"], ["months", "Month", "airport_month"]]) {
-  for (const r of csv(`${tables}/${file}.csv`)) {
-    forAirport(r)[key][direction(r)].push([Number(r[column]), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline), ...counts(r)]);
-  }
-}
-const CAUSES = ["carrier", "late_aircraft", "nas", "weather", "security"];
-for (const r of csv(`${tables}/airport_causes.csv`)) {
-  // [year, airline, flights 15+ min late, minutes per cause in CAUSES order]
-  forAirport(r).causes[direction(r)].push([years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline),
-    Number(r.late_15min_flights), ...CAUSES.map((c) => Math.round(Number(r[c])))]);
-}
-for (const [code, data] of Object.entries(byAirport)) {
-  fs.writeFileSync(path.join(out, "airport", `${code}.json`), JSON.stringify(data));
-}
-// Time of day (page 3). grid key = hour * 10 + day of week (1 Monday ... 7 Sunday)
-// grid:   [key, year, airline, scheduled, cancelled, completed, late]
-// causes: [hour, year, airline, flights 15+ min late, minutes per cause in CAUSES order]
-const time = { grid: new Map(), causes: new Map() };   // all airports, added up
-const byTimeOrigin = {};
-const addTo = (map, key, row) => {
-  const old = map.get(key);
-  if (old) row.forEach((x, i) => { if (i >= 3) old[i] += x; });
-  else map.set(key, [...row]);
-};
+// Time of day (Travel tips). grid key = hour * 10 + day of week (1 Monday ... 7 Sunday), all airports added up
+// grid: [key, year, airline, scheduled, cancelled, completed, late]
+const grid = new Map();
 for (const r of csv(`${tables}/hour_day.csv`)) {
   const row = [Number(r.DepHour) * 10 + Number(r.DayOfWeek), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline), ...counts(r)];
-  (byTimeOrigin[r.Origin] ??= { grid: [], causes: [] }).grid.push(row);
-  addTo(time.grid, row.slice(0, 3).join(), row);
+  const key = row.slice(0, 3).join();
+  const old = grid.get(key);
+  if (old) row.forEach((x, i) => { if (i >= 3) old[i] += x; });
+  else grid.set(key, row);
 }
-for (const r of csv(`${tables}/hour_causes.csv`)) {
-  const row = [Number(r.DepHour), years.indexOf(Number(r.Year)), airlineIndex.get(r.Reporting_Airline),
-    Number(r.late_15min_flights), ...CAUSES.map((c) => Math.round(Number(r[c])))];
-  (byTimeOrigin[r.Origin] ??= { grid: [], causes: [] }).causes.push(row);
-  addTo(time.causes, row.slice(0, 3).join(), row);
-}
-fs.writeFileSync(path.join(out, "time.json"), JSON.stringify({
-  origins: Object.keys(byTimeOrigin).sort(), grid: [...time.grid.values()], causes: [...time.causes.values()],
-}));
-for (const [code, data] of Object.entries(byTimeOrigin)) {
-  fs.writeFileSync(path.join(out, "time", `${code}.json`), JSON.stringify(data));
-}
+fs.writeFileSync(path.join(out, "time.json"), JSON.stringify({ grid: [...grid.values()] }));
 
-// Page 5: the final logistic regression (src/models/logit.py). Each predictor: one coefficient per level,
+// Check a flight: the final logistic regression (src/models/logit.py). Each predictor: one coefficient per level,
 // 0 for the reference level, and the "infrequent" coefficient for rare or unseen levels (if the model has one).
 const terms = {};
 let intercept;
@@ -187,7 +154,7 @@ fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
   flown,
 }));
 
-// Page 4: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines, no filters)
+// Travel tips: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines, no filters)
 // [month, scheduled, cancelled, share airline, share weather, share air traffic system, share security]
 const cancelYears = csv("reports/tables/delay_causes/data_checks.csv")[0].check.match(/\((.*)\)/)?.[1] ?? "";
 fs.writeFileSync(path.join(out, "cancellations.json"), JSON.stringify({
@@ -198,5 +165,4 @@ fs.writeFileSync(path.join(out, "cancellations.json"), JSON.stringify({
 }));
 
 console.log(`Website data: ${route.length} route rows, ${Object.keys(byOrigin).length} origin files, `
-  + `${airportRows.length} airport rows, ${Object.keys(byAirport).length} airport files, `
-  + `${time.grid.size} time rows, ${Object.keys(byTimeOrigin).length} time files`);
+  + `${airportRows.length} airport rows, ${grid.size} time rows`);

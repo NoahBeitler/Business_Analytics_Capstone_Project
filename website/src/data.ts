@@ -18,12 +18,11 @@ export type OriginData = {
 };
 export type AirportRow = [airport: number, direction: number, year: number, airline: number,
   scheduled: number, cancelled: number, completed: number, late: number];
-type CauseRow = [year: number, airline: number, lateFlights: number, ...minutes: number[]];
-export type AirportData = { hours: DetailRow[][]; months: DetailRow[][]; causes: CauseRow[][] };
-type HourCauseRow = [hour: number, year: number, airline: number, lateFlights: number, ...minutes: number[]];
-/** Page 3. grid key = hour * 10 + day of week (1 Monday ... 7 Sunday). origins only in the all-airports file. */
-export type TimeData = { origins?: string[]; grid: DetailRow[]; causes: HourCauseRow[] };
+/** Travel tips. grid key = hour * 10 + day of week (1 Monday ... 7 Sunday), all airports. */
+export type TimeData = { grid: DetailRow[] };
 export type Filters = { years: number[]; airline: string };   // airline "" = all
+/** The site shows every year and every airline (no filters since the Dec 21 redesign). */
+export const allFlights = (site: Site): Filters => ({ years: site.years, airline: "" });
 export type Route = Counts & { from: string; to: string };
 
 export const MIN_BAR = 30;   // fewer arrivals than this is too few to draw a bar
@@ -51,9 +50,8 @@ function cached<T>(path: string): Promise<T> {
 export const loadSite = () => cached<Site>("routes.json");
 export const loadOrigin = (code: string) => cached<OriginData>(`origin/${code}.json`);
 export const loadAirports = () => cached<AirportRow[]>("airports.json");
-export const loadAirport = (code: string) => cached<AirportData>(`airport/${code}.json`);
 export const loadModel = () => cached<Model>("model.json");
-export const loadTime =(code = "") => cached<TimeData>(code ? `time/${code}.json` : "time.json");
+export const loadTime = () => cached<TimeData>("time.json");
 
 const empty = (): Counts => ({ scheduled: 0, cancelled: 0, completed: 0, late: 0 });
 
@@ -94,6 +92,20 @@ export function addUpAirports(rows: AirportRow[], site: Site, filters: Filters, 
   return { airports: [...airports.values()], total };
 }
 
+/** Every airline's counts (all routes) for the chosen years. */
+export function addUpAirlines(site: Site, filters: Filters): Map<string, Counts> {
+  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+  const result = new Map<string, Counts>();
+  for (const [, , y, a, scheduled, cancelled, completed, late] of site.rows) {
+    if (!years.has(y)) continue;
+    const code = site.airlines[a];
+    let c = result.get(code);
+    if (!c) result.set(code, (c = empty()));
+    c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
+  }
+  return result;
+}
+
 /** Cause order and plain names (BTS delay causes, src/analysis/delay_causes.py). */
 /** Colors: blues for the airline's side, grays for outside causes (no red/green), the same on every chart. */
 export const CAUSES = [
@@ -107,60 +119,6 @@ export const CAUSES = [
 export const CANCEL_REASONS = [CAUSES[0], CAUSES[3], CAUSES[2], CAUSES[4]];
 export type Cancellations = { years: string; months: [month: number, scheduled: number, cancelled: number, ...shares: number[]][] };
 export const loadCancellations = () => cached<Cancellations>("cancellations.json");
-
-export type CauseMinutes = { flights: number; minutes: number[] };
-/** Cause minutes of the flights 15+ minutes late, per key (departure hour, or airline with byAirline). */
-export function addUpCauseMinutes(rows: HourCauseRow[] | undefined, site: Site, filters: Filters, byAirline = false) {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
-  const result = new Map<number, CauseMinutes>();
-  for (const [h, y, a, late, ...m] of rows ?? []) {
-    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
-    const key = byAirline ? a : h;
-    let c = result.get(key);
-    if (!c) result.set(key, (c = { flights: 0, minutes: CAUSES.map(() => 0) }));
-    c.flights += late;
-    m.forEach((x, i) => (c.minutes[i] += x));
-  }
-  return result;
-}
-export const sumMinutes = (c?: CauseMinutes) => c ? c.minutes.reduce((a, b) => a + b, 0) : 0;
-export const causeShares = (c?: CauseMinutes) => {
-  const total = sumMinutes(c);
-  return CAUSES.map((_, i) => (total ? c!.minutes[i] / total : NaN));
-};
-
-/** Flights 15+ minutes late and each cause's share of their delay minutes. */
-export function addUpCauses(rows: CauseRow[] | undefined, site: Site, filters: Filters) {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
-  let flights = 0;
-  const minutes = CAUSES.map(() => 0);
-  for (const [y, a, late, ...m] of rows ?? []) {
-    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
-    flights += late;
-    m.forEach((x, i) => (minutes[i] += x));
-  }
-  const total = minutes.reduce((a, b) => a + b, 0);
-  return { flights, shares: minutes.map((m) => (total ? m / total : NaN)) };
-}
-
-/** Per departure hour: flights 15+ minutes late and the late incoming aircraft's share of their delay minutes. */
-export function addUpLateAircraft(rows: HourCauseRow[] | undefined, site: Site, filters: Filters) {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
-  const LATE_AIRCRAFT = 1;   // position in CAUSES
-  const hours = new Map<number, { flights: number; minutes: number; lateAircraft: number }>();
-  for (const [h, y, a, late, ...m] of rows ?? []) {
-    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
-    let c = hours.get(h);
-    if (!c) hours.set(h, (c = { flights: 0, minutes: 0, lateAircraft: 0 }));
-    c.flights += late;
-    c.minutes += m.reduce((s, x) => s + x, 0);
-    c.lateAircraft += m[LATE_AIRCRAFT];
-  }
-  return hours;
-}
 
 /** The final logistic regression, written by scripts/build-data.mjs from models/final_model_coefficients.csv. */
 export type Model = {
@@ -261,7 +219,6 @@ export function airportChoice(site: Site, code: string): string {
   return labels.get(code) ?? code;
 }
 export const hourName = (h: number) => `${h % 12 || 12} ${h < 12 ? "am" : "pm"}`;
-export const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];   // BTS DayOfWeek 1 ... 7
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 export const lateRule = (s: Site) =>
   `Late = arrived ${s.lateMinutes}+ minutes late, or ${Math.round(100 * s.lateShare)}%+ of the scheduled flight time late, whichever is lower.`;

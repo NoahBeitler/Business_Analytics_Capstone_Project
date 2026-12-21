@@ -8,6 +8,13 @@ Everyone does an equal share of the work. Noach writes most of the code; Nadav, 
 
 The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.675** (0.639 before); at the cut-off 0.320, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Delay risk page and the calculator page use the new model (the website page has weather-forecast inputs). Weather covers all 362 airports (downloaded over two days; the free archive allows ~128 a day).
 
+## Note for the team (Nadav, Dec 21)
+
+The professor asked us to simplify the dashboard and keep only what is useful to the customer. The website now has **two pages**: **Check a flight** (home page: the model's risk, a safer hour, the other airlines on the route, and the route's worst months, cancellations and airport warnings) and **Travel tips** (late share by hour and by airline, cancellations by month). Routes, Airports, Time of day and Delay reasons were folded into these; the rankings, map, route table, heatmap and cause breakdowns were removed (they are in Git history, and the analysis is in the notebooks and report). The year/airline filters are gone; everything uses 2023–2025.
+
+- [ ] Ron and Kobi: look over the two pages (your page 1–4 designs were cut down) and say if something important is missing
+- [ ] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed)
+
 ## Done so far (whole team)
 
 Data downloaded, combined, cleaned and validated (36 months, 20.9 million flights); data dictionary; EDA and predictor choice; delay-cause analysis; models 1–14 with the weather predictors, extra-predictor tests, tree comparison, F0.5 cut-off and confusion matrix, and the 2025 test (10% sample); dashboard website live at https://business-analytics-capstone-project.vercel.app (deployed from Noach's Vercel on Dec 7; it updates itself on every push to `main`). Earlier work under the 15-minute definition is in `archive/`.

@@ -70,7 +70,7 @@ Here is the sentence we would want a reader to remember if they remember nothing
 
 1. A reproducible pipeline in `src/`, from downloading raw government files to the final fitted model.
 2. Notebooks for cleaning checks, exploratory analysis, delay causes, and modeling (`notebooks/02` through `06`), committed with their outputs so they can be read on GitHub without running anything.
-3. A dashboard website with five pages — routes, airports, time of day, delay reasons, and delay risk — live at the Vercel link above, with the code in `website/`.
+3. A dashboard website with two pages — Check a flight (the delay-risk model, with a safer hour, the other airlines on the route and the route's context) and Travel tips — live at the Vercel link above, with the code in `website/`.
 4. A single-page delay calculator (`docs/index.html`) that runs the same model in the browser.
 5. An automated test suite in `tests/` — 75 tests passing and 1 skipped at the time of the original paper (the skipped one needs an optional package; Section 13).
 
@@ -225,7 +225,7 @@ The practical consequence: **to change a project decision, change `config.py` an
                     │                              │
         make_results_tables.py         export_calculator_model.py / website build
                     ▼                              ▼
-            reports/tables/            docs/index.html, website page 5
+            reports/tables/            docs/index.html, website home page
 ```
 
 The design principle is boring on purpose: each step reads the previous step's file and writes a new one, and the raw files are never modified. If a step goes wrong, you rerun that step. You never have to wonder whether the original data got edited somewhere along the way, because it did not.
@@ -1010,7 +1010,12 @@ Section 7.1 already did this arithmetic: add the intercept and one coefficient p
 
 ### 12.1 The website (`website/`)
 
-The live dashboard is a static React and TypeScript site, built with Vite, with five pages: Routes, Airports, Time of day, Delay reasons, and Delay risk. It has **no server and no database**. A build script converts the project's committed CSV tables into small JSON files, and the browser loads those.
+The live dashboard is a static React and TypeScript site, built with Vite, with two pages. It has **no server and no database**. A build script converts the project's committed CSV tables into small JSON files, and the browser loads those.
+
+- **Check a flight** (the home page, `/`): the model's chance that one planned flight arrives late, a safer departure hour, the other airlines on the route (each at its departure closest to the customer's), and the route's context: its past late rate, its worst months, its cancellation rate, and a warning when either airport is late clearly more often than average.
+- **Travel tips** (`/tips`): the three patterns that hold on every route: late share by departure hour, by airline, and cancellations by month.
+
+Until Dec 21 the site had five pages (Routes, Airports, Time of day, Delay reasons, Delay risk) with year and airline filters. The professor asked us to keep only what helps the customer, so the model became the home page, the useful parts of the other four pages were folded into it or into Travel tips, and the rest (rankings, the airport map, the route table, the heatmap and the delay-cause breakdowns) was removed; the analysis itself is in the notebooks and the report. Old links to `/risk` still open the home page.
 
 To run it locally (Node.js 22 or newer):
 
@@ -1021,11 +1026,11 @@ npm run dev      # http://localhost:5173
 npm run build    # production files in website/dist/
 ```
 
-Both `npm run dev` and `npm run build` first run `scripts/build-data.mjs`. It reads the dashboard count tables in `reports/tables/dashboard/` (built by `python -m src.analysis.dashboard_tables`), airport names and coordinates from `data/reference/airports.csv`, the model from `models/final_model_coefficients.csv` and `models/model_metrics.json`, and — as mentioned in Section 2.6 — it parses the late rule, flight-length bands, minimum group size, and risk labels directly out of the Python source, so the site cannot drift from the model. It writes JSON into `website/public/data/`, which is not committed because it is rebuilt every time.
+Both `npm run dev` and `npm run build` first run `scripts/build-data.mjs`. It reads the dashboard count tables in `reports/tables/dashboard/` (built by `python -m src.analysis.dashboard_tables`), airport names and cities from `data/reference/airports.csv`, the model from `models/final_model_coefficients.csv` and `models/model_metrics.json`, and — as mentioned in Section 2.6 — it parses the late rule, flight-length bands, minimum group size, and risk labels directly out of the Python source, so the site cannot drift from the model. It writes JSON into `website/public/data/`, which is not committed because it is rebuilt every time.
 
-One design decision is worth explaining because it looks like an oversight and is not. The dashboard tables store **counts, not rates** — scheduled, cancelled, completed, late — because rates cannot be added up across filters. If a page shows "average of the monthly late rates," months with few flights count as much as months with many, and the number is wrong. Counts can always be summed over whatever the user filters to, and divided at the end. Every rate on the site is computed that way, in the browser, from counts. The minimum group size (1,000 flights, from `src/analysis/metrics.py`) keeps tiny routes and airports out of the rankings, where a handful of flights would produce absurd 0% or 60% late rates.
+One design decision is worth explaining because it looks like an oversight and is not. The dashboard tables store **counts, not rates** — scheduled, cancelled, completed, late — because rates cannot be added up across years, airlines or hours. If a page shows "average of the monthly late rates," months with few flights count as much as months with many, and the number is wrong. Counts can always be summed over whatever a page needs, and divided at the end. Every rate on the site is computed that way, in the browser, from counts. The minimum group size (1,000 flights, from `src/analysis/metrics.py`) keeps tiny airlines and airports out of the airline ranking and the airport warnings, where a handful of flights would produce absurd 0% or 60% late rates.
 
-Page 5, Delay risk, scores a flight with the same sum as Section 11.2:
+Check a flight scores a flight with the same sum as Section 11.2:
 
 ```ts
 // website/src/data.ts
@@ -1107,14 +1112,14 @@ Each recipe lists every file to touch, in order. After any of them: run `pytest`
    python -m src.data.dashboard_tables
    ```
    then all of Section 3.2.
-4. Update the rule's wording in the README, `docs/03_methodology.md`, `docs/02_data_dictionary.md`, and the first markdown cell of notebooks 03 and 06. The website reads the rule from `config.py` by itself, and page 5 warns if the saved model was trained under a different rule than the site is displaying. That warning exists because we changed the rule three times and got tired of wondering which numbers were current.
+4. Update the rule's wording in the README, `docs/03_methodology.md`, `docs/02_data_dictionary.md`, and the first markdown cell of notebooks 03 and 06. The website reads the rule from `config.py` by itself, and Check a flight warns if the saved model was trained under a different rule than the site is displaying. That warning exists because we changed the rule three times and got tired of wondering which numbers were current.
 
 ### 14.2 Add or remove a predictor
 
 1. If it is a new column, build it in `add_predictors()` (from the schedule) or in `make_model_table()` in `src/features/build_features.py`. First ask the leakage question from Section 6.1: is it known before the flight? If not, it belongs in `LEAKAGE_COLUMNS`, not in the model.
 2. Add or remove it in `CATEGORICAL_PREDICTORS` in `src/config.py`. For a numeric predictor, add it to `NUMERIC_PREDICTORS` and give it a unit in `NUMERIC_UNITS` in `src/models/logit.py` — for example `(10.0, "per 10 departures")` — so its coefficient is reported per meaningful increment instead of per single unit.
 3. Rebuild the model tables and rerun Section 3.2. The model numbers (1–14) shift automatically because they are generated from `config.PREDICTORS`.
-4. Website page 5 and the calculator take their predictors from the coefficient table, but a *new* predictor also needs an input control: `website/src/pages/RiskPage.tsx` and `predictors()` in `website/src/data.ts`, plus `model_input()` in `src/models/predict.py`. Forgetting this step gives you a model the website cannot actually score, which fails loudly at build time rather than silently, by design.
+4. The website and the calculator take their predictors from the coefficient table, but a *new* predictor also needs an input control: `website/src/pages/CheckFlightPage.tsx` and `predictors()` in `website/src/data.ts`, plus `model_input()` in `src/models/predict.py`. Forgetting this step gives you a model the website cannot actually score, which fails loudly at build time rather than silently, by design.
 
 ### 14.3 Add a new year of data (for example 2026)
 
@@ -1372,7 +1377,7 @@ Every line of code is in the repository on `main`. This appendix lists each file
 
 ### D.4 Notebooks, website, tests
 
-Notebooks are listed in Section 12.4. The website (`website/`, TypeScript and React, owner Nadav) consists of `scripts/build-data.mjs` (committed CSVs and coefficients → JSON, Section 12.1), `src/main.tsx` (page frame, navigation, shared filters), `src/data.ts` (loading JSON, summing counts, `chanceLate`), the five page components in `src/pages/` (Routes, Airports, Time, Reasons, Risk), and shared charts, map, tables, and filter bar in `src/components/`. Tests are listed in Section 13.
+Notebooks are listed in Section 12.4. The website (`website/`, TypeScript and React, owner Nadav) consists of `scripts/build-data.mjs` (committed CSVs and coefficients → JSON, Section 12.1), `src/main.tsx` (page frame and navigation), `src/data.ts` (loading JSON, summing counts, `chanceLate`), the two page components in `src/pages/` (`CheckFlightPage.tsx`, `TipsPage.tsx`), and shared charts in `src/components/`. Tests are listed in Section 13.
 
 ---
 

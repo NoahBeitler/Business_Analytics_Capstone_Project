@@ -47,6 +47,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-14 | Nadav | Claude Code | Wrote up the dashboard user test notes and fixed the issues it found; removed the page 4 draft badge after Kobi approved it | `docs/dashboard_user_test.md`, `website/src/` |
 | 2026-12-16 | Nadav | Claude Code | Turned this log into APA citations and a generative AI statement for the report and slides | `reports/final_report.ipynb` (References), this file |
 | 2026-12-16 | Kobi | Muse (Meta AI) | Wrote the cleaning audit notebook from the validation report, drafted the Data and Data cleaning report sections, the data Q&A appendix answers and Kobi's individual update, and exported the report to PDF with a formatting check; every number checked against `docs/data_validation_report.md` and the current code | `notebooks/02_cleaning.ipynb`, `reports/final_report.ipynb` (Data, Data cleaning), `reports/final_report.pdf`, `reports/presentation/appendix/qa_data.md`, `docs/individual_updates/kobi/2026-12-16_update.md` |
+| 2026-12-21 | Nadav | Claude Code | Reviewed the five dashboard pages against the professor's request to keep only what helps the customer, then rebuilt the website as two pages (Check a flight, with a new other-airlines comparison; Travel tips) and updated the docs | `website/`, `docs/white_paper.md`, `README.md`, `PROJECT_PLAN.md`, `docs/TODO.md` |
 
 ## TODO
 

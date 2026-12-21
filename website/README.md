@@ -1,9 +1,15 @@
 # Flight Delay Guide (website)
 
-**Owner:** Nadav · Built with React, TypeScript and Vite. Pages 1–3 (Routes, Airports, Time of day) follow Ron's `docs/dashboard_design_pages_1_3.md`;
-page 5 (Delay risk) follows the Streamlit prototype `dashboard/pages/5_delay_risk_predictor.py`.
-Page 4 (Delay reasons) was approved by Kobi on Dec 14; it is built from the to-do list in `dashboard/pages/4_delay_reasons.py`;
-its cancellation charts read `reports/tables/delay_causes/cancellations_by_month.csv` (2023–2024, no filters).
+**Owner:** Nadav · Built with React, TypeScript and Vite. Two pages:
+
+- **Check a flight** (`/`, `src/pages/CheckFlightPage.tsx`): the model's chance a planned flight arrives late, a safer hour,
+  the other airlines on the route, and the route's worst months, cancellations and airport warnings. It follows the
+  Streamlit prototype `dashboard/pages/5_delay_risk_predictor.py`.
+- **Travel tips** (`/tips`, `src/pages/TipsPage.tsx`): late share by departure hour and by airline, and cancellations by month
+  (`reports/tables/delay_causes/cancellations_by_month.csv`, 2023–2024).
+
+Until Dec 21 there were five pages (Routes, Airports, Time of day, Delay reasons, Delay risk; designs by Ron and Kobi).
+The professor asked us to keep only what is useful to the customer, so they were folded into these two; the old pages are in Git history.
 
 You need [Node.js](https://nodejs.org) 22 or newer.
 
@@ -19,7 +25,7 @@ There is no server or database. `scripts/build-data.mjs` runs before every `dev`
 in `src/analysis/metrics.py`, and writes small JSON files to `public/data/` (not in Git). After rebuilding the CSV tables in Python,
 run the site again and it picks them up.
 
-Page 5 computes the model's chance in the browser from `models/final_model_coefficients.csv` (exported to
+Check a flight computes the model's chance in the browser from `models/final_model_coefficients.csv` (exported to
 `public/data/model.json`); it matches `src.models.predict.predict_one` exactly. After rerunning the model
 (`python -m src.models.run`), run the site again. Typical flight times come from
 `reports/tables/dashboard/route_minutes.csv` (`python -m src.data.dashboard_tables --minutes`).
@@ -27,6 +33,6 @@ Page 5 computes the model's chance in the browser from `models/final_model_coeff
 | File | What it does |
 |---|---|
 | `src/data.ts` | Loads the data and adds up counts (same definitions as `summarise()` in `src/analysis/dashboard_tables.py`); the model's prediction |
-| `src/pages/RoutesPage.tsx`, `AirportsPage.tsx`, `TimePage.tsx`, `ReasonsPage.tsx`, `RiskPage.tsx` | Pages 1–5 |
-| `src/components/` | Filter bar, bar chart, line chart, heatmap, rankings, U.S. map, risk-by-hour chart, cause charts and route table |
+| `src/pages/CheckFlightPage.tsx`, `TipsPage.tsx` | The two pages |
+| `src/components/` | Risk-by-hour chart, line chart, ranking and stacked bars |
 | `vercel.json` | Lets page links work on Vercel (set the project's root directory to `website`) |

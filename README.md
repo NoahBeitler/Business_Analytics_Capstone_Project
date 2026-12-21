@@ -6,7 +6,7 @@
 
 **Data:** U.S. Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance, January 2023 – December 2025 (36 months, all carriers, 20,928,579 flights): https://www.transtats.bts.gov/ONTIME/
 
-**Deliverables:** a dashboard (delay rates by airline, airport, route, time of day and month; cancellations; delay causes; a delay-risk page) and a logistic regression that estimates the probability a flight arrives late.
+**Deliverables:** a dashboard website (check one flight's risk of arriving late, with a safer hour and the other airlines on the route; travel tips by time of day, airline and month) and a logistic regression that estimates the probability a flight arrives late.
 
 **Plan and methods:** [PROJECT_PLAN.md](PROJECT_PLAN.md) and [docs/03_methodology.md](docs/03_methodology.md). To rebuild, check or fix the code: the technical white paper, [docs/white_paper.md](docs/white_paper.md) (PDF copy: [docs/white_paper.pdf](docs/white_paper.pdf)). Who does what: [docs/TODO.md](docs/TODO.md).
 
