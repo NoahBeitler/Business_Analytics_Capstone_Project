@@ -142,8 +142,8 @@ After activation, your prompt should start with `(.venv)`. That little marker is
 | `scikit-learn>=1.3` | Machine-learning utilities. We use its one-hot encoder, target encoder, metrics (AUC, precision–recall curves), cross-validation splitters, and the gradient-boosted trees for comparison. Version 1.3 is the floor because `TargetEncoder` appeared then. The saved model file was written with 1.9.1; loading it with a different version prints a warning but, in our checks, gives the same predictions. |
 | `scipy` | Scientific functions, mainly `expit` (the sigmoid function) and the chi-square distribution for likelihood-ratio tests. |
 | `matplotlib` | Static charts in the notebooks and report figures. |
-| `plotly` | Interactive charts, used in the Streamlit prototype and some notebook figures. |
-| `streamlit` | The earlier dashboard prototype in `dashboard/`. The live site does not use it, but the prototype and its tests do. |
+| `plotly` | Interactive charts in some notebook figures. |
+| `statsmodels` | Only for one test, which checks our logistic regression against it. |
 | `joblib` | Saves and loads the fitted model (`models/delay_model.joblib`). |
 | `jupyter` | Runs the notebooks. |
 | `pytest` | Runs the test suite. |
@@ -184,9 +184,8 @@ Business_Analytics_Capstone_Project/
 │   ├── raw/                 BTS zips (not in Git — too big)
 │   ├── interim/             Combined Parquet (not in Git)
 │   ├── processed/           Clean and model tables (not in Git, except two small dashboard files)
-│   └── reference/           Airports, carriers, delay-cause definitions, daily weather (in Git)
+│   └── reference/           Airports, delay-cause definitions, daily weather (in Git)
 ├── scripts/                 run_pipeline.sh, make_results_tables.py, export_calculator_model.py
-├── dashboard/               An earlier Streamlit prototype of the risk page (kept for reference)
 └── archive/                 Earlier results and documents, kept as a record
 ```
 
@@ -1053,11 +1052,11 @@ A single self-contained HTML file — Kobi's design — with the model embedded 
 python scripts/export_calculator_model.py
 ```
 
-One trap: `Flight_Delay_Calculator.html` at the repository root is an older upload of the same page from November 23 and is **not** updated by that script. `docs/index.html` is the current one. Having two copies is on the open-issues list. If the numbers on a calculator page look stale, check which file you opened before debugging the model.
+`docs/index.html` is the only current copy. An older upload from November 23 is kept in `archive/` as a record; it is not updated by that script.
 
-### 12.3 The Streamlit prototype (`dashboard/`)
+### 12.3 The Streamlit prototype (archived)
 
-An earlier prototype of the risk page, built before the website existed and kept for reference. The website replaced it. Its helper functions are still covered by tests (`tests/test_dashboard_risk.py`), which is a reasonable fate for prototype code: not the product, but not deleted history either. New work should go in `website/`, not here.
+The first dashboard was a five-page Streamlit app, built before the website existed. The website replaced it, and on December 21 it was moved to `archive/streamlit_dashboard/` with its test, so the repository's main code describes only the system we ship. The website's Check a flight page still follows the prototype's rules for a safer hour and a better airline. New work goes in `website/`.
 
 ### 12.4 The notebooks
 
@@ -1091,9 +1090,9 @@ pytest -k late_threshold     # tests whose name matches
 | `test_delay_causes.py` | 8 | Delay-cause shares and cancellations |
 | `test_subset_search.py` | 2 | Subset search and predictor contributions |
 | `test_confusion.py` | 3 | Confusion-matrix counts and cut-offs |
-| `test_dashboard_tables.py`, `test_dashboard_risk.py` | 12 | Dashboard count tables and risk-page helpers |
+| `test_dashboard_tables.py` | 6 | Dashboard count tables |
 
-That is 77 passing (76 and 1 skipped if statsmodels is not installed; checked Dec 21). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 71 passing (70 and 1 skipped if statsmodels is not installed; checked Dec 21, after the Streamlit prototype and its 6 tests moved to `archive/`). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1198,9 +1197,7 @@ We would rather state these ourselves than have them discovered. They are also, 
 | Dashboard count tables are not rebuilt by the pipeline script | `src/analysis/dashboard_tables.py`, `src/data/dashboard_tables.py` | Run them by hand after a late-rule change, or add them to the pipeline. |
 | The validation report is dated October 28 and uses the old late definition | `docs/data_validation_report.md` | Rerun `python -m src.data.validate`. |
 | The cleaning notebook is still a template | `notebooks/02_cleaning.ipynb` | Fill it from the validation report, or point readers there. |
-| Two copies of the calculator page | `Flight_Delay_Calculator.html` (old) and `docs/index.html` (current) | Remove or clearly relabel the root copy. |
 | Earlier late rules remain in the code | `late_rule_search.py`, `proportional_threshold()`, `cross_validate.py` | Kept on purpose as a record; not used by the current model. |
-| `data/reference/carriers.csv` is header-only | `data/reference/` | Either populate it or delete it so nobody relies on it. |
 | The Medium/High boundary in `RISK_LABELS` is typed by hand | `src/models/predict.py` | A test guards it; reading it from the saved model would be cleaner. |
 
 **What we would do differently.** Settle the late definition in week one. Add weather earlier, hourly, instead of daily in the final fortnight. Pin package versions from the start. Model cancellations alongside delays. And keep the validation report regenerated at each milestone, because a stale report that looks current is worse than no report.
@@ -1243,7 +1240,7 @@ No. Holidays were tested in the EDA and were too weak or too entangled with mont
 They are kept in the clean data and reported on the dashboard, but the model predicts late arrival among flights that arrive, so cancelled and diverted flights are excluded from the model tables. That is a limitation, stated in Section 16: weather causes most cancellations, and a complete product would model cancellation risk too.
 
 **How do we know the code is correct?**
-Several independent checks. 77 automated tests pass, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
+Several independent checks. 71 automated tests pass, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
 
 **What would improve this most with another month?**
 Hourly weather matched to the scheduled hour instead of daily totals. A separate cancellation model. Same-day features for a day-of-departure version — the inbound aircraft's status is the single most informative thing we are not allowed to use at booking time, and a two-mode product (booking mode, day-before mode) is the natural evolution. And refitting on every flight with pinned package versions, for cleanliness.

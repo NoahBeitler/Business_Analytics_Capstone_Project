@@ -54,7 +54,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
 - [x] Build `dashboard/app.py` and the shared filters, KPI cards and charts (built as the website in `website/` instead: shared year/airline filters, cards and charts, Nadav, Nov 30)
 - [x] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30; page 4 approved by Kobi, Dec 14)
-- [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass (Dec 21, Nadav with Claude Code))
+- [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass, 71 after the Streamlit prototype moved to `archive/` (Dec 21, Nadav with Claude Code))
 - [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
 - [ ] Give the live dashboard demo in the presentation
 - [ ] Individual updates

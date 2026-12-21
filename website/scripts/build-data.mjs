@@ -122,7 +122,7 @@ for (const r of csv("models/final_model_coefficients.csv")) {
   if (r.level === "(all infrequent)") t.infrequent = Number(r.coef);
   else t.levels[r.level] = Number(r.coef);
 }
-// Still flown (as still_flown in dashboard/components/risk.py): the airline scheduled 20+ flights in at least
+// Still flown (as still_flown in the archived prototype, archive/streamlit_dashboard/components/risk.py): the airline scheduled 20+ flights in at least
 // one departure hour of the latest year. origin -> dest -> airlines
 const MIN_LATEST_YEAR = 20;
 const flown = {};

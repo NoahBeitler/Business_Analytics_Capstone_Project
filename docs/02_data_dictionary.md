@@ -93,5 +93,5 @@ The remaining raw columns (DOT IDs, airport sequence IDs, state FIPS codes, whee
 
 ## Reference Tables
 
-`data/reference/airports.csv`, `carriers.csv`, and `delay_cause_definitions.csv` hold lookup names for the dashboard (owned by Ron and Kobi).
+`data/reference/airports.csv` and `delay_cause_definitions.csv` hold lookup names for the dashboard (owned by Ron and Kobi).
 `data/reference/weather_daily.csv` holds the daily weather at each airport, 2023–2025 (`airport`, `date`, `precipitation_mm`, `snowfall_cm`, `wind_gusts_kmh`, `temp_min_c`, `weather_code` (WMO)), from the Open-Meteo Historical Weather API (ERA5 reanalysis, CC BY 4.0), made by `python -m src.data.weather` (owned by Ron). The model's six weather predictors are built from it.

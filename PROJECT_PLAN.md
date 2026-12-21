@@ -35,7 +35,7 @@ This is the single summary of what we are building, with what data, and how. Who
 | Period | **January 2023 – December 2025, all 36 months** |
 | Airlines | All reporting carriers (`Reporting_Airline` is a predictor, so we keep all of them) |
 | Expected size | Roughly 6.5–7 million flights per year, about 20 million rows in total. We keep only the columns we need and save as Parquet to keep memory manageable. |
-| Reference tables | `data/reference/airports.csv`, `carriers.csv`, `delay_cause_definitions.csv` |
+| Reference tables | `data/reference/airports.csv`, `delay_cause_definitions.csv`, `weather_daily.csv` |
 
 **Preserving the original data**
 - The downloaded monthly files go into `data/raw/` exactly as downloaded and are **never edited, renamed, or overwritten**. All cleaning writes new files to `data/interim/` and `data/processed/`.
@@ -140,14 +140,13 @@ Business_Analytics_Capstone_Project/
 │   ├── raw/               original BTS downloads, never modified (gitignored)
 │   ├── interim/           combined / typed data (gitignored)
 │   ├── processed/         clean, model-ready data
-│   └── reference/         airports, carriers, delay cause lookups
+│   └── reference/         airports, delay cause lookups, daily weather
 ├── docs/                  proposal, data dictionary, methodology, findings,
 │                          timeline, TODO, AI usage log, individual updates
 ├── notebooks/             02 cleaning, 03 EDA, 04 delay causes, 06 modeling
 ├── src/                   reusable code: data/, features/, analysis/, models/
 ├── models/                saved model and metrics
 ├── website/               dashboard website (React)
-├── dashboard/             Streamlit page 5 prototype, kept for reference
 ├── reports/               final report, figures, presentation
 ├── tests/                 pytest tests
 ├── scripts/               run_pipeline.sh

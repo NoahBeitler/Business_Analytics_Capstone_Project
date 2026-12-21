@@ -4,7 +4,7 @@
 
 - **Check a flight** (`/`, `src/pages/CheckFlightPage.tsx`): the model's chance a planned flight arrives late, a safer hour,
   the other airlines on the route, and the route's worst months, cancellations and airport warnings. It follows the
-  Streamlit prototype `dashboard/pages/5_delay_risk_predictor.py`.
+  Streamlit prototype, now in `archive/streamlit_dashboard/pages/5_delay_risk_predictor.py`.
 - **Travel tips** (`/tips`, `src/pages/TipsPage.tsx`): late share by departure hour and by airline, and cancellations by month
   (`reports/tables/delay_causes/cancellations_by_month.csv`, 2023–2024).
 

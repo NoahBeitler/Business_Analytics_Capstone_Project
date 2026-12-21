@@ -26,7 +26,6 @@ A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or 10%+
 | `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
 | `reports/` | Figures and tables from the notebooks, final report, presentation |
 | `website/` | Dashboard website (see `website/README.md`) |
-| `dashboard/` | Streamlit page 5 prototype |
 | `docs/` | Proposal, data dictionary, methodology, findings, timeline, AI usage log, individual updates |
 | `tests/` | Automated tests (`pytest`), on small made-up tables; no real data needed |
 | `archive/` | Earlier results and files kept as a record (see `archive/README.md`) |
