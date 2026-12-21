@@ -13,7 +13,7 @@ The model now includes the **day's weather** at both airports (rain, snow, wind;
 The professor asked us to simplify the dashboard and keep only what is useful to the customer. The website now has **two pages**: **Check a flight** (home page: the model's risk, a safer hour, the other airlines on the route, and the route's worst months, cancellations and airport warnings) and **Travel tips** (late share by hour and by airline, cancellations by month). Routes, Airports, Time of day and Delay reasons were folded into these; the rankings, map, route table, heatmap and cause breakdowns were removed (they are in Git history, and the analysis is in the notebooks and report). The year/airline filters are gone; everything uses 2023–2025.
 
 - [ ] Ron and Kobi: look over the two pages (your page 1–4 designs were cut down) and say if something important is missing
-- [ ] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed)
+- [x] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed) (Nadav, Dec 21)
 
 ## Done so far (whole team)
 
