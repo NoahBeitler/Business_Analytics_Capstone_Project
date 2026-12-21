@@ -49,6 +49,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-16 | Kobi | Muse (Meta AI) | Wrote the cleaning audit notebook from the validation report, drafted the Data and Data cleaning report sections, the data Q&A appendix answers and Kobi's individual update, and exported the report to PDF with a formatting check; every number checked against `docs/data_validation_report.md` and the current code | `notebooks/02_cleaning.ipynb`, `reports/final_report.ipynb` (Data, Data cleaning), `reports/final_report.pdf`, `reports/presentation/appendix/qa_data.md`, `docs/individual_updates/kobi/2026-12-16_update.md` |
 | 2026-12-21 | Nadav | Claude Code | Reviewed the five dashboard pages against the professor's request to keep only what helps the customer, then rebuilt the website as two pages (Check a flight, with a new other-airlines comparison; Travel tips) and updated the docs | `website/`, `docs/white_paper.md`, `README.md`, `PROJECT_PLAN.md`, `docs/TODO.md` |
 | 2026-12-21 | Nadav | Claude Code | Regenerated the white paper PDF from the updated markdown (HTML printed with Edge, same layout as Kobi's Dec 21 PDF: title page, contents, page numbers) | `docs/white_paper.pdf` |
+| 2026-12-21 | Nadav | Claude Code | Updated the pitch deck for the two-page dashboard: slide 7 text and notes, slide 12 page list, tagline, caption, demo notes, and a live-site screenshot in place of the heatmap; re-exported the PDF | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf` |
 
 ## TODO
 
