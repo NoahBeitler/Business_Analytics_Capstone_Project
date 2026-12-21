@@ -71,32 +71,55 @@ He judges each team on its own project. He is not comparing algorithms across te
 
 ### A. Business presentation
 
-- [ ] Explain the business problem and project objectives
+- [x] Explain the business problem and project objectives (pitch deck slides 8–11)
 - [ ] Present the dashboard on screen
 - [ ] Demonstrate how the dashboard works
-- [ ] Show actual results and outputs
+- [x] Show actual results and outputs (pitch deck slides 13–15; final report)
 - [ ] Give the professor access to the dashboard
 - [ ] Email the professor the access details
 
 ### B. Technical white paper
 
-- [ ] Project overview and technical objectives
-- [ ] Data sources and data collection
-- [ ] Data cleaning and preprocessing
-- [ ] Methods and statistical models
-- [ ] Technical implementation
-- [ ] Results and limitations
-- [ ] Instructions to reproduce the project
-- [ ] Instructions to modify or extend the project
+All in `docs/white_paper.pdf` (checked Dec 21):
+
+- [x] Project overview and technical objectives (section 1)
+- [x] Data sources and data collection
+- [x] Data cleaning and preprocessing
+- [x] Methods and statistical models
+- [x] Technical implementation
+- [x] Results and limitations (section 16)
+- [x] Instructions to reproduce the project (section 3)
+- [x] Instructions to modify or extend the project (section 14)
 
 ### C. Code appendix
 
-- [ ] Include all project code
-- [ ] Organize files and folders
-- [ ] Add comments explaining important code
-- [ ] Include necessary libraries and dependencies
-- [ ] Explain how to run the code
-- [ ] Verify that another person can reproduce the results
+- [x] Include all project code (GitHub repository; white paper Appendix D walks through every file)
+- [x] Organize files and folders
+- [x] Add comments explaining important code
+- [x] Include necessary libraries and dependencies (`requirements.txt`, pinned Dec 21)
+- [x] Explain how to run the code (README, white paper section 3, report appendix)
+- [x] Verify that another person can reproduce the results (Kobi's fresh-clone test, Dec 16: 2025 AUC 0.6754 reproduced)
+
+## Email to the professor (draft, Dec 21)
+
+To be sent by Nadav from his own email. Nothing in it needs a login: the dashboard is public and the repository is public.
+
+> **Subject:** IDS 3000-241 capstone – Flight Delay Guide: dashboard, code and documents
+>
+> Dear Professor,
+>
+> Here is everything for our final project (Nadav Ohayon, Kobi, Noach Beitler, Ron):
+>
+> - Dashboard (live, no login): https://business-analytics-capstone-project.vercel.app
+> - Code, data pipeline and notebooks: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project
+> - Technical white paper: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project/blob/main/docs/white_paper.pdf
+> - Final report: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project/blob/main/reports/final_report.pdf
+> - Presentation: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project/blob/main/reports/presentation/Flight_Delay_Guide_Business_Pitch.pdf
+>
+> The README explains how to rebuild the data and rerun the model; the white paper (section 3) gives the full step-by-step recipe.
+>
+> Best regards,
+> Nadav Ohayon, on behalf of the team
 
 ## 6. Summary
 

@@ -14,6 +14,11 @@ The professor asked us to simplify the dashboard and keep only what is useful to
 
 - [ ] Ron and Kobi: look over the two pages (your page 1–4 designs were cut down) and say if something important is missing
 - [x] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed) (Nadav, Dec 21)
+- [x] Pitch deck slides 7 and 12 and the final report updated for the two pages; both PDFs regenerated (Dec 21, Nadav with Claude Code)
+
+## Final wrap-up (Nadav, Dec 21)
+
+Everything that can be done in the repository is done: the final report is complete (EDA and delay causes, limitations, code appendix and reproduction steps added; TODO list removed; PDF regenerated, 23 pages), package versions are pinned, the 10% sample is confirmed as the final run, and the README, white paper and pipeline script now state the 16 GB memory need for the data steps. **What is left needs people:** Ron and Kobi's look at the two pages, each person's individual update, the rehearsal, the live demo, and emailing the professor the links (draft in `docs/final_submission_requirements.md`).
 
 ## Done so far (whole team)
 
@@ -28,7 +33,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Write `docs/04_findings_and_recs.md` with Ron: key findings and booking recommendations (drafted by Noach, Nov 18; Nadav and Ron to review)
 - [x] Design dashboard page 5 (delay-risk predictor): inputs, how the probability is shown, risk labels (first version built in `dashboard/pages/5_delay_risk_predictor.py`, Nov 25)
 - [x] User-test the dashboard as a travel agent would, with Ron (use the live site) (Dec 14: `docs/dashboard_user_test.md`, fixes pushed)
-- [ ] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections (sections drafted Dec 14; the one-document edit waits on Kobi's, Ron's and Noach's sections)
+- [x] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections (sections drafted Dec 14; one-document edit (Dec 21, Nadav with Claude Code): author tags and TODO list removed, missing sections written, PDF regenerated)
 - [x] Write the modeling answers in the technical Q&A appendix (drafted Dec 14: `reports/presentation/appendix/qa_modeling.md`; Nadav to review)
 - [x] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides (APA, Dec 16: References in `reports/final_report.ipynb`; slide text in `docs/ai_usage_log.md`)
 - [ ] Individual updates
@@ -45,12 +50,12 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 
 ## Noach: lead developer
 
-- [ ] Rerun `python -m src.models.run` on every flight (or confirm the 10% sample is the final run)
+- [x] Rerun `python -m src.models.run` on every flight (or confirm the 10% sample is the final run) (confirmed: the seeded 10% sample is the final, published run; leaders checked on a 50% sample; memory need documented in README (Dec 21, Nadav with Claude Code))
 - [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
 - [x] Build `dashboard/app.py` and the shared filters, KPI cards and charts (built as the website in `website/` instead: shared year/airline filters, cards and charts, Nadav, Nov 30)
 - [x] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30; page 4 approved by Kobi, Dec 14)
-- [ ] Pin package versions in `requirements.txt`
-- [ ] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections
+- [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass (Dec 21, Nadav with Claude Code))
+- [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
 - [ ] Give the live dashboard demo in the presentation
 - [ ] Individual updates
 
@@ -60,12 +65,12 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Download the weather for all 362 airports and rerun the models (Dec 9)
 
 - [x] Lead `notebooks/04_delay_causes.ipynb`: most common delay causes, and which ones the airline controls
-- [ ] Review the EDA charts and findings in `notebooks/03_eda.ipynb` and add to the headline findings
+- [x] Review the EDA charts and findings in `notebooks/03_eda.ipynb` and add to the headline findings (headline findings and charts used in the report's EDA section (Dec 21, Nadav with Claude Code))
 - [x] Fill in `data/reference/airports.csv` (code, name, city, state, latitude, longitude) for the maps
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
-- [ ] Write the findings and recommendations with Nadav
-- [ ] Write the EDA and delay-cause sections of the report
-- [ ] Lead the 15–20 minute presentation and write the speaker notes
+- [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
+- [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
+- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on all 25 slides of the pitch deck; leading it is on the day)
 - [ ] Individual updates
 
 ## Everyone

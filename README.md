@@ -33,7 +33,9 @@ A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or 10%+
 
 ## Setup and reproducing the results
 
-The flight data (about 20 million rows) is **not stored in GitHub**. Everyone rebuilds it locally with the same scripts. From the repo root (Windows Command Prompt shown):
+The flight data (about 20 million rows) is **not stored in GitHub**. Everyone rebuilds it locally with the same scripts. From the repo root (Windows Command Prompt shown; on macOS/Linux activate with `source .venv/bin/activate`):
+
+**Hardware.** Python 3.12 or newer and about 5 GB of free disk. Steps 3 and 5 (`clean`, `validate`) load all 20.9 million flights at once and need **16 GB of memory**; on a 6 GB limit the operating system stops them without an error message (Kobi's fresh-clone test, `docs/kobi_test_report.md`). The models run on a seeded **10% sample** (`--sample 0.1`), which is the team's final, published run and needs about 8 GB. Versions in `requirements.txt` are pinned to the environment that produced the results.
 
 ```
 python -m venv .venv
@@ -45,11 +47,13 @@ python -m src.data.load
 python -m src.data.clean
 python -m src.features.build_features
 python -m src.data.validate
-python -m src.models.late_rule_search
-python -m src.models.explore
-python -m src.models.subset_search
-python -m src.models.cross_validation
-python -m src.models.run
+python -m src.models.explore --sample 0.1
+python -m src.models.subset_search --confirm-sample 0.5
+python -m src.models.cross_validation --sample 0.1
+python -m src.models.run --sample 0.1
+python -m src.models.weather_test --sample 0.1
+python -m src.models.confusion --sample 0.1
+python scripts/make_results_tables.py
 pytest
 ```
 
@@ -65,12 +69,12 @@ pytest
 | 6 | `src.models.explore` | Predictor associations: `models/exploration/` |
 | 7 | `src.models.subset_search` | A model for every subset of 8 blocks (7 schedule predictors + the weather block; 255), leaders confirmed on a separate 50% sample: `models/subset_search/` |
 | 7b | `src.models.cross_validation` | 5-fold cross-validation of models 1–14 on 2023–2024: `models/cross_validation/` |
-| 8 | `src.models.run` | Every model and test, written to `models/` (add `--sample 0.1` to steps 5b–8 if memory is short) |
+| 8 | `src.models.run --sample 0.1` | Every model and test on the 10% sample (the published run), written to `models/`; without `--sample` it uses every flight and needs much more memory |
 | 9 | `src.models.weather_test`, `src.models.confusion` | With vs without weather (`models/weather_test/`); confusion matrix at each cut-off, chosen on 2024 and tested on 2025 (`models/confusion_matrix/`) |
 | 10 | `python scripts/make_results_tables.py`, `python scripts/export_calculator_model.py` | Results tables (`reports/tables/`) and the model inside the calculator page `docs/index.html` |
 | | `pytest` | Unit tests |
 
-Or run all seven steps with `bash scripts/run_pipeline.sh` (Git Bash). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
+Or run every step with `bash scripts/run_pipeline.sh` (Git Bash); it uses the same 10% sample as the published results. The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
 
 Notebooks: open them from the repo root and use *Restart & Run All*, then commit them with their outputs so the results show on GitHub.
 

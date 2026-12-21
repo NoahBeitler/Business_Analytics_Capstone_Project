@@ -27,24 +27,24 @@ echo "5/8 Validate and write docs/data_validation_report.md"
 python -m src.data.validate
 
 echo "    5-fold cross-validation of models 1-14 on 2023-2024 -> models/cross_validation/"
-python -m src.models.cross_validation
+python -m src.models.cross_validation --sample 0.1
 
 echo "    Which proportional late rule? -> models/late_rule_search/ (values go into src/config.py)"
-python -m src.models.late_rule_search
+python -m src.models.late_rule_search --sample 0.1
 
 echo "6/8 Predictor associations -> models/exploration/"
-python -m src.models.explore
+python -m src.models.explore --sample 0.1
 
 echo "7/8 A model for every subset of the predictors -> models/subset_search/"
 python -m src.models.subset_search --confirm-sample 0.5
 
-echo "8/8 Fit and test every model -> models/ (add --sample 0.1 if memory is short)"
+echo "8/8 Fit and test every model on the 10% sample (the published run) -> models/"
 echo "    the 14 logistic regressions (2023 -> 2024), extra terms and interactions, tree comparison, final 2025 test"
-python -m src.models.run
+python -m src.models.run --sample 0.1
 echo "    With vs without weather, confusion matrix and cut-offs, results tables, calculator page"
 python -m src.models.weather_test --sample 0.1
 python -m src.models.confusion --sample 0.1
 python scripts/make_results_tables.py
 python scripts/export_calculator_model.py
 
-echo "Done. Dashboard (when built): streamlit run dashboard/app.py"
+echo "Done. Dashboard: cd website && npm ci && npm run build && npm run preview"

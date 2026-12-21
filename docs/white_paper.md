@@ -150,7 +150,7 @@ After activation, your prompt should start with `(.venv)`. That little marker is
 | `requests` | Downloads files over HTTP — the BTS zips and the Open-Meteo weather. |
 | `openpyxl`, `xlsxwriter` | Reading and writing Excel files, for the results workbook and the sample exports. |
 
-Two honest caveats about this list. First, the versions are mostly **not pinned** — `requirements.txt` names packages without exact versions, except scikit-learn's floor. That means a reader installing in a year might get newer versions than we used, and while the results should barely move, "should" is doing some work in that sentence. Pinning the versions is on our open-issues list (Section 16) and we did not get to it. Second, one test compares our regression against the `statsmodels` package, which is not in `requirements.txt`. Without it that test is skipped, which is fine. If you want it to run, `pip install statsmodels` and it passes.
+Two notes about this list. First, every version is **pinned** to the environment that produced the published results (pinned Dec 21, with Python 3.13; Kobi reproduced the results on Python 3.12 with slightly newer versions). A reader installing in a year gets the same packages we used. Second, `statsmodels` is in the list only for one test, which compares our regression against it; without it that test is skipped.
 
 ### 2.4 Check the install before going further
 
@@ -299,7 +299,7 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 Finally, compare what you got against Section 10. A correct rebuild matches to within about ±0.002 AUC. A bigger gap means something is genuinely different — a changed weather file, a run on every flight instead of the sample, a different late rule — and Section 15 has a row for exactly that symptom.
 
-**A warning about `scripts/run_pipeline.sh`.** It runs every step in one go, which is tempting. But it runs `src.models.run` and `cross_validation` on **every flight**, not the 10% sample. Its numbers will differ slightly from ours and it needs much more memory. It is fine for a first build if you have the RAM; it is the wrong tool for matching the paper. This inconsistency is on our open-issues list. We are telling you about it rather than letting you discover it at 1 a.m.
+**About `scripts/run_pipeline.sh`.** It runs every step in one go, with the models on the same seeded 10% sample as the published results (fixed Dec 21; before that it ran them on every flight). The data steps still need 16 GB of memory, because `clean` and `validate` load all 20.9 million flights at once.
 
 ### 3.3 What "done" looks like
 
@@ -1093,7 +1093,7 @@ pytest -k late_threshold     # tests whose name matches
 | `test_confusion.py` | 3 | Confusion-matrix counts and cut-offs |
 | `test_dashboard_tables.py`, `test_dashboard_risk.py` | 12 | Dashboard count tables and risk-page helpers |
 
-That is 75 passing and 1 skipped (the statsmodels comparison, when statsmodels is not installed). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 77 passing (76 and 1 skipped if statsmodels is not installed; checked Dec 21). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1194,8 +1194,7 @@ We would rather state these ourselves than have them discovered. They are also, 
 
 | Issue | Where | What to do |
 |---|---|---|
-| Package versions are not pinned, and `statsmodels` is missing | `requirements.txt` | Pin to the versions that built the published run (scikit-learn 1.9.1 at least) and add `statsmodels`. |
-| `run_pipeline.sh` runs models on every flight, unlike the published run, and its last line still mentions Streamlit | `scripts/run_pipeline.sh` | Add `--sample 0.1`; update the last line. |
+| `clean` and `validate` load all 20.9 million flights at once and need 16 GB of memory | `src/data/clean.py`, `src/data/validate.py` | Process month by month, as Kobi's fresh-clone test did (identical results). |
 | Dashboard count tables are not rebuilt by the pipeline script | `src/analysis/dashboard_tables.py`, `src/data/dashboard_tables.py` | Run them by hand after a late-rule change, or add them to the pipeline. |
 | The validation report is dated October 28 and uses the old late definition | `docs/data_validation_report.md` | Rerun `python -m src.data.validate`. |
 | The cleaning notebook is still a template | `notebooks/02_cleaning.ipynb` | Fill it from the validation report, or point readers there. |
@@ -1244,7 +1243,7 @@ No. Holidays were tested in the EDA and were too weak or too entangled with mont
 They are kept in the clean data and reported on the dashboard, but the model predicts late arrival among flights that arrive, so cancelled and diverted flights are excluded from the model tables. That is a limitation, stated in Section 16: weather causes most cancellations, and a complete product would model cancellation risk too.
 
 **How do we know the code is correct?**
-Several independent checks. 75 automated tests pass, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
+Several independent checks. 77 automated tests pass, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
 
 **What would improve this most with another month?**
 Hourly weather matched to the scheduled hour instead of daily totals. A separate cancellation model. Same-day features for a day-of-departure version — the inbound aircraft's status is the single most informative thing we are not allowed to use at booking time, and a two-mode product (booking mode, day-before mode) is the natural evolution. And refitting on every flight with pinned package versions, for cleanliness.
@@ -1373,7 +1372,7 @@ Every line of code is in the repository on `main`. This appendix lists each file
 | `src/models/predict.py` | `predict_one` and `model_input`: scores one planned flight, validates inputs, reports pooled categories. | Imported (Section 11) | Noach |
 | `scripts/make_results_tables.py` | The report's results tables and workbook. | `python scripts/make_results_tables.py` | Noach |
 | `scripts/export_calculator_model.py` | Writes the model into `docs/index.html`. | `python scripts/export_calculator_model.py` | Ron |
-| `scripts/run_pipeline.sh` | Every step in order. See the warning in Section 3.2 before using it to match the paper. | `bash scripts/run_pipeline.sh` | Noach |
+| `scripts/run_pipeline.sh` | Every step in order, models on the 10% sample (Section 3.2). | `bash scripts/run_pipeline.sh` | Noach |
 
 ### D.4 Notebooks, website, tests
 
