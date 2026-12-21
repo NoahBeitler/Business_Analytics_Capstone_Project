@@ -108,7 +108,7 @@ To be sent by Nadav from his own email. Nothing in it needs a login: the dashboa
 >
 > Dear Professor,
 >
-> Here is everything for our final project (Nadav Ohayon, Kobi, Noach Beitler, Ron):
+> Here is everything for our final project (Nadav Ohayon, Kobi Luzhanskiy, Noach Beitler, Edery Rone Meir):
 >
 > - Dashboard (live, no login): https://business-analytics-capstone-project.vercel.app
 > - Code, data pipeline and notebooks: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project
