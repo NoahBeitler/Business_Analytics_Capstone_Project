@@ -12,7 +12,8 @@ The model now includes the **day's weather** at both airports (rain, snow, wind;
 
 The professor asked us to simplify the dashboard and keep only what is useful to the customer. The website now has **two pages**: **Check a flight** (home page: the model's risk, a safer hour, the other airlines on the route, and the route's worst months, cancellations and airport warnings) and **Travel tips** (late share by hour and by airline, cancellations by month). Routes, Airports, Time of day and Delay reasons were folded into these; the rankings, map, route table, heatmap and cause breakdowns were removed (they are in Git history, and the analysis is in the notebooks and report). The year/airline filters are gone; everything uses 2023–2025.
 
-- [ ] Ron and Kobi: look over the two pages (your page 1–4 designs were cut down) and say if something important is missing
+- [ ] Ron: look over the two pages (your page 1–3 designs were cut down) and say if something important is missing
+- [x] Kobi: look over the two pages (Dec 21: reviewed, ship as is, nothing important missing; minor issues logged in `docs/dashboard_two_page_review.md`)
 - [x] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed) (Nadav, Dec 21)
 - [x] Pitch deck slides 7 and 12 and the final report updated for the two pages; both PDFs regenerated (Dec 21, Nadav with Claude Code)
 
@@ -36,7 +37,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections (sections drafted Dec 14; one-document edit (Dec 21, Nadav with Claude Code): author tags and TODO list removed, missing sections written, PDF regenerated)
 - [x] Write the modeling answers in the technical Q&A appendix (drafted Dec 14: `reports/presentation/appendix/qa_modeling.md`; Nadav to review)
 - [x] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides (APA, Dec 16: References in `reports/final_report.ipynb`; slide text in `docs/ai_usage_log.md`)
-- [ ] Individual updates
+- [x] Individual updates (draft prepared Dec 21 from the repo record in `docs/individual_updates/nadav/2026-12-21_update.md` — Nadav to review/edit before submission)
 
 ## Kobi: data and cleaning-rules lead
 
@@ -57,7 +58,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass, 71 after the Streamlit prototype moved to `archive/` (Dec 21, Nadav with Claude Code))
 - [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
 - [ ] Give the live dashboard demo in the presentation
-- [ ] Individual updates
+- [x] Individual updates (draft prepared Dec 21 from the repo record in `docs/individual_updates/noach/2026-12-21_update.md` — Noach to review/edit before submission)
 
 ## Ron: analysis and visualization lead
 
@@ -70,12 +71,12 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
 - [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
-- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on all 25 slides of the pitch deck; leading it is on the day)
-- [ ] Individual updates
+- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the deck (26 slides incl. AI-use appendix) of the pitch deck; leading it is on the day)
+- [x] Individual updates (draft prepared Dec 21 from the repo record in `docs/individual_updates/ron/2026-12-21_update.md` — Ron to review/edit before submission)
 
 ## Everyone
 
 - [ ] Pull before you start and before you push; stay on `main`
 - [ ] Look over at least one teammate's pushed work each week
 - [ ] Log your own AI use in `docs/ai_usage_log.md`
-- [ ] Rehearse together and present your own part of the final presentation
+- [ ] Rehearse together and present your own part of the final presentation (runbook with timing, demo clicks and backup plan: `docs/presentation_demo_runbook.md`, Dec 21)

@@ -47,6 +47,9 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-14 | Nadav | Claude Code | Wrote up the dashboard user test notes and fixed the issues it found; removed the page 4 draft badge after Kobi approved it | `docs/dashboard_user_test.md`, `website/src/` |
 | 2026-12-16 | Nadav | Claude Code | Turned this log into APA citations and a generative AI statement for the report and slides | `reports/final_report.ipynb` (References), this file |
 | 2026-12-16 | Kobi | Muse (Meta AI) | Wrote the cleaning audit notebook from the validation report, drafted the Data and Data cleaning report sections, the data Q&A appendix answers and Kobi's individual update, and exported the report to PDF with a formatting check; every number checked against `docs/data_validation_report.md` and the current code | `notebooks/02_cleaning.ipynb`, `reports/final_report.ipynb` (Data, Data cleaning), `reports/final_report.pdf`, `reports/presentation/appendix/qa_data.md`, `docs/individual_updates/kobi/2026-12-16_update.md` |
+| 2026-12-19 | Kobi | Muse (Meta AI) | Built the 25-slide business pitch deck (business pitch, BTS/Open-Meteo background, data-science how/what/why, dashboard, 5 professor Q&A with answers, speaker notes) from the repo's numbers; pricing and forecast-recheck slides labeled as assumptions, not shipped features | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf` |
+| 2026-12-21 | Kobi | Muse (Meta AI) | Expanded the technical white paper into a full rebuild guide (setup and package installation, cleaning rules, weather join, model explanation, code file by file, rebuild steps with checkpoints, troubleshooting, limitations, professor FAQ) and formatted it professionally; numbers checked against the repo | `docs/white_paper.md`, `docs/white_paper.pdf` |
+| 2026-12-21 | Kobi | Muse (Meta AI) | Reviewed the new two-page dashboard, drafted individual updates for Nadav, Noach and Ron from the repo record for them to review, and wrote a rehearsal/demo runbook | `docs/dashboard_two_page_review.md`, `docs/individual_updates/`, `docs/presentation_demo_runbook.md` |
 | 2026-12-21 | Nadav | Claude Code | Reviewed the five dashboard pages against the professor's request to keep only what helps the customer, then rebuilt the website as two pages (Check a flight, with a new other-airlines comparison; Travel tips) and updated the docs | `website/`, `docs/white_paper.md`, `README.md`, `PROJECT_PLAN.md`, `docs/TODO.md` |
 | 2026-12-21 | Nadav | Claude Code | Regenerated the white paper PDF from the updated markdown (HTML printed with Edge, same layout as Kobi's Dec 21 PDF: title page, contents, page numbers) | `docs/white_paper.pdf` |
 | 2026-12-21 | Nadav | Claude Code | Updated the pitch deck for the two-page dashboard: slide 7 text and notes, slide 12 page list, tagline, caption, demo notes, and a live-site screenshot in place of the heatmap; re-exported the PDF | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf` |
@@ -67,11 +70,15 @@ The full reference list and the generative AI statement are in the References se
 **Reference entry (report and slides):**
 
 > Anthropic. (2026). *Claude Code* [Large language model coding assistant]. https://claude.com/claude-code
+>
+> Meta. (2026). *Muse* [Large language model assistant]. https://muse.ai
 
-**In-text citation:** (Anthropic, 2026)
+**In-text citations:** (Anthropic, 2026); (Meta, 2026)
 
 **For the last slide of the deck:**
 
-> *Use of generative AI.* We used Claude Code (Anthropic, 2026) to help write the project's code, tests, notebooks, documentation, dashboard website and report drafts. Each use is logged by date, team member and file in `docs/ai_usage_log.md`. The team chose the questions, rules and models, reviewed and ran all the code, and checked every number against the outputs.
+> *Use of generative AI.* We used Claude Code (Anthropic, 2026) to help write the project's code, tests, notebooks, documentation, dashboard website and report drafts, and Muse (Meta, 2026) for Kobi's cleaning notebook and report sections, the pitch deck, and the expanded white paper. Each use is logged by date, team member and file in `docs/ai_usage_log.md`. The team chose the questions, rules and models, reviewed and ran all the code, and checked every number against the outputs.
 >
 > Anthropic. (2026). *Claude Code* [Large language model coding assistant]. https://claude.com/claude-code
+>
+> Meta. (2026). *Muse* [Large language model assistant]. https://muse.ai
