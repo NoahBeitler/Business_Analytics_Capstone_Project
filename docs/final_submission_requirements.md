@@ -71,16 +71,16 @@ He judges each team on its own project. He is not comparing algorithms across te
 
 ### A. Business presentation
 
-- [x] Explain the business problem and project objectives (pitch deck slides 8–11)
+- [x] Explain the business problem and project objectives (pitch deck slides 2–3)
 - [x] Present the dashboard on screen (presentation day)
 - [x] Demonstrate how the dashboard works (presentation day, live demo)
-- [x] Show actual results and outputs (pitch deck slides 13–15; final report)
+- [x] Show actual results and outputs (pitch deck slides 10 and 12; final report)
 - [x] Give the professor access to the dashboard (public link, no login needed)
 - [x] Email the professor the access details (draft ready below for Nadav to send)
 
 ### B. Technical white paper
 
-All in `docs/white_paper.pdf` (checked Dec 21):
+All in `docs/white_paper.pdf` (checked Dec 22):
 
 - [x] Project overview and technical objectives (section 1)
 - [x] Data sources and data collection
@@ -108,7 +108,7 @@ To be sent by Nadav from his own email. Nothing in it needs a login: the dashboa
 >
 > Dear Professor,
 >
-> Here is everything for our final project (Nadav Ohayon, Kobi Luzhanskiy, Noach Beitler, Edery Rone Meir):
+> Here is everything for our final project (Nadav Ohayon, Kobi Luzhanskiy, Noach Beitler, Ron Meir Edery):
 >
 > - Dashboard (live, no login): https://business-analytics-capstone-project.vercel.app
 > - Code, data pipeline and notebooks: https://github.com/NoahBeitler/Business_Analytics_Capstone_Project

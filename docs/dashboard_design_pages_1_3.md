@@ -1,5 +1,7 @@
 # Dashboard Design – Pages 1–3 (Routes, Airports, Time of Day)
 
+> **Superseded:** this document describes the five-page dashboard design; the live dashboard was simplified to two pages (Check a flight, Travel tips) on Dec 21. Kept as a record.
+
 **Designer:** Ron · **Builder:** Nadav · **Files:** `dashboard/pages/1_route_performance.py`, `2_airport_performance.py`, `3_time_of_day.py`
 
 **User:** a travel agent helping a customer choose a flight. **Question for the three pages:** *which routes, airports and times of day are most likely to arrive late, and what should I tell the customer?*

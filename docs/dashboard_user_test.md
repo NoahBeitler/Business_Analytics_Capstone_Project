@@ -1,5 +1,7 @@
 # Dashboard User Test
 
+> **Superseded:** this document describes the five-page dashboard as of Dec 14; the live dashboard was simplified to two pages (Check a flight, Travel tips) on Dec 21. Kept as a record.
+
 **Tester:** Nadav (Ron to add his own pass) · **Date:** 2026-12-14 · **Site:** https://business-analytics-capstone-project.vercel.app (build matching `main` as of Dec 14)
 
 **How we tested:** as a travel agent helping a customer pick and check flights. Every page was tested on a desktop width and on a phone width (375 px), with the year and airline filters and the browser console open.

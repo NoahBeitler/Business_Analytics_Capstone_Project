@@ -71,7 +71,7 @@ What survived the cut, and where:
   month / airport callouts require 30+ past flights and a 2+ point gap, so
   the page does not dress up noise as advice.
 - Honest limits are on the page: "How to read this" states the late
-  definition, that weather is a fair day unless a forecast is added, and
+  definition, that blank weather means typical weather for the route and month unless a forecast is added, and
   that the model ranks risk, does not know air traffic or the incoming
   plane, and covers late arrivals only, not cancellations.
 

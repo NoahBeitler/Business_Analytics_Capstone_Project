@@ -6,7 +6,7 @@ Everyone does an equal share of the work. Noach writes most of the code; Nadav, 
 
 ## Note for the team (Ron, Dec 8)
 
-The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.675** (0.639 before); at the cut-off 0.320, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Delay risk page and the calculator page use the new model (the website page has weather-forecast inputs). Weather covers all 362 airports (downloaded over two days; the free archive allows ~128 a day).
+The model now includes the **day's weather** at both airports (rain, snow, wind; 6 new predictors) and the high-risk cut-off is the **best F0.5** (the option we voted for). Everything was rerun on the 10% sample: 2025 test AUC **0.675** (0.639 before); at the cut-off 0.320, 21% of flights are flagged and 43% of them were really late. All numbers in the README, methodology, findings, project review and `reports/tables/` are updated; the website's Check a flight page uses the new model (with weather-forecast inputs; simplified to two pages Dec 21). Weather covers all 362 airports (downloaded over two days; the free archive allows ~128 a day).
 
 ## Note for the team (Nadav, Dec 21)
 
@@ -19,7 +19,7 @@ The professor asked us to simplify the dashboard and keep only what is useful to
 
 ## Final wrap-up (Nadav, Dec 21)
 
-Everything that can be done in the repository is done: the final report is complete (EDA and delay causes, limitations, code appendix and reproduction steps added; TODO list removed; PDF regenerated, 23 pages), package versions are pinned, the 10% sample is confirmed as the final run, and the README, white paper and pipeline script now state the 16 GB memory need for the data steps. Ron and Kobi reviewed the two pages Dec 21-22, individual updates are in, and the rehearsal, live demo, and professor email are set for presentation day (email draft in `docs/final_submission_requirements.md`).
+Everything that can be done in the repository is done: the final report is complete (EDA and delay causes, limitations, code appendix and reproduction steps added; TODO list removed; PDF regenerated, 27 pages), package versions are pinned, the 10% sample is confirmed as the final run, and the README, white paper and pipeline script now state the 16 GB memory need for the data steps. Ron and Kobi reviewed the two pages Dec 21-22, individual updates are in, and the rehearsal, live demo, and professor email are set for presentation day (email draft in `docs/final_submission_requirements.md`).
 
 ## Done so far (whole team)
 

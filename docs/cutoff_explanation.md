@@ -15,7 +15,7 @@ Our logistic regression gives every flight a **probability of arriving late**, f
 
 **Our cut-off is 0.32 (exactly 0.3196).**
 
-Why not 0.5? Only about 1 flight in 4 is late (24.5% in 2025), so a 32% probability is already well above average risk. With a 0.5 cut-off the model would warn on only a few percent of flights: even the riskiest tenth of 2025 flights averages a 47% predicted chance of arriving late (`reports/tables/table7_calibration.csv`).
+Why not 0.5? Only about 1 flight in 4 is late (24.5% in the 2025 model sample; 24.4% across all 2025 flights), so a 32% probability is already well above average risk. With a 0.5 cut-off the model would warn on only a few percent of flights: even the riskiest tenth of 2025 flights averages a 47% predicted chance of arriving late (`reports/tables/table7_calibration.csv`).
 
 ## 2. The four results of a cut-off (the confusion matrix)
 

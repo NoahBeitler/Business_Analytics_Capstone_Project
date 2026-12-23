@@ -7,7 +7,7 @@
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project (branch `main`)
 **Live dashboard:** https://business-analytics-capstone-project.vercel.app
 **Code lookup page:** https://noahbeitler.github.io/Business_Analytics_Capstone_Project/code_lookup.html
-**This edition:** December 21, 2026. It expands the December 14 white paper. The numbers are the same published results; what changed is that we explain more of the reasoning, more of the dead ends, and more of the steps a first-time reader would otherwise have to guess at.
+**This edition:** December 22, 2026. It expands the December 14 white paper. The numbers are the same published results; what changed is that we explain more of the reasoning, more of the dead ends, and more of the steps a first-time reader would otherwise have to guess at.
 
 ---
 
@@ -1064,7 +1064,7 @@ Notebooks are committed with their outputs, so they can be read on GitHub withou
 
 | Notebook | What it shows | Owner |
 |---|---|---|
-| `notebooks/02_cleaning.ipynb` | Planned: cleaning rules with before-and-after counts. **Still a template.** The same counts are in `docs/data_validation_report.md`. We are naming this gap rather than letting a reader discover an empty notebook and wonder what else is hollow. | Kobi |
+| `notebooks/02_cleaning.ipynb` | Cleaning rules with before-and-after counts and sanity checks. Executed Dec 16 (19 cells, all assertions pass). The same counts are in `docs/data_validation_report.md`. | Kobi |
 | `notebooks/03_eda.ipynb` | Late rates by every candidate predictor, hour-by-weekday patterns, worst routes and airports, distance versus flight time, and the evidence table behind the predictor decisions in Section 6.3. Uses 2023–2024 only. | Noach, Ron |
 | `notebooks/04_delay_causes.ipynb` | Which delay causes airlines control, cause mix overall and by hour, airline, airport, and month, plus cancellations. Remember the caveat: cause minutes exist only for flights 15 or more minutes late, so shares describe those flights. | Ron |
 | `notebooks/06_modeling.ipynb` | The group modeling notebook: every model and test in Section 8, with charts. This is the notebook to open if you want to see the modeling happen rather than read about it. | Whole team |
@@ -1085,14 +1085,14 @@ pytest -k late_threshold     # tests whose name matches
 |---|---|---|
 | `test_clean.py` | 4 | Dates, duplicates, status labels, cancellation reasons |
 | `test_features.py` | 9 | Generated predictors, flight-length bands, the leakage guard, the time split, busyness counted before cancellations are removed, older clean files |
-| `test_models.py` | 29 | The late rule at its edges (scheduled times [60, 120, 149, 150, 300, 600] minutes give bars [6, 12, 14.9, 15, 15, 15]); `Logit` against statsmodels; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees, and the final test on made-up data; `predict_one` with and without weather and its input checks; cross-validation folds (each flight validated once, stratified, in time order); the High risk label matching the saved cut-off |
+| `test_models.py` | 34 | The late rule at its edges (scheduled times [60, 120, 149, 150, 300, 600] minutes give bars [6, 12, 14.9, 15, 15, 15]); `Logit` against statsmodels; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees, and the final test on made-up data; `predict_one` with and without weather and its input checks; cross-validation folds (each flight validated once, stratified, in time order); the High risk label matching the saved cut-off |
 | `test_metrics.py` | 5 | Late-rate summaries and the 1,000-flight minimum group size |
 | `test_delay_causes.py` | 8 | Delay-cause shares and cancellations |
 | `test_subset_search.py` | 2 | Subset search and predictor contributions |
-| `test_confusion.py` | 3 | Confusion-matrix counts and cut-offs |
+| `test_confusion.py` | 4 | Confusion-matrix counts and cut-offs |
 | `test_dashboard_tables.py` | 6 | Dashboard count tables |
 
-That is 71 passing (70 and 1 skipped if statsmodels is not installed; checked Dec 21, after the Streamlit prototype and its 6 tests moved to `archive/`). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 72 tests in total: 71 passing and 1 skipped (checked Dec 22, after the Streamlit prototype and its 6 tests moved to `archive/`). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1196,7 +1196,7 @@ We would rather state these ourselves than have them discovered. They are also, 
 | `clean` and `validate` load all 20.9 million flights at once and need 16 GB of memory | `src/data/clean.py`, `src/data/validate.py` | Process month by month, as Kobi's fresh-clone test did (identical results). |
 | Dashboard count tables are not rebuilt by the pipeline script | `src/analysis/dashboard_tables.py`, `src/data/dashboard_tables.py` | Run them by hand after a late-rule change, or add them to the pipeline. |
 | The validation report is dated October 28 and uses the old late definition | `docs/data_validation_report.md` | Rerun `python -m src.data.validate`. |
-| The cleaning notebook is still a template | `notebooks/02_cleaning.ipynb` | Fill it from the validation report, or point readers there. |
+| The cleaning notebook was a template until Dec 16 | `notebooks/02_cleaning.ipynb` | Done: executed Dec 16, 19 cells, assertions pass. |
 | Earlier late rules remain in the code | `late_rule_search.py`, `proportional_threshold()`, `cross_validate.py` | Kept on purpose as a record; not used by the current model. |
 | The Medium/High boundary in `RISK_LABELS` is typed by hand | `src/models/predict.py` | A test guards it; reading it from the saved model would be cleaner. |
 
