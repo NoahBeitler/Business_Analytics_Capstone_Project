@@ -41,10 +41,11 @@ python -m src.models.subset_search --confirm-sample 0.5
 echo "8/8 Fit and test every model on the 10% sample (the published run) -> models/"
 echo "    the 14 logistic regressions (2023 -> 2024), extra terms and interactions, tree comparison, final 2025 test"
 python -m src.models.run --sample 0.1
-echo "    With vs without weather, confusion matrix and cut-offs, results tables, calculator page"
+echo "    With vs without weather, confusion matrix and cut-offs, results tables"
 python -m src.models.weather_test --sample 0.1
 python -m src.models.confusion --sample 0.1
 python scripts/make_results_tables.py
-python scripts/export_calculator_model.py
+echo "    Skipping calculator export: docs/index.html is now a redirect to the live dashboard,"
+echo "    so there is no embedded-model calculator page to update."
 
 echo "Done. Dashboard: cd website && npm ci && npm run build && npm run preview"
