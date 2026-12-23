@@ -46,7 +46,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 
 **Short answer:** It is not leakage, because a forecast exists before the flight. But it is a best case, and we say so.
 
-**Detail:** Leakage means using information that only exists after the outcome. The day's weather is forecast before departure, so it is a fair predictor. We used the actual weather (Open-Meteo archive) because historical forecasts were not available for free. Real forecasts are less accurate, so the weather gain (2024 AUC 0.645 → 0.676) is an upper bound. For use, this means the model works best for checking a flight a few days ahead, when the forecast is reliable. At booking, weeks ahead, the agent leaves the weather at a fair day. BTS's own `WeatherDelay` column is excluded, because it is filled in *after* the flight.
+**Detail:** Leakage means using information that only exists after the outcome. The day's weather is forecast before departure, so it is a fair predictor. We used the actual weather (Open-Meteo archive) because historical forecasts were not available for free. Real forecasts are less accurate, so the weather gain (2024 AUC 0.645 → 0.676) is an upper bound. For use, this means the model works best for checking a flight a few days ahead, when the forecast is reliable. At booking, weeks ahead, the agent leaves the weather blank, which the dashboard treats as typical weather for the route and month (the no-weather score is 0.639). BTS's own `WeatherDelay` column is excluded, because it is filled in *after* the flight.
 
 ### 6. How did you prevent data leakage?
 
