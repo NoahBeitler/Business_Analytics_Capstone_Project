@@ -71,7 +71,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
 - [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
-- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 25 slides of the pitch deck; leading it is on the day)
+- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 19 slides of the pitch deck; leading it is on the day)
 - [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/ron/2026-12-22_update.md`, for Ron to review)
 
 ## Everyone
