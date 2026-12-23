@@ -37,7 +37,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Edit `reports/final_report.ipynb` so it reads as one document; write the executive summary, problem, modeling and recommendations sections (sections drafted Dec 14; one-document edit (Dec 21, Nadav with Claude Code): author tags and TODO list removed, missing sections written, PDF regenerated)
 - [x] Write the modeling answers in the technical Q&A appendix (drafted Dec 14: `reports/presentation/appendix/qa_modeling.md`; Nadav to review)
 - [x] Turn `docs/ai_usage_log.md` into MLA or APA citations in the report and slides (APA, Dec 16: References in `reports/final_report.ipynb`; slide text in `docs/ai_usage_log.md`)
-- [ ] Individual updates
+- [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/nadav/2026-12-22_update.md`, for Nadav to review)
 
 ## Kobi: data and cleaning-rules lead
 
