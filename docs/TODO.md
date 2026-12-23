@@ -12,7 +12,7 @@ The model now includes the **day's weather** at both airports (rain, snow, wind;
 
 The professor asked us to simplify the dashboard and keep only what is useful to the customer. The website now has **two pages**: **Check a flight** (home page: the model's risk, a safer hour, the other airlines on the route, and the route's worst months, cancellations and airport warnings) and **Travel tips** (late share by hour and by airline, cancellations by month). Routes, Airports, Time of day and Delay reasons were folded into these; the rankings, map, route table, heatmap and cause breakdowns were removed (they are in Git history, and the analysis is in the notebooks and report). The year/airline filters are gone; everything uses 2023–2025.
 
-- [ ] Ron: look over the two pages (your page 1–3 designs were cut down) and say if something important is missing
+- [x] Ron: look over the two pages (your page 1–3 designs were cut down) and say if something important is missing (Dec 22: reviewed both pages and deck; blank-weather fix pushed a672f21, live on Vercel)
 - [x] Kobi: look over the two pages (Dec 21: reviewed, ship as is, nothing important missing; minor issues logged in `docs/dashboard_two_page_review.md`)
 - [x] Regenerate `docs/white_paper.pdf` from `docs/white_paper.md` (sections 1, 12 and the file list changed) (Nadav, Dec 21)
 - [x] Pitch deck slides 7 and 12 and the final report updated for the two pages; both PDFs regenerated (Dec 21, Nadav with Claude Code)
@@ -58,7 +58,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass, 71 after the Streamlit prototype moved to `archive/` (Dec 21, Nadav with Claude Code))
 - [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
 - [ ] Give the live dashboard demo in the presentation
-- [ ] Individual updates
+- [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/noach/2026-12-22_update.md`, for Noach to review)
 
 ## Ron: analysis and visualization lead
 
@@ -71,8 +71,8 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
 - [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
-- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the deck (26 slides incl. AI-use appendix) of the pitch deck; leading it is on the day)
-- [ ] Individual updates
+- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 25 slides of the pitch deck; leading it is on the day)
+- [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/ron/2026-12-22_update.md`, for Ron to review)
 
 ## Everyone
 
