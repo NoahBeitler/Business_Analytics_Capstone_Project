@@ -19,7 +19,7 @@ export function HourRiskChart({ rows, chosen }: { rows: HourRisk[]; chosen: numb
 
   const most = Math.max(...rows.map((r) => Math.max(r.chance, r.past?.rate ?? 0)));
   const top = Math.max(0.1, Math.ceil(10 * most) / 10);
-  const ticks = Array.from({ length: Math.round(top * 10) + 1 }, (_, i) => i / 10).filter((t, i, all) => all.length <= 6 || i % 2 === 0);
+  const ticks = Array.from({ length: Math.round(top * 10) + 1 }, (_, i) => i / 10).filter((_, i, all) => all.length <= 6 || i % 2 === 0);
   const plotWidth = width - PAD.left - PAD.right;
   const step = plotWidth / rows.length;
   const x = (i: number) => PAD.left + step * (i + 0.5);

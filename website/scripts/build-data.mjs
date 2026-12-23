@@ -1,5 +1,5 @@
 // Turns the project's CSV tables into small JSON files the website loads.
-//   reports/tables/dashboard/*.csv (Ron), data/reference/airports.csv, src/config.py, src/analysis/metrics.py
+//   reports/tables/dashboard/*.csv, data/reference/airports.csv, src/config.py, src/analysis/metrics.py
 //   -> public/data/routes.json          every route, per year and airline (counts)
 //   -> public/data/origin/<CODE>.json   hours and months of the routes leaving one airport, and typical minutes
 //   -> public/data/airports.json        every airport, departing and arriving, per year and airline (counts)
@@ -54,18 +54,20 @@ const airlineIndex = new Map(airlines.map((a, i) => [a, i]));
 const codeIndex = new Map(codes.map((c, i) => [c, i]));
 const counts = (r) => [r.scheduled, r.cancelled, r.completed, r.late].map(Number);
 
+const lateMinutes = setting("src/config.py", "DELAY_THRESHOLD_MIN");
+const lateShare = setting("src/config.py", "LATE_SHARE");
+
 fs.rmSync(out, { recursive: true, force: true });
-for (const dir of ["origin"]) fs.mkdirSync(path.join(out, dir), { recursive: true });
+fs.mkdirSync(path.join(out, "origin"), { recursive: true });
 
 fs.writeFileSync(path.join(out, "routes.json"), JSON.stringify({
-  lateMinutes: setting("src/config.py", "DELAY_THRESHOLD_MIN"),
-  lateShare: setting("src/config.py", "LATE_SHARE"),
+  lateMinutes,
+  lateShare,
   minFlights: setting("src/analysis/metrics.py", "MIN_FLIGHTS"),
   years,
   airlines,
-  // [code, city, state, airport name, latitude, longitude]
-  airports: codes.map((c) => [c, place[c]?.city ?? "", place[c]?.state ?? "", place[c]?.name ?? "",
-    place[c]?.latitude ? Number(place[c].latitude) : null, place[c]?.longitude ? Number(place[c].longitude) : null]),
+  // [code, city, state, airport name]
+  airports: codes.map((c) => [c, place[c]?.city ?? "", place[c]?.state ?? "", place[c]?.name ?? ""]),
   // [origin, dest, year, airline, scheduled, cancelled, completed, late] (first four are positions in the lists)
   rows: route.map((r) => [codeIndex.get(r.Origin), codeIndex.get(r.Dest), years.indexOf(Number(r.Year)),
     airlineIndex.get(r.Reporting_Airline), ...counts(r)]),
@@ -123,8 +125,7 @@ for (const r of csv("models/final_model_coefficients.csv")) {
   if (r.level === "(all infrequent)") t.infrequent = Number(r.coef);
   else t.levels[r.level] = Number(r.coef);
 }
-// Still flown: the airline scheduled 20+ flights in at least
-// one departure hour of the latest year. origin -> dest -> airlines
+// Still flown: the airline scheduled 20+ flights in at least one departure hour of the latest year. origin -> dest -> airlines
 const MIN_LATEST_YEAR = 20;
 const flown = {};
 for (const [origin, data] of Object.entries(byOrigin)) {
@@ -160,8 +161,6 @@ for (const r of weatherRows) {
 for (const code of Object.keys(weatherCodes)) weatherCodes[code] = weatherCodes[code].join("");
 
 const metrics = JSON.parse(read("models/model_metrics.json"));
-const lateMinutes = setting("src/config.py", "DELAY_THRESHOLD_MIN");
-const lateShare = setting("src/config.py", "LATE_SHARE");
 const currentRule = `${lateMinutes}+ min late, or ${Math.round(100 * lateShare)}%+ of the scheduled flight time late (whichever is lower)`;
 fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
   intercept, terms,
@@ -175,7 +174,7 @@ fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
   weather: { start: weatherStart, codes: weatherCodes },
 }));
 
-// Travel tips: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines, no filters)
+// Travel tips: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines)
 // [month, scheduled, cancelled, share airline, share weather, share air traffic system, share security]
 const cancelYears = csv("reports/tables/delay_causes/data_checks.csv")[0].check.match(/\((.*)\)/)?.[1] ?? "";
 fs.writeFileSync(path.join(out, "cancellations.json"), JSON.stringify({

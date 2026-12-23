@@ -4,7 +4,7 @@ import { pct } from "../data";
 export type StackedRow = { key: number | string; label: string; values: number[]; value: string; detail: string; marked?: boolean };
 type Part = { short: string; color: string };
 
-/** One horizontal bar per row, split into parts (e.g. delay causes). Bars are scaled to `max`. */
+/** One horizontal bar per row, split into parts (e.g. cancellation reasons). Bars are scaled to `max`. */
 export function StackedBars({ rows, parts, max, idle }: { rows: StackedRow[]; parts: Part[]; max: number; idle: string }) {
   const [active, setActive] = useState<StackedRow>();
   return (

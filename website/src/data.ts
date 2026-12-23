@@ -1,7 +1,7 @@
 // Loading and adding up the counts. Same definitions as summarise() in src/analysis/dashboard_tables.py.
 
 export type Counts = { scheduled: number; cancelled: number; completed: number; late: number };
-export type RouteRow = [origin: number, dest: number, year: number, airline: number,
+type RouteRow = [origin: number, dest: number, year: number, airline: number,
   scheduled: number, cancelled: number, completed: number, late: number];
 type DetailRow = [key: number, year: number, airline: number,
   scheduled: number, cancelled: number, completed: number, late: number];
@@ -9,7 +9,7 @@ type DetailRow = [key: number, year: number, airline: number,
 export type Site = {
   lateMinutes: number; lateShare: number; minFlights: number;
   years: number[]; airlines: string[];
-  airports: [code: string, city: string, state: string, name: string, latitude: number | null, longitude: number | null][];
+  airports: [code: string, city: string, state: string, name: string][];
   rows: RouteRow[];
 };
 export type OriginData = {
@@ -20,14 +20,11 @@ export type AirportRow = [airport: number, direction: number, year: number, airl
   scheduled: number, cancelled: number, completed: number, late: number];
 /** Travel tips. grid key = hour * 10 + day of week (1 Monday ... 7 Sunday), all airports. */
 export type TimeData = { grid: DetailRow[] };
-export type Filters = { years: number[]; airline: string };   // airline "" = all
-/** The site shows every year and every airline (no filters since the Dec 21 redesign). */
-export const allFlights = (site: Site): Filters => ({ years: site.years, airline: "" });
 export type Route = Counts & { from: string; to: string };
 
 export const MIN_BAR = 30;   // fewer arrivals than this is too few to draw a bar
 
-export const AIRLINES: Record<string, string> = {
+const AIRLINES: Record<string, string> = {
   "9E": "Endeavor Air", AA: "American Airlines", AS: "Alaska Airlines", B6: "JetBlue",
   DL: "Delta Air Lines", F9: "Frontier Airlines", G4: "Allegiant Air", HA: "Hawaiian Airlines",
   MQ: "Envoy Air", NK: "Spirit Airlines", OH: "PSA Airlines", OO: "SkyWest Airlines",
@@ -55,14 +52,11 @@ export const loadTime = () => cached<TimeData>("time.json");
 
 const empty = (): Counts => ({ scheduled: 0, cancelled: 0, completed: 0, late: 0 });
 
-/** Add up every route (and the total) for the chosen years and airline. */
-export function addUpRoutes(site: Site, filters: Filters): { routes: Route[]; total: Counts } {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+/** Add up every route (and the total) over all years and airlines. */
+export function addUpRoutes(site: Site): { routes: Route[]; total: Counts } {
   const routes = new Map<number, Route>();
   const total = empty();
-  for (const [o, d, y, a, scheduled, cancelled, completed, late] of site.rows) {
-    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+  for (const [o, d, , , scheduled, cancelled, completed, late] of site.rows) {
     const key = o * 10000 + d;
     let r = routes.get(key);
     if (!r) routes.set(key, (r = { from: site.airports[o][0], to: site.airports[d][0], ...empty() }));
@@ -73,18 +67,16 @@ export function addUpRoutes(site: Site, filters: Filters): { routes: Route[]; to
   return { routes: [...routes.values()], total };
 }
 
-export type Airport = Counts & { code: string; index: number };
+type Airport = Counts & { code: string };
 
-/** Add up every airport (and the total) for one direction (0 departing, 1 arriving), years and airline. */
-export function addUpAirports(rows: AirportRow[], site: Site, filters: Filters, direction: number) {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+/** Add up every airport (and the total) for one direction (0 departing, 1 arriving). */
+export function addUpAirports(rows: AirportRow[], site: Site, direction: number) {
   const airports = new Map<number, Airport>();
   const total = empty();
-  for (const [i, d, y, a, scheduled, cancelled, completed, late] of rows) {
-    if (d !== direction || !years.has(y) || (airline >= 0 && a !== airline)) continue;
+  for (const [i, d, , , scheduled, cancelled, completed, late] of rows) {
+    if (d !== direction) continue;
     let r = airports.get(i);
-    if (!r) airports.set(i, (r = { code: site.airports[i][0], index: i, ...empty() }));
+    if (!r) airports.set(i, (r = { code: site.airports[i][0], ...empty() }));
     for (const c of [r, total]) {
       c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
     }
@@ -92,12 +84,10 @@ export function addUpAirports(rows: AirportRow[], site: Site, filters: Filters, 
   return { airports: [...airports.values()], total };
 }
 
-/** Every airline's counts (all routes) for the chosen years. */
-export function addUpAirlines(site: Site, filters: Filters): Map<string, Counts> {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
+/** Every airline's counts, over all routes and years. */
+export function addUpAirlines(site: Site): Map<string, Counts> {
   const result = new Map<string, Counts>();
-  for (const [, , y, a, scheduled, cancelled, completed, late] of site.rows) {
-    if (!years.has(y)) continue;
+  for (const [, , , a, scheduled, cancelled, completed, late] of site.rows) {
     const code = site.airlines[a];
     let c = result.get(code);
     if (!c) result.set(code, (c = empty()));
@@ -106,17 +96,13 @@ export function addUpAirlines(site: Site, filters: Filters): Map<string, Counts>
   return result;
 }
 
-/** Cause order and plain names (BTS delay causes, src/analysis/delay_causes.py). */
-/** Colors: blues for the airline's side, grays for outside causes (no red/green), the same on every chart. */
-export const CAUSES = [
-  { name: "The airline (crew, maintenance, …)", short: "Airline", controllable: true, color: "#0d366b" },
-  { name: "Late incoming aircraft", short: "Late aircraft", controllable: true, color: "#5598e7" },
-  { name: "Air traffic system", short: "Air traffic", controllable: false, color: "#a5b1bd" },
-  { name: "Extreme weather", short: "Weather", controllable: false, color: "#5d6b78" },
-  { name: "Security", short: "Security", controllable: false, color: "#d4dbe2" },
+/** Cancellation reasons (BTS codes A-D) in cancellations.json order: blue for the airline, grays for outside causes. */
+export const CANCEL_REASONS = [
+  { short: "Airline", color: "#0d366b" },
+  { short: "Weather", color: "#5d6b78" },
+  { short: "Air traffic", color: "#a5b1bd" },
+  { short: "Security", color: "#d4dbe2" },
 ];
-/** Cancellation reasons (BTS codes A-D) in cancellations.json order, colored like the matching delay cause. */
-export const CANCEL_REASONS = [CAUSES[0], CAUSES[3], CAUSES[2], CAUSES[4]];
 export type Cancellations = { years: string; months: [month: number, scheduled: number, cancelled: number, ...shares: number[]][] };
 export const loadCancellations = () => cached<Cancellations>("cancellations.json");
 
@@ -142,7 +128,7 @@ export const WEATHER_BANDS: Record<string, { label: string; levels: string[]; no
 };
 
 /** The model's predictors for one planned flight, as src/models/predict.py model_input() makes them. */
-export function predictors(model: Model, f: Flight): Record<string, string> {
+function predictors(model: Model, f: Flight): Record<string, string> {
   const [year, month, day] = f.date.split("-").map(Number);
   const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();   // 0 = Sunday
   const band = model.lengthBands.findLastIndex((edge) => f.minutes >= edge);   // bands include their lower edge
@@ -156,10 +142,10 @@ export function predictors(model: Model, f: Flight): Record<string, string> {
 
 const WEATHER_KEYS = ["OriginRain", "OriginSnow", "OriginGusts", "DestRain", "DestSnow", "DestGusts"];
 
+const typicalCache = new Map<string, Record<string, string>[]>();
 /** Every past day of the flight's month with weather at both airports, as the 6 weather predictors
  *  (src/models/predict.py typical_weather). Empty when either airport has no weather data. */
-const typicalCache = new Map<string, Record<string, string>[]>();
-export function typicalWeather(model: Model, origin: string, dest: string, month: number): Record<string, string>[] {
+function typicalWeather(model: Model, origin: string, dest: string, month: number): Record<string, string>[] {
   const key = `${origin}-${dest}-${month}`;
   const hit = typicalCache.get(key);
   if (hit) return hit;
@@ -217,13 +203,10 @@ export const riskLabel = (model: Model, chance: number) => model.riskLabels.find
 /** Minutes late that count as late for a flight of this length (whichever bar is lower). */
 export const lateFrom = (site: Site, minutes: number) => Math.ceil(Math.min(site.lateMinutes, site.lateShare * minutes) - 1e-9);
 
-/** Add up one route's hours or months: key -> counts. */
-export function addUpDetail(rows: DetailRow[] | undefined, site: Site, filters: Filters): Map<number, Counts> {
-  const years = new Set(filters.years.map((y) => site.years.indexOf(y)));
-  const airline = filters.airline ? site.airlines.indexOf(filters.airline) : -1;
+/** Add up the rows of each key over all years and airlines: key -> counts. */
+export function addUpDetail(rows: DetailRow[]): Map<number, Counts> {
   const result = new Map<number, Counts>();
-  for (const [key, y, a, scheduled, cancelled, completed, late] of rows ?? []) {
-    if (!years.has(y) || (airline >= 0 && a !== airline)) continue;
+  for (const [key, , , scheduled, cancelled, completed, late] of rows) {
     let c = result.get(key);
     if (!c) result.set(key, (c = empty()));
     c.scheduled += scheduled; c.cancelled += cancelled; c.completed += completed; c.late += late;
@@ -236,15 +219,10 @@ export const cancelledShare = (c: Counts) => (c.scheduled ? c.cancelled / c.sche
 
 export const pct = (x: number, digits = 1) => (Number.isFinite(x) ? `${(100 * x).toFixed(digits)}%` : "–");
 export const num = (n: number) => n.toLocaleString("en-US");
-export function points(x: number): string {
-  if (!Number.isFinite(x)) return "–";
-  const text = Math.abs(100 * x).toFixed(1);
-  return text === "0.0" ? "0.0 points" : `${x > 0 ? "+" : "−"}${text} points`;
-}
+const choiceLabels = new WeakMap<Site, Map<string, string>>();
 /** Dropdown label for an airport: "DCA – Washington, VA". When a city has more than one airport
  *  (DCA and IAD, JFK and LGA, ORD and MDW, ...) a short airport name is added so agents can tell them apart:
  *  "DCA – Washington, VA · Ronald Reagan Washington National". */
-const choiceLabels = new WeakMap<Site, Map<string, string>>();
 export function airportChoice(site: Site, code: string): string {
   let labels = choiceLabels.get(site);
   if (!labels) {
@@ -264,11 +242,11 @@ export const lateRule = (s: Site) =>
   `Late = arrived ${s.lateMinutes}+ minutes late, or ${Math.round(100 * s.lateShare)}%+ of the scheduled flight time late, whichever is lower.`;
 
 /** One scale for share late on every page: light = fewer late, dark = more. */
-export const SCALE = [
-  { upTo: 0.15, color: "#86b6ef", label: "under 15%" },
-  { upTo: 0.2, color: "#5598e7", label: "15–20%" },
-  { upTo: 0.25, color: "#2a78d6", label: "20–25%" },
-  { upTo: 0.3, color: "#1c5cab", label: "25–30%" },
-  { upTo: Infinity, color: "#0d366b", label: "30% or more" },
+const SCALE = [
+  { upTo: 0.15, color: "#86b6ef" },
+  { upTo: 0.2, color: "#5598e7" },
+  { upTo: 0.25, color: "#2a78d6" },
+  { upTo: 0.3, color: "#1c5cab" },
+  { upTo: Infinity, color: "#0d366b" },
 ];
 export const lateColor = (rate: number) => SCALE.find((s) => rate < s.upTo)!.color;

@@ -7,9 +7,9 @@ const HEIGHT = 260;
 const PAD = { left: 40, right: 20, top: 28, bottom: 30 };
 
 /** One line over the hours, with a gray reference line. Missing values (too few flights) leave a gap. */
-export function LineChart({ title, readout, howToRead, points, reference, referenceLabel, labelEnds = false, children }: {
+export function LineChart({ title, readout, howToRead, points, reference, referenceLabel, labelEnds = false }: {
   title: string; readout: ReactNode; howToRead: string; points: LinePoint[];
-  reference: number; referenceLabel: string; labelEnds?: boolean; children?: ReactNode;
+  reference: number; referenceLabel: string; labelEnds?: boolean;
 }) {
   const box = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
@@ -24,7 +24,7 @@ export function LineChart({ title, readout, howToRead, points, reference, refere
   if (shown.length === 0) {
     return (
       <figure className="chart"><figcaption><h3>{title}</h3></figcaption>
-        <p className="notice">Too few flights for this chart. Choose all airports, all airlines or more years.</p></figure>
+        <p className="notice">Too few flights for this chart.</p></figure>
     );
   }
   const top = Math.max(0.1, Math.ceil(10 * Math.max(reference, ...shown.map((p) => p.value!))) / 10);
@@ -85,7 +85,6 @@ export function LineChart({ title, readout, howToRead, points, reference, refere
         </svg>
       </div>
       <p className="how">{howToRead}</p>
-      {children}
     </figure>
   );
 }

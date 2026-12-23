@@ -1,13 +1,13 @@
-// Travel tips: the three patterns that hold on every route, each with one piece of advice.
-// Departure hour (from Ron's Time of day page), airlines (late share, all routes) and cancellations by month
-// (from Kobi's Delay reasons page; notebooks/04_delay_causes.ipynb, 2023-2024).
+// Travel tips: the three patterns that hold on every route, each with one piece of advice:
+// late share by departure hour, late share by airline, and cancellations by month and reason
+// (notebooks/04_delay_causes.ipynb, 2023-2024).
 
 import { useEffect, useMemo, useState } from "react";
 import { LineChart, type LinePoint } from "../components/LineChart";
 import { Ranking, type RankItem } from "../components/Ranking";
 import { StackedBars, type StackedRow } from "../components/StackedBars";
 import {
-  addUpAirlines, addUpDetail, addUpRoutes, airlineName, allFlights, CANCEL_REASONS, hourName, lateColor, lateRate, loadCancellations,
+  addUpAirlines, addUpDetail, addUpRoutes, airlineName, CANCEL_REASONS, hourName, lateColor, lateRate, loadCancellations,
   loadTime, MIN_BAR, MONTHS, num, pct, type Cancellations, type Counts, type Site, type TimeData,
 } from "../data";
 
@@ -21,8 +21,8 @@ export function TipsPage({ site }: { site: Site }) {
     Promise.all([loadTime(), loadCancellations()]).then(([t, c]) => { setTime(t); setCancellations(c); }, () => setFailed(true));
   }, []);
 
-  const average = useMemo(() => lateRate(addUpRoutes(site, allFlights(site)).total), [site]);
-  const airlines = useMemo(() => addUpAirlines(site, allFlights(site)), [site]);
+  const average = useMemo(() => lateRate(addUpRoutes(site).total), [site]);
+  const airlines = useMemo(() => addUpAirlines(site), [site]);
 
   if (failed) return <p className="notice">The travel tips couldn’t load. Refresh the page to try again.</p>;
   if (!time || !cancellations) return <p className="notice">Loading travel tips…</p>;
@@ -30,7 +30,7 @@ export function TipsPage({ site }: { site: Site }) {
 
   // 1. Departure hour
   const byHour = new Map<number, Counts>();
-  for (const [key, c] of addUpDetail(time.grid, site, allFlights(site))) {
+  for (const [key, c] of addUpDetail(time.grid)) {
     const h = Math.floor(key / 10);
     const t = byHour.get(h) ?? { scheduled: 0, cancelled: 0, completed: 0, late: 0 };
     t.scheduled += c.scheduled; t.cancelled += c.cancelled; t.completed += c.completed; t.late += c.late;
@@ -116,7 +116,7 @@ export function TipsPage({ site }: { site: Site }) {
         <figure className="chart">
           <figcaption><h3>Share of flights cancelled, by month and reason</h3></figcaption>
           <StackedBars rows={monthRows} parts={CANCEL_REASONS} max={Math.max(...monthRows.map((r) => r.values.reduce((a, b) => a + b, 0)))}
-            idle={`Outlined: the three worst months · hover a bar for the reasons`} />
+            idle="Outlined: the three worst months · hover a bar for the reasons" />
           <p className="how">How to read it: {num(cancelledAll)} cancellations, {cancellations.years}, all airlines. July 2024 also had a one-off IT outage.</p>
         </figure>
       </section>

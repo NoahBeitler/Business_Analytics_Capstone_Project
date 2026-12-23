@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { HourRiskChart, type HourRisk } from "../components/HourRiskChart";
 import {
-  addUpAirports, addUpRoutes, airportChoice, allFlights, WEATHER_BANDS, airlineName, cancelledShare, chanceLate, hourName, lateFrom,
+  addUpAirports, addUpRoutes, airportChoice, WEATHER_BANDS, airlineName, cancelledShare, chanceLate, hourName, lateFrom,
   lateRate, loadAirports, loadModel, loadOrigin, MIN_BAR, MONTHS, num, pct, rarelySeen, riskLabel,
   type AirportRow, type Flight, type Model, type OriginData, type Site,
 } from "../data";
@@ -50,8 +50,8 @@ export function CheckFlightPage({ site }: { site: Site }) {
   useEffect(() => { loadAirports().then(setAirportRows, () => setAirportRows([])); }, []);   // only for the airport notes
 
   // Network averages for the route's context (all years, all airlines)
-  const routeTotals = useMemo(() => addUpRoutes(site, allFlights(site)), [site]);
-  const airportTotals = useMemo(() => airportRows && [0, 1].map((dir) => addUpAirports(airportRows, site, allFlights(site), dir)),
+  const routeTotals = useMemo(() => addUpRoutes(site), [site]);
+  const airportTotals = useMemo(() => airportRows && [0, 1].map((dir) => addUpAirports(airportRows, site, dir)),
     [airportRows, site]);
 
   // Only routes and airlines still flown in the latest year (model.flown, made by scripts/build-data.mjs)
@@ -240,7 +240,7 @@ export function CheckFlightPage({ site }: { site: Site }) {
                   current one, so compare them loosely until the model is rerun.
                 </p>
               )}
-              <dl className="cards three-up">
+              <dl className="cards">
                 <div className="main"><dt>Chance of arriving late</dt><dd>{pct(chance, 0)}</dd></div>
                 <div><dt>Risk</dt><dd><span className={`risk-badge ${label.toLowerCase()}`}>{label}</span></dd></div>
                 <div><dt>Compared with the average flight ({pct(model.averageLate, 0)})</dt><dd>{diff >= 0 ? "+" : "−"}{Math.abs(diff)} {Math.abs(diff) === 1 ? "point" : "points"}</dd></div>
