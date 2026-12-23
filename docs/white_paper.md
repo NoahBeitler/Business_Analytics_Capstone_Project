@@ -72,7 +72,7 @@ Here is the sentence we would want a reader to remember if they remember nothing
 2. Notebooks for cleaning checks, exploratory analysis, delay causes, and modeling (`notebooks/02` through `06`), committed with their outputs so they can be read on GitHub without running anything.
 3. A dashboard website with two pages — Check a flight (the delay-risk model, with a safer hour, the other airlines on the route and the route's context) and Travel tips — live at the Vercel link above, with the code in `website/`.
 4. A single-page delay calculator (`docs/index.html`) that runs the same model in the browser.
-5. An automated test suite in `tests/` — 75 tests passing and 1 skipped at the time of the original paper (the skipped one needs an optional package; Section 13).
+5. An automated test suite in `tests/` — 72 tests (71 passing, 1 skipped; the skipped one needs an optional package, Section 13).
 
 ---
 
@@ -158,7 +158,7 @@ Two notes about this list. First, every version is **pinned** to the environment
 pytest
 ```
 
-You should see `75 passed, 1 skipped` (the count may grow as tests are added). This takes about a minute. The tests use small made-up tables, so they need no flight data at all — which makes them a perfect smoke test for the installation itself. If `pytest` is not found, your environment is not active. If tests fail on a fresh clone, that is a real problem worth reporting, not something to push through.
+You should see `71 passed, 1 skipped` — 72 tests in total (the count may grow as tests are added). This takes about a minute. The tests use small made-up tables, so they need no flight data at all — which makes them a perfect smoke test for the installation itself. If `pytest` is not found, your environment is not active. If tests fail on a fresh clone, that is a real problem worth reporting, not something to push through.
 
 ### 2.5 The folder map
 
@@ -298,11 +298,11 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 Finally, compare what you got against Section 10. A correct rebuild matches to within about ±0.002 AUC. A bigger gap means something is genuinely different — a changed weather file, a run on every flight instead of the sample, a different late rule — and Section 15 has a row for exactly that symptom.
 
-**About `scripts/run_pipeline.sh`.** It runs every step in one go, with the models on the same seeded 10% sample as the published results (fixed Dec 21; before that it ran them on every flight). The data steps still need 16 GB of memory, because `clean` and `validate` load all 20.9 million flights at once.
+**About `scripts/run_pipeline.sh`.** It runs the data and modeling steps above in one go, with the models on the same seeded 10% sample as the published results (fixed Dec 21; before that it ran them on every flight). It does not rebuild everything in the repository: the dashboard count tables in `reports/tables/dashboard/` are committed as they stand, and their builders (`python -m src.analysis.dashboard_tables` and `python -m src.data.dashboard_tables`, Appendix D) are run by hand, as are the notebooks and the website build. The data steps still need 16 GB of memory, because `clean` and `validate` load all 20.9 million flights at once.
 
 ### 3.3 What "done" looks like
 
-If everything worked, you now have: 36 raw zips; a combined Parquet with 20,928,579 rows; clean and model tables; a validation report with all checks passing; model outputs in `models/` matching Section 10; and a calculator page and website data reflecting the same coefficients. At that point you have rebuilt the project, and the rest of this paper is about understanding what you just ran.
+If everything worked, you now have: 36 raw zips; a combined Parquet with 20,928,579 rows; clean and model tables; a validation report with all checks passing; model outputs in `models/` matching Section 10; and a calculator page reflecting the same coefficients. The dashboard count tables are committed in `reports/tables/dashboard/` and are not rebuilt by the pipeline script (their builders are listed in Appendix D), so the website picks up the new model numbers at its next build without new count tables. At that point you have rebuilt the project, and the rest of this paper is about understanding what you just ran.
 
 ---
 
@@ -818,7 +818,7 @@ Two more analyses support the predictor choice. `explore.py` computes Cramér's 
 
 ### 8.8 With and without weather
 
-`weather_test.py` fits the seven schedule predictors with and without the six weather predictors, on exactly the same flights, so the comparison is clean. On 2024, AUC rose from 0.645 to 0.676, with a likelihood-ratio chi-square of 13,901 on 16 degrees of freedom. On the 2025 test, the schedule-only model scores 0.639 and the full model 0.675. The weather block is worth about 0.03 AUC — real, consistent across both years, and modest. Both halves of that sentence matter. It is not noise, and it is not magic.
+`weather_test.py` fits the seven schedule predictors with and without the six weather predictors, on exactly the same flights, so the comparison is clean. On 2024, AUC rose from 0.645 to 0.676, with a likelihood-ratio chi-square of 13,901 on 16 degrees of freedom. On the 2025 test, the schedule-only variant — the same final specification minus the six weather predictors, scored on the same 2025 test set as the full model — scores 0.639, against 0.675 for the full model. One provenance note so nobody hunts for 0.639 in the wrong file: the committed comparison table (`models/weather_test/comparison.csv`, and `reports/tables/table10_weather_comparison.csv` in the report) covers the 2024 comparison only (0.645 rising to 0.676); the 2025 schedule-only figure is reported in the text here and in the report, not in that table. The weather block is worth about 0.03 AUC — real, consistent across both years, and modest. Both halves of that sentence matter. It is not noise, and it is not magic.
 
 ---
 
@@ -962,7 +962,7 @@ Section 8.6 explains why the time-fold number is lower and much more variable, a
 | Log loss | 0.5209 | 0.5573 |
 | At cut-off 0.320: precision / recall / flagged | 0.434 / 0.371 / 21.0% | — |
 
-Schedule-only, for the booking-time use case: AUC 0.639 on 2025. With weather on 2024 the comparison was 0.645 rising to 0.676 (Section 8.8). Calibration by tenth is the table in Section 9.2, and the underlying file is `models/calibration.csv`.
+Schedule-only, for the booking-time use case: AUC 0.639 on the same 2025 test set (the committed weather-comparison table covers 2024 only; Section 8.8). With weather on 2024 the comparison was 0.645 rising to 0.676. Calibration by tenth is the table in Section 9.2, and the underlying file is `models/calibration.csv`.
 
 ### 10.5 What we found, in words
 
@@ -1064,7 +1064,7 @@ Notebooks are committed with their outputs, so they can be read on GitHub withou
 
 | Notebook | What it shows | Owner |
 |---|---|---|
-| `notebooks/02_cleaning.ipynb` | Cleaning rules with before-and-after counts and sanity checks. Executed Dec 16 (19 cells, all assertions pass). The same counts are in `docs/data_validation_report.md`. | Kobi |
+| `notebooks/02_cleaning.ipynb` | Cleaning rules with before-and-after counts and sanity checks. Executed Dec 16 (19 cells, all assertions pass). The same counts are in `docs/data_validation_report.md` (whose committed copy is the October 28, pre-weather version; see Section 4.4). | Kobi |
 | `notebooks/03_eda.ipynb` | Late rates by every candidate predictor, hour-by-weekday patterns, worst routes and airports, distance versus flight time, and the evidence table behind the predictor decisions in Section 6.3. Uses 2023–2024 only. | Noach, Ron |
 | `notebooks/04_delay_causes.ipynb` | Which delay causes airlines control, cause mix overall and by hour, airline, airport, and month, plus cancellations. Remember the caveat: cause minutes exist only for flights 15 or more minutes late, so shares describe those flights. | Ron |
 | `notebooks/06_modeling.ipynb` | The group modeling notebook: every model and test in Section 8, with charts. This is the notebook to open if you want to see the modeling happen rather than read about it. | Whole team |
@@ -1092,7 +1092,7 @@ pytest -k late_threshold     # tests whose name matches
 | `test_confusion.py` | 4 | Confusion-matrix counts and cut-offs |
 | `test_dashboard_tables.py` | 6 | Dashboard count tables |
 
-That is 72 tests in total: 71 passing and 1 skipped (checked Dec 22, after the Streamlit prototype and its 6 tests moved to `archive/`). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 72 tests (71 passing, 1 skipped), checked Dec 22 after the Streamlit prototype and its 6 tests moved to `archive/`; counts quoted from before that move were higher at the time. The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1240,16 +1240,28 @@ No. Holidays were tested in the EDA and were too weak or too entangled with mont
 They are kept in the clean data and reported on the dashboard, but the model predicts late arrival among flights that arrive, so cancelled and diverted flights are excluded from the model tables. That is a limitation, stated in Section 16: weather causes most cancellations, and a complete product would model cancellation risk too.
 
 **How do we know the code is correct?**
-Several independent checks. 71 automated tests pass, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
+Several independent checks. The suite is 72 tests (71 passing, 1 skipped), covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
 
 **What would improve this most with another month?**
 Hourly weather matched to the scheduled hour instead of daily totals. A separate cancellation model. Same-day features for a day-of-departure version — the inbound aircraft's status is the single most informative thing we are not allowed to use at booking time, and a two-mode product (booking mode, day-before mode) is the natural evolution. And refitting on every flight with pinned package versions, for cleanliness.
 
 ---
 
-## 18. Tools we used
+## 18. Tools we used: statement of generative AI use
 
-We used Claude Code as a tool during the project, mainly to help write and debug code, draft documentation, and check calculations, and we kept a log of that use in `docs/ai_usage_log.md` as the course policy requires. The decisions in this paper were ours: the definition of "late," which predictors to keep, how to judge the model, where to set the cut-off, and what to leave out. We tested the code, checked the numbers against the data, and rewrote or rejected plenty of what the tool suggested. The point of this paper is that any of us can explain and defend the work without it.
+The course allows generative AI if every use is cited, so here is the full picture; it matches the statement in the final report. We used two tools.
+
+**Claude Code (Anthropic, 2026)** was used throughout the project by Nadav, Noach, and Ron: to help write and debug the data pipeline, weather download, logistic regression engine, model comparisons, cross-validation, and late-rule search, with their tests (`src/`, `tests/`, `scripts/`); the EDA, delay-cause, and modeling notebooks; the dashboard website and the earlier Streamlit prototype; and drafts of the documentation, this white paper's first edition, and parts of the final report. That includes Ron's December 22 fix to the dashboard's blank-weather default (typical route-and-month weather instead of a fair day, with the Open-Meteo credit; commit `a672f21`).
+
+**Muse (Meta, 2026)** was used by Kobi: for the code lookup page (`docs/code_lookup.html`, December 14, updated December 22–23); the cleaning audit notebook, the Data and Data cleaning sections of the final report, the data Q&A answers, and his individual update (December 16); the business pitch deck (December 19, rebuilt simpler as 19 slides on December 22); the expanded edition of this white paper (December 21); the dashboard review and demo runbook (December 21); the teammates' individual update drafts (December 22); and the final documentation consistency fixes across this paper, the report, and the AI log (December 22–23).
+
+Each use is logged by date, team member, task, and the files it affected in `docs/ai_usage_log.md`. The decisions in this paper were ours: the business question and client, the definition of "late," which predictors to keep, how to judge the model, where to set the cut-off (a team vote), and what to leave out. We reviewed and ran all AI-written code, checked the numbers against the model outputs, and rewrote or rejected plenty of what the tools suggested. The point of this paper is that any of us can explain and defend the work without them.
+
+**References (APA 7)**
+
+Anthropic. (2026). *Claude Code* [Large language model coding assistant]. https://claude.com/claude-code
+
+Meta. (2026). *Muse* [Large language model assistant]. https://muse.ai
 
 ## Appendix A. Settings in `src/config.py`
 
@@ -1297,7 +1309,7 @@ Other constants worth knowing:
 | `reports/tables/model_results.xlsx`, `table1`–`table11` | `make_results_tables.py` | The report's tables |
 | `reports/tables/eda/`, `reports/tables/delay_causes/` | Notebooks 03 and 04 | EDA and delay-cause tables |
 | `reports/tables/dashboard/` | `src.analysis.dashboard_tables` | Website count tables |
-| `docs/data_validation_report.md` | `validate` | Data checks (see the staleness warning in Section 4.4) |
+| `docs/data_validation_report.md` | `validate` | Data checks. Note: the committed copy is dated October 28, 2026, before the weather predictors and the current late rule, so its late counts are superseded (Section 4.4); rerun `validate` to regenerate it |
 
 ## Appendix C. Glossary
 
@@ -1369,7 +1381,7 @@ Every line of code is in the repository on `main`. This appendix lists each file
 | `src/models/predict.py` | `predict_one` and `model_input`: scores one planned flight, validates inputs, reports pooled categories. | Imported (Section 11) | Noach |
 | `scripts/make_results_tables.py` | The report's results tables and workbook. | `python scripts/make_results_tables.py` | Noach |
 | `scripts/export_calculator_model.py` | Writes the model into `docs/index.html`. | `python scripts/export_calculator_model.py` | Ron |
-| `scripts/run_pipeline.sh` | Every step in order, models on the 10% sample (Section 3.2). | `bash scripts/run_pipeline.sh` | Noach |
+| `scripts/run_pipeline.sh` | The data and modeling steps in order, models on the 10% sample (Section 3.2); not the dashboard tables, notebooks, or website build. | `bash scripts/run_pipeline.sh` | Noach |
 
 ### D.4 Notebooks, website, tests
 

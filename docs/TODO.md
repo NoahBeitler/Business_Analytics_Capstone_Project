@@ -42,7 +42,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 ## Kobi: data and cleaning-rules lead
 
 - [x] Build `notebooks/02_cleaning.ipynb`: before-and-after row counts for every rule (from `docs/data_validation_report.md`), plus sanity checks (Dec 16: executed with outputs; cleaning removed 0 of 20,928,579 flights, assertions reconcile train + test to the 20,588,134 model sample)
-- [x] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks (Dec 16: fresh clone on Linux/Python 3.12, pytest 75 passed / 1 skipped, download+load reproduced 20,928,579 rows; **break found: `src.data.clean` and `src.data.validate` OOM-killed under 6 GB**; chunked rerun counts exact except train/test each 1 row below validation report — 2 negative-CRSElapsedTime flights now dropped; model run reproduced 2025 AUC 0.6754; full detail in `docs/kobi_test_report.md`)
+- [x] Test the full pipeline from a fresh clone on a laptop other than Noach's and report what breaks (Dec 16: fresh clone on Linux/Python 3.12, pytest 75 passed / 1 skipped at that time (historical count, Dec 16; current suite: 72 tests (71 passing, 1 skipped)), download+load reproduced 20,928,579 rows; **break found: `src.data.clean` and `src.data.validate` OOM-killed under 6 GB**; chunked rerun counts exact except train/test each 1 row below validation report — 2 negative-CRSElapsedTime flights now dropped; model run reproduced 2025 AUC 0.6754; full detail in `docs/kobi_test_report.md`)
 - [x] Design dashboard page 4 (delay and cancellation reasons) (approved as built on the website, Dec 14; https://business-analytics-capstone-project.vercel.app/reasons)
 - [x] Test the dashboard in a clean environment and report bugs (Dec 16: `npm ci` + build clean from fresh clone, built files match live site; browser click-through of all 5 pages — filters and risk calculator work, numbers reconcile; minor bugs: airports page reliability list says 'arrivals' with counts differing from departing map, right-edge text truncation at wide width; phone width not tested; detail in `docs/kobi_test_report.md`)
 - [x] Write the data and cleaning sections of the report and the data answers in the Q&A appendix (Dec 16: Data and Data cleaning sections in `reports/final_report.ipynb`; 15 answers in `reports/presentation/appendix/qa_data.md`)
@@ -55,7 +55,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Rebuild the results tables (`reports/tables/`) from the current `models/` outputs (`scripts/make_results_tables.py`)
 - [x] Build `dashboard/app.py` and the shared filters, KPI cards and charts (built as the website in `website/` instead: shared year/airline filters, cards and charts, Nadav, Nov 30)
 - [x] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30; page 4 approved by Kobi, Dec 14)
-- [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass, 71 after the Streamlit prototype moved to `archive/` (Dec 21, Nadav with Claude Code))
+- [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; 72 tests (71 passing, 1 skipped) after the Streamlit prototype moved to `archive/` (historically 77 tests before that move) (Dec 21, Nadav with Claude Code))
 - [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
 - [x] Give the live dashboard demo in the presentation (presentation day; runbook ready)
 - [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/noach/2026-12-22_update.md`, for Noach to review)
@@ -71,7 +71,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
 - [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
-- [x] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 19 slides of the pitch deck; leading it on presentation day)
+- [x] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 20 slides of the pitch deck (slide 20: use of generative AI); leading it on presentation day)
 - [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/ron/2026-12-22_update.md`, for Ron to review)
 
 ## Everyone

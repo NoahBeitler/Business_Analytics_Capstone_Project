@@ -1,8 +1,9 @@
 # Presentation & Live Demo Runbook — updated Dec 22
 
 For the 15–20 minute final presentation. Deck:
-`reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx` (19 slides;
-1–14 main, 15–19 professor Q&A appendix; speaker notes are on every slide). Dashboard:
+`reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx` (20 slides;
+1–14 main, 15–19 professor Q&A appendix, 20 use of generative AI;
+speaker notes are on every slide). Dashboard:
 https://business-analytics-capstone-project.vercel.app (two pages:
 Check a flight, Travel tips). The professor wants the actual dashboard
 shown running, not just slides about it — the demo below is built into
@@ -16,7 +17,7 @@ the timing, not added at the end.
 | Kobi (data) | Data sources, late definition, cleaning | 4–5 |
 | Nadav (modeling lead) | Model choice, testing, proof, limits | 8–10, 13 |
 | Noach (lead developer) | Live demo at the keyboard; reproducibility if asked | 11–12 (demo), white paper |
-| Everyone | Q&A: answer your own part first (appendix 15–19 is the backup) | 15–19 |
+| Everyone | Q&A: answer your own part first (appendix 15–20 is the backup; 20 is the AI-use statement) | 15–20 |
 
 Rule for Q&A: the person whose work it is answers first, in one or two
 sentences, then stops. Nadav adds only if the answer is incomplete.
@@ -33,7 +34,7 @@ Nobody bluffs a number — every number below is in the report.
 | 9–12 | Noach (demo) | Slides 11–12 as the frame, then the live demo below. Ron narrates the customer story, Noach clicks. |
 | 12–14 | Nadav | Slides 10, 13: 2025 holdout AUC 0.675 with weather vs. 0.639 schedule-only; riskiest tenth 50.6% late vs. safest 10.2%; honest limits (actual-weather training = near-departure number; ranks risk, does not predict fate; late arrivals only, not cancellations). |
 | 14–15 | Ron | Slide 14: agencies first, pilot in 3–5 agencies for one season, the ask. Close by naming the deliverables: live dashboard, white paper, final report, code — links already emailed to the professor. |
-| 15+ | All | Q&A with appendix slides 15–19 ready (why not BTS 15 min; is weather leakage; is 0.675 useful; why flag at 32% / F0.5; overfit / why split by year). |
+| 15+ | All | Q&A with appendix slides 15–20 ready (why not BTS 15 min; is weather leakage; is 0.675 useful; why flag at 32% / F0.5; overfit / why split by year; slide 20: use of generative AI). |
 
 ## Live demo script (Noach clicks, Ron narrates, ~4 minutes)
 
@@ -103,7 +104,8 @@ In order; do not debug in front of the room for more than ~20 seconds.
 - [ ] Decide the demo date (default two-weeks-out vs. July 3, 2026 to
       match slide 12) and write the expected percentages here after
       rehearsal: ______% (5:30 pm fair), ______% (7 am), ______% (weather).
-- [ ] Appendix Q&A 15–19: each question assigned an owner (Kobi: 15;
-      Ron: 16; Nadav: 17–19; Noach: reproducibility/code questions).
+- [ ] Appendix 15–20: each question assigned an owner (Kobi: 15;
+      Ron: 16; Nadav: 17–20, including the slide 20 AI-use statement;
+      Noach: reproducibility/code questions).
 - [ ] Professor email sent by Nadav before the presentation (draft in
       `docs/final_submission_requirements.md`).
