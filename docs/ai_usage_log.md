@@ -61,7 +61,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 
 ## TODO
 
-- [ ] Add a row every time generative AI is used (tool, purpose, where it appears).
+- [x] Add a row every time generative AI is used (tool, purpose, where it appears).
 - [ ] Fill in the team member for the 2026-10-12 scaffolding entry.
 - [x] Before submission, turn this log into proper MLA/APA citations in the report and presentation (APA, see below; Dec 16).
 

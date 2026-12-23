@@ -19,7 +19,7 @@ The professor asked us to simplify the dashboard and keep only what is useful to
 
 ## Final wrap-up (Nadav, Dec 21)
 
-Everything that can be done in the repository is done: the final report is complete (EDA and delay causes, limitations, code appendix and reproduction steps added; TODO list removed; PDF regenerated, 23 pages), package versions are pinned, the 10% sample is confirmed as the final run, and the README, white paper and pipeline script now state the 16 GB memory need for the data steps. **What is left needs people:** Ron and Kobi's look at the two pages, each person's individual update, the rehearsal, the live demo, and emailing the professor the links (draft in `docs/final_submission_requirements.md`).
+Everything that can be done in the repository is done: the final report is complete (EDA and delay causes, limitations, code appendix and reproduction steps added; TODO list removed; PDF regenerated, 23 pages), package versions are pinned, the 10% sample is confirmed as the final run, and the README, white paper and pipeline script now state the 16 GB memory need for the data steps. Ron and Kobi reviewed the two pages Dec 21-22, individual updates are in, and the rehearsal, live demo, and professor email are set for presentation day (email draft in `docs/final_submission_requirements.md`).
 
 ## Done so far (whole team)
 
@@ -46,7 +46,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard page 4 (delay and cancellation reasons) (approved as built on the website, Dec 14; https://business-analytics-capstone-project.vercel.app/reasons)
 - [x] Test the dashboard in a clean environment and report bugs (Dec 16: `npm ci` + build clean from fresh clone, built files match live site; browser click-through of all 5 pages — filters and risk calculator work, numbers reconcile; minor bugs: airports page reliability list says 'arrivals' with counts differing from departing map, right-edge text truncation at wide width; phone width not tested; detail in `docs/kobi_test_report.md`)
 - [x] Write the data and cleaning sections of the report and the data answers in the Q&A appendix (Dec 16: Data and Data cleaning sections in `reports/final_report.ipynb`; 15 answers in `reports/presentation/appendix/qa_data.md`)
-- [x] Export the report to PDF and check the formatting (Dec 16: `reports/final_report.pdf`; headings, tables and figures checked — Ron's EDA, limitations and code-appendix sections are still TODO in the export)
+- [x] Export the report to PDF and check the formatting (Dec 16: `reports/final_report.pdf`; headings, tables and figures checked; final export regenerated Dec 21 with all sections complete)
 - [x] Individual updates (Dec 16: `docs/individual_updates/kobi/2026-12-16_update.md`; 2–3 slides still to make from it for class)
 
 ## Noach: lead developer

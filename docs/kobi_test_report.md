@@ -1,5 +1,7 @@
 # Kobi's test report — fresh-clone pipeline and dashboard
 
+> Update Dec 22: package versions have since been pinned in `requirements.txt` (Dec 21) and the dashboard is now two pages; the findings below are the Dec 16 fresh-clone record.
+
 **Date:** December 16, 2026 · **Tester:** Kobi (data and cleaning-rules lead), run with Muse after Jacob approved executing the cloned code
 **Clone:** fresh clone of `NoahBeitler/Business_Analytics_Capstone_Project` at commit `ad57e78` ("Add APA citations and a generative AI statement to the report"), on a Linux machine that is not Noach's laptop.
 
