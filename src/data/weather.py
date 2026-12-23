@@ -45,7 +45,7 @@ def busiest(n):
 def fetch(code, lat, lon, start, end):
     params = {"latitude": lat, "longitude": lon, "start_date": start, "end_date": end,
               "daily": ",".join(DAILY), "timezone": "auto"}
-    for attempt in range(70):        # up to ~70 minutes: the free limit is per hour
+    for _ in range(70):        # up to ~70 minutes: the free limit is per hour
         try:
             r = requests.get(URL, params=params, timeout=120)
         except requests.RequestException as e:   # dropped connection: wait and try again

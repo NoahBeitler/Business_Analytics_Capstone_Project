@@ -168,7 +168,6 @@ After activation, your prompt should start with `(.venv)`. That little marker is
 | `scikit-learn>=1.3` | Machine-learning utilities. We use its one-hot encoder, target encoder, metrics (AUC, precision–recall curves), cross-validation splitters, and the gradient-boosted trees for comparison. Version 1.3 is the floor because `TargetEncoder` appeared then. The saved model file was written with 1.9.1; loading it with a different version prints a warning but, in our checks, gives the same predictions. |
 | `scipy` | Scientific functions, mainly `expit` (the sigmoid function) and the chi-square distribution for likelihood-ratio tests. |
 | `matplotlib` | Static charts in the notebooks and report figures. |
-| `plotly` | Interactive charts in some notebook figures. |
 | `statsmodels` | Only for one test, which checks our logistic regression against it. |
 | `joblib` | Saves and loads the fitted model (`models/delay_model.joblib`). |
 | `jupyter` | Runs the notebooks. |

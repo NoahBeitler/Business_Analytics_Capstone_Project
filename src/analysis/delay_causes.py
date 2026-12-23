@@ -14,12 +14,6 @@ Reporting of Causes of Flight Delays and Cancellations").
 
 # Owner: Ron (with Noach)
 
-import pandas as pd
-
-from src import config
-
-DEFINITIONS_FILE = config.DATA_REFERENCE / "delay_cause_definitions.csv"
-
 # Column -> short cause name, in the BTS order
 CAUSES = {
     "CarrierDelay": "carrier",
@@ -50,11 +44,6 @@ GROUPS = {
 }
 
 CANCEL_REASONS = ["Carrier", "Weather", "National Air System", "Security"]
-
-
-def load_definitions():
-    """The cause definitions table (one row per cause)."""
-    return pd.read_csv(DEFINITIONS_FILE)
 
 
 def late_flights(flights):

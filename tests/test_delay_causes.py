@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from src import config
 from src.analysis import delay_causes as dc
 
 N = np.nan
@@ -87,7 +88,7 @@ def test_cancellations(flights):
 
 
 def test_definitions_file_matches_the_code():
-    d = dc.load_definitions()
+    d = pd.read_csv(config.DATA_REFERENCE / "delay_cause_definitions.csv")
     assert d["column"].tolist() == dc.CAUSE_COLUMNS
     assert d["cause"].tolist() == dc.CAUSE_NAMES
     assert d["description"].notna().all()

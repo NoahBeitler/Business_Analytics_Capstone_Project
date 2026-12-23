@@ -31,7 +31,7 @@ Check a flight computes the model's chance in the browser from `models/final_mod
 
 | File | What it does |
 |---|---|
-| `src/data.ts` | Loads the data and adds up counts (same definitions as `summarise()` in `src/analysis/dashboard_tables.py`); the model's prediction |
+| `src/data.ts` | Loads the data and adds up counts (columns defined in `src/analysis/dashboard_tables.py`); the model's prediction |
 | `src/pages/CheckFlightPage.tsx`, `TipsPage.tsx` | The two pages |
 | `src/components/` | Risk-by-hour chart, line chart, ranking and stacked bars |
 | `vercel.json` | Lets page links work on Vercel (set the project's root directory to `website`) |

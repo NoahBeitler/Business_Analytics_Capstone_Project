@@ -12,7 +12,6 @@ numpy==2.5.4
 scikit-learn==1.9.1
 scipy==1.18.1
 statsmodels==0.15.0      # only for the test that checks our logistic regression
-plotly==7.1.0
 matplotlib==3.11.2
 joblib==1.6.0
 jupyter==1.1.1

@@ -1,4 +1,4 @@
-// Loading and adding up the counts. Same definitions as summarise() in src/analysis/dashboard_tables.py.
+// Loading and adding up the counts. The columns are defined in src/analysis/dashboard_tables.py.
 
 export type Counts = { scheduled: number; cancelled: number; completed: number; late: number };
 type RouteRow = [origin: number, dest: number, year: number, airline: number,

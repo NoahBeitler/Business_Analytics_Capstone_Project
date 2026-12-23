@@ -13,17 +13,12 @@ airline. The tables hold COUNTS, not rates, because rates can't be added up acro
     diverted    of those, diverted
     completed   flights that arrived (have an arrival delay)
     late        of the completed flights, late by the team's rule (config.TARGET, src/config.py)
--> late_rate = late / completed, cancelled_share = cancelled / scheduled (see summarise()).
-
-Delay-cause tables follow BTS's own rule: BTS fills cause minutes only for flights 15+ minutes
-late (ArrDel15), so they count those flights and add up their minutes per cause
-(see src/analysis/delay_causes.py).
+-> late rate = late / completed, cancelled share = cancelled / scheduled (computed in website/src/data.ts).
 
 route_minutes.csv is the one table without counts: the typical scheduled minutes per origin,
 destination and airline, which the Check a flight page fills in for the user.
 
-Airports: "Departing" rows group flights by Origin and the scheduled departure hour (DepHour);
-"Arriving" rows group them by Dest and the scheduled arrival hour (ArrHour).
+airport.csv: "Departing" rows group flights by Origin, "Arriving" rows by Dest.
 """
 
 # Owner: Ron (count tables, airports), Nadav (route minutes)
@@ -34,8 +29,6 @@ import pandas as pd
 import pyarrow.parquet as pq
 
 from src import config
-from src.analysis.delay_causes import CAUSES
-from src.analysis.metrics import MIN_FLIGHTS
 from src.features.build_features import add_target
 from src.utils import ensure_dir, get_logger
 
@@ -46,8 +39,8 @@ AIRPORTS_FILE = config.DATA_REFERENCE / "airports.csv"
 COUNTS = ["scheduled", "cancelled", "diverted", "completed", "late"]
 FILTERS = ["Year", "Reporting_Airline"]
 PLACE_COLUMNS = ["Origin", "OriginCityName", "OriginState", "Dest", "DestCityName", "DestState"]
-COLUMNS = (FILTERS + PLACE_COLUMNS + ["Month", "DayOfWeek", "DepHour", "ArrHour", "Cancelled", "Diverted",
-                                      "ArrDelay", "ArrDel15", "CRSElapsedTime"] + list(CAUSES))
+COLUMNS = (FILTERS + PLACE_COLUMNS + ["Month", "DayOfWeek", "DepHour", "Cancelled", "Diverted",
+                                      "ArrDelay", "CRSElapsedTime"])
 
 # table name -> the columns it is grouped by (after the filters)
 ROUTE_TABLES = {
@@ -56,7 +49,6 @@ ROUTE_TABLES = {
     "route_month": ["Origin", "Dest", "Month"],
     "hour_day": ["Origin", "DepHour", "DayOfWeek"],      # Origin allows filtering by airport
 }
-AIRPORT_TABLES = {"airport": [], "airport_hour": ["Hour"], "airport_month": ["Month"]}
 ROUTE_KEYS = ["Origin", "Dest", "Reporting_Airline"]
 
 
@@ -78,63 +70,23 @@ def counts(f, by):
 
 def by_airport(f):
     """The same flights twice: once by departing airport, once by arriving airport."""
-    dep = f.assign(Direction="Departing", Airport=f["Origin"], Hour=f["DepHour"])
-    arr = f.assign(Direction="Arriving", Airport=f["Dest"], Hour=f["ArrHour"])
+    dep = f.assign(Direction="Departing", Airport=f["Origin"])
+    arr = f.assign(Direction="Arriving", Airport=f["Dest"])
     return pd.concat([dep, arr], ignore_index=True)
 
 
-def cause_counts(f, by):
-    """BTS rule: flights 15+ minutes late, and their delay minutes per cause, per group."""
-    late15 = f[f[config.BTS_LATE] == 1].rename(columns=CAUSES)
-    out = late15.groupby(FILTERS + by, observed=True).agg(
-        late_15min_flights=(config.BTS_LATE, "size"), **{c: (c, "sum") for c in CAUSES.values()})
-    return out.reset_index()
-
-
 def tables_for(flights):
-    """Every dashboard table for one block of flights (e.g. one month)."""
+    """Every count table for one block of flights (e.g. one month)."""
     f = add_flags(flights)
-    a = by_airport(f)
     out = {name: counts(f, by) for name, by in ROUTE_TABLES.items()}
-    out.update({name: counts(a, ["Direction", "Airport"] + by) for name, by in AIRPORT_TABLES.items()})
-    out["airport_causes"] = cause_counts(a, ["Direction", "Airport"])
-    out["hour_causes"] = cause_counts(f, ["Origin", "DepHour"])
+    out["airport"] = counts(by_airport(f), ["Direction", "Airport"])
     return out
 
 
 def combine(parts):
     """Add up the same table from several blocks (months) into one."""
-    first = parts[0]
-    keys = [c for c in first.columns if c not in COUNTS + ["late_15min_flights"] + list(CAUSES.values())]
+    keys = [c for c in parts[0].columns if c not in COUNTS]
     return pd.concat(parts, ignore_index=True).groupby(keys, observed=True).sum().reset_index()
-
-
-def summarise(table, by, min_flights=0):
-    """Rates for the dashboard: add up the rows per group, then late_rate and cancelled_share.
-
-    Filter `table` first (years, airline), then e.g. summarise(route, ["Origin", "Dest"]).
-    vs_average = group's late rate minus the late rate of every row in `table` (percentage points).
-    Groups with fewer than min_flights completed flights are dropped (use MIN_FLIGHTS for rankings).
-    """
-    by = [by] if isinstance(by, str) else list(by)
-    g = table.groupby(by, observed=True)[COUNTS].sum().reset_index()
-    g = g[g["completed"] >= min_flights].copy()
-    average = table["late"].sum() / table["completed"].sum()
-    g["late_rate"] = g["late"] / g["completed"]
-    g["cancelled_share"] = g["cancelled"] / g["scheduled"]
-    g["vs_average"] = 100 * (g["late_rate"] - average)
-    g["few_flights"] = g["completed"] < MIN_FLIGHTS     # the "few flights, less reliable" note
-    return g.sort_values("late_rate", ascending=False).reset_index(drop=True)
-
-
-def cause_share(table, by):
-    """Share of the 15+ minute delay minutes from each cause, per group (rows add up to 1)."""
-    by = [by] if isinstance(by, str) else list(by)
-    causes = list(CAUSES.values())
-    g = table.groupby(by, observed=True)[["late_15min_flights"] + causes].sum()
-    total = g[causes].sum(axis=1)
-    g[causes] = g[causes].div(total, axis=0)
-    return g.reset_index()
 
 
 def hour_minutes(flights):

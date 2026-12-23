@@ -2,9 +2,12 @@
 
 # Owner: Ron
 
+import re
+
 import pandas as pd
 import pytest
 
+from src import config
 from src.analysis import dashboard_tables as dt
 
 
@@ -12,23 +15,19 @@ from src.analysis import dashboard_tables as dt
 def flights():
     """Five made-up flights, all 2-hour (120-minute) trips, so late = 12+ minutes late (10% of 120).
 
-    1. JFK-LAX 8am   arrived 20 min late   -> late (and 15+, so BTS cause minutes)
+    1. JFK-LAX 8am   arrived 20 min late   -> late
     2. JFK-LAX 8am   arrived 5 min late    -> not late
-    3. JFK-LAX 18h   arrived 12 min late   -> late (exactly 10%), but under BTS's 15 minutes
+    3. JFK-LAX 18h   arrived 12 min late   -> late (exactly 10%)
     4. JFK-LAX 18h   cancelled             -> no arrival
-    5. LAX-JFK 8am   arrived 30 min late   -> late (and 15+)
+    5. LAX-JFK 8am   arrived 30 min late   -> late
     """
     return pd.DataFrame({
         "Year": [2024] * 5, "Reporting_Airline": ["AA"] * 5,
         "Origin": ["JFK", "JFK", "JFK", "JFK", "LAX"], "Dest": ["LAX", "LAX", "LAX", "LAX", "JFK"],
         "Month": [7, 7, 7, 8, 8], "DayOfWeek": [1, 1, 1, 2, 2],
-        "DepHour": [8, 8, 18, 18, 8], "ArrHour": [11, 11, 21, 21, 16],
+        "DepHour": [8, 8, 18, 18, 8],
         "Cancelled": [0, 0, 0, 1, 0], "Diverted": [0, 0, 0, 0, 0],
-        "ArrDelay": [20, 5, 12, None, 30], "ArrDel15": [1, 0, 0, None, 1],
-        "CRSElapsedTime": [120] * 5,
-        "CarrierDelay": [20, None, None, None, 10], "WeatherDelay": [0, None, None, None, 0],
-        "NASDelay": [0, None, None, None, 0], "SecurityDelay": [0, None, None, None, 0],
-        "LateAircraftDelay": [0, None, None, None, 20],
+        "ArrDelay": [20, 5, 12, None, 30], "CRSElapsedTime": [120] * 5,
     })
 
 
@@ -39,33 +38,27 @@ def test_route_counts(flights):
     assert route.loc[("LAX", "JFK"), dt.COUNTS].tolist() == [1, 0, 0, 1, 1]
 
 
-def test_summarise(flights):
-    route = dt.tables_for(flights)["route"]
-    s = dt.summarise(route, ["Origin", "Dest"]).set_index(["Origin", "Dest"])
-    assert s.loc[("JFK", "LAX"), "late_rate"] == pytest.approx(2 / 3)
-    assert s.loc[("JFK", "LAX"), "cancelled_share"] == pytest.approx(1 / 4)
-    # average over all 4 arrived flights: 3 late of 4 = 0.75 -> JFK-LAX is 2/3 - 3/4 = -8.33 points
-    assert s.loc[("JFK", "LAX"), "vs_average"] == pytest.approx(100 * (2 / 3 - 0.75))
-    assert s.index[0] == ("LAX", "JFK")       # worst first
-    assert dt.summarise(route, ["Origin", "Dest"], min_flights=2).shape[0] == 1
-
-
 def test_airports_both_directions(flights):
-    a = dt.tables_for(flights)["airport_hour"].set_index(["Direction", "Airport", "Hour"])
-    # departing JFK at 8am: flights 1 and 2; arriving JFK at 16h: flight 5
-    assert a.loc[("Departing", "JFK", 8), "completed"] == 2
-    assert a.loc[("Arriving", "JFK", 16), "late"] == 1
+    a = dt.tables_for(flights)["airport"].set_index(["Direction", "Airport"])
+    # departing JFK: flights 1-4, of which 3 arrived; arriving JFK: flight 5
+    assert a.loc[("Departing", "JFK"), "completed"] == 3
+    assert a.loc[("Arriving", "JFK"), "late"] == 1
 
 
-def test_causes_use_bts_15_minutes(flights):
-    c = dt.tables_for(flights)["hour_causes"].set_index(["Origin", "DepHour"])
-    # flight 3 is late by the team's rule but not 15+, so it has no cause minutes
-    assert (("JFK", 18) in c.index) is False
-    assert c.loc[("JFK", 8), "late_15min_flights"] == 1
-    share = dt.cause_share(dt.tables_for(flights)["airport_causes"], "Direction").set_index("Direction")
-    # 50 minutes in all: carrier 20 + 10, late aircraft 20
-    assert share.loc["Departing", "carrier"] == pytest.approx(30 / 50)
-    assert share.loc["Departing", "late_aircraft"] == pytest.approx(20 / 50)
+def test_every_table_is_used_by_the_website(flights):
+    built = set(dt.tables_for(flights)) | {"route_minutes"}
+    script = (config.PROJECT_ROOT / "website" / "scripts" / "build-data.mjs").read_text(encoding="utf-8")
+    assert {name for name in built if not re.search(rf"\b{name}\b", script)} == set()
+    assert {p.stem for p in dt.OUT.glob("*.csv")} == built
+
+
+def test_route_minutes_weighted_by_flights():
+    # 8am: 3 flights of 100 minutes; 6pm: 1 flight of 140 -> (3 * 100 + 140) / 4 = 110
+    flights = pd.DataFrame({"Origin": ["JFK"] * 5, "Dest": ["LAX"] * 5, "Reporting_Airline": ["AA"] * 5,
+                            "DepHour": [8, 8, 8, 18, 20], "ArrDelay": [0, 5, 20, 0, 0],
+                            "CRSElapsedTime": [100, 100, 100, 140, -30]})   # -30: impossible, dropped
+    table = dt.route_minutes(dt.hour_minutes(flights))
+    assert table["minutes"].tolist() == [110]
 
 
 def test_combine_adds_months(flights):
