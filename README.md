@@ -1,5 +1,7 @@
 # Business Analytics Capstone Project
 
+**Team (Business Analytics capstone project):** Nadav Yehuda Ohayon, Kobi/Jacob Luzhanskiy, Noach Beitler, and Ron Meir Edery.
+
 **Question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late, and warn them about risky ones?
 
 **Client:** A U.S. travel agency that books flights for its customers.
@@ -8,7 +10,7 @@
 
 **Live dashboard:** https://business-analytics-capstone-project.vercel.app
 
-**Deliverables:** a dashboard website (check one flight's risk of arriving late, with a safer hour and the other airlines on the route; travel tips by time of day, airline and month) and a logistic regression that estimates the probability a flight arrives late.
+**Deliverables:** a dashboard website (check one flight's risk of arriving late, with a safer hour and the other airlines on the route; travel tips by time of day, airline and month) and a logistic regression that estimates the probability a flight arrives late; the [final report](reports/final_report.pdf) and the [presentation deck](reports/presentation/Flight_Delay_Guide_Business_Pitch.pdf).
 
 **Plan and methods:** [PROJECT_PLAN.md](PROJECT_PLAN.md) and [docs/03_methodology.md](docs/03_methodology.md). To rebuild, check or fix the code: the technical white paper, [docs/white_paper.md](docs/white_paper.md) (PDF copy: [docs/white_paper.pdf](docs/white_paper.pdf)). Who does what: [docs/TODO.md](docs/TODO.md).
 
@@ -72,15 +74,15 @@ pytest
 | 7b | `src.models.cross_validation` | 5-fold cross-validation of models 1–14 on 2023–2024: `models/cross_validation/` |
 | 8 | `src.models.run --sample 0.1` | Every model and test on the 10% sample (the published run), written to `models/`; without `--sample` it uses every flight and needs much more memory |
 | 9 | `src.models.weather_test`, `src.models.confusion` | With vs without weather (`models/weather_test/`); confusion matrix at each cut-off, chosen on 2024 and tested on 2025 (`models/confusion_matrix/`) |
-| 10 | `python scripts/make_results_tables.py`, `python scripts/export_calculator_model.py` | Results tables (`reports/tables/`) and the model inside the calculator page `docs/index.html` |
+| 10 | `python scripts/make_results_tables.py` | Results tables (`reports/tables/`). (`docs/index.html` is now only a redirect to the live dashboard, so the old calculator-model export step is retired and is not part of the pipeline.) |
 | | `pytest` | Unit tests |
 
-Or run every step with `bash scripts/run_pipeline.sh` (Git Bash); it uses the same 10% sample as the published results. The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
+Or run the main data and modeling steps with `bash scripts/run_pipeline.sh` (Git Bash); it uses the same 10% sample as the published results. It does not run everything in this repo: `pytest`, the notebooks, and the dashboard website build are separate (see the commands above and `website/README.md`). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.
 
 Notebooks: open them from the repo root and use *Restart & Run All*, then commit them with their outputs so the results show on GitHub.
 
-Data checks: [docs/data_validation_report.md](docs/data_validation_report.md). Variable definitions: [docs/02_data_dictionary.md](docs/02_data_dictionary.md). Group workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
+Data checks: [docs/data_validation_report.md](docs/data_validation_report.md) (historical copy generated Oct 28, 2026, before the weather predictors; superseded by the final report and white paper numbers — see the banner in that file). Variable definitions: [docs/02_data_dictionary.md](docs/02_data_dictionary.md). Group workflow: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Team
 
-Nadav Yehuda Ohayon (project lead), Kobi Luzhanskiy (data and cleaning rules), Noach Beitler (lead developer), Ron Meir Edery (analysis and visualization).
+Nadav Yehuda Ohayon (project lead), Kobi/Jacob Luzhanskiy (data and cleaning rules), Noach Beitler (lead developer), Ron Meir Edery (analysis and visualization).
