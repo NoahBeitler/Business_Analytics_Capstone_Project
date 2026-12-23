@@ -1,6 +1,6 @@
 # Project Plan: Airline Schedule Reliability and Flight Delay Prediction
 
-**Owner:** Nadav (project lead) · **Last updated:** 2026-11-12
+**Owner:** Nadav (project lead) · **Last updated:** 2026-12-22
 
 This is the single summary of what we are building, with what data, and how. Who does each task is in [docs/TODO.md](docs/TODO.md); dates are in [docs/project_timeline.md](docs/project_timeline.md); the Git workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -115,14 +115,14 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 1 | Data dictionary (January 2025), extended to all 36 months | `docs/02_data_dictionary.md` | ✅ Done |
 | 2 | Data acquisition: all 36 months into `data/raw/`, with a download log | `src/data/download_bts.py` | ✅ Done |
 | 3 | Load and combine: same columns and types for every month | `src/data/load.py` | ✅ Done |
-| 4 | Cleaning: cancelled/diverted flights, duplicates, status labels | `src/data/clean.py` | ✅ Done (`notebooks/02_cleaning.ipynb` walkthrough still to do) |
+| 4 | Cleaning: cancelled/diverted flights, duplicates, status labels | `src/data/clean.py` | ✅ Done (walkthrough in `notebooks/02_cleaning.ipynb`, executed Dec 16) |
 | 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
-| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.639 on 2025) |
+| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.675 on 2025 with weather, 0.639 without weather) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
 | 9 | Dashboard website: Check a flight and Travel tips | `website/` | Done (simplified from five pages to two, Dec 21) |
-| 10 | Report and presentation | `reports/` | To do |
+| 10 | Report and presentation | `reports/` | ✅ Done (final report complete; 19-slide deck in `reports/presentation/`) |
 
 Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.
 
