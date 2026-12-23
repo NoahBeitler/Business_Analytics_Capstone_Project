@@ -45,7 +45,5 @@ echo "    With vs without weather, confusion matrix and cut-offs, results tables
 python -m src.models.weather_test --sample 0.1
 python -m src.models.confusion --sample 0.1
 python scripts/make_results_tables.py
-echo "    Skipping calculator export: docs/index.html is now a redirect to the live dashboard,"
-echo "    so there is no embedded-model calculator page to update."
 
 echo "Done. Dashboard: cd website && npm ci && npm run build && npm run preview"

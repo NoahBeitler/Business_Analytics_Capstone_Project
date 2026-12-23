@@ -80,7 +80,7 @@ for (const [key, column, file] of [["hours", "DepHour", "route_hour"], ["months"
       airlineIndex.get(r.Reporting_Airline), ...counts(r)]);
   }
 }
-// typical scheduled minutes per destination and airline (page 5), from src/data/dashboard_tables.py
+// typical scheduled minutes per destination and airline (Check a flight), from src/analysis/dashboard_tables.py
 for (const r of csv(`${tables}/route_minutes.csv`)) {
   const origin = (byOrigin[r.Origin] ??= { hours: {}, months: {} });
   ((origin.minutes ??= {})[r.Dest] ??= {})[r.Reporting_Airline] = Number(r.minutes);
@@ -123,7 +123,7 @@ for (const r of csv("models/final_model_coefficients.csv")) {
   if (r.level === "(all infrequent)") t.infrequent = Number(r.coef);
   else t.levels[r.level] = Number(r.coef);
 }
-// Still flown (as still_flown in the archived prototype, archive/streamlit_dashboard/components/risk.py): the airline scheduled 20+ flights in at least
+// Still flown: the airline scheduled 20+ flights in at least
 // one departure hour of the latest year. origin -> dest -> airlines
 const MIN_LATEST_YEAR = 20;
 const flown = {};

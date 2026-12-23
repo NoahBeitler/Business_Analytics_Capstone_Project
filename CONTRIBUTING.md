@@ -58,4 +58,4 @@ If `git pull` reports a conflict:
 - Individual updates (2–3 slides, about every two weeks): `docs/individual_updates/<your_name>/`
 - Written report with code appendix: `reports/final_report.ipynb`
 - Final presentation and technical Q&A appendix: `reports/presentation/`
-- Timeline: `docs/project_timeline.md`
+- Timeline: `PROJECT_PLAN.md`, section 5

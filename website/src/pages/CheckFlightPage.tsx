@@ -1,6 +1,6 @@
 // Home page: a planned flight's chance of arriving late, from the team's final model, with what an agent needs
 // to advise the customer: a safer hour, the other airlines on the route, and the route's bad months, cancellations
-// and airports. Same model rules as the Streamlit prototype (archive/streamlit_dashboard/components/risk.py).
+// and airports.
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";

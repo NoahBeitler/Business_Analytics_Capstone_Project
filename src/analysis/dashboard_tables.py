@@ -1,13 +1,13 @@
-"""Small count tables for dashboard pages 1-3 (routes, airports, time of day).
+"""Small tables for the dashboard website (website/), so it never loads the 20.9 million flights.
 
     python -m src.analysis.dashboard_tables      # all flights 2023-2025 -> reports/tables/dashboard/
-    python -m src.analysis.dashboard_tables --airports   # also rebuild data/reference/airports.csv
+    python -m src.analysis.dashboard_tables --airports OURAIRPORTS_CSV   # also rebuild data/reference/airports.csv
 
-Design: docs/dashboard_design_pages_1_3.md. The dashboard never reads the 20-million-row flight
-file; it reads these tables and adds up the rows that match its filters, then calls summarise().
+Design notes: docs/dashboard_reviews.md. The website reads these tables (website/scripts/build-data.mjs)
+and adds up the rows it needs.
 
-Every table keeps Year and Reporting_Airline, so the sidebar filters (years, airline) work on
-every chart. The tables hold COUNTS, not rates, because rates can't be added up across filters:
+Every count table keeps Year and Reporting_Airline, so results can be added up for any years and
+airline. The tables hold COUNTS, not rates, because rates can't be added up across filters:
     scheduled   flights in the schedule
     cancelled   of those, cancelled
     diverted    of those, diverted
@@ -19,11 +19,14 @@ Delay-cause tables follow BTS's own rule: BTS fills cause minutes only for fligh
 late (ArrDel15), so they count those flights and add up their minutes per cause
 (see src/analysis/delay_causes.py).
 
+route_minutes.csv is the one table without counts: the typical scheduled minutes per origin,
+destination and airline, which the Check a flight page fills in for the user.
+
 Airports: "Departing" rows group flights by Origin and the scheduled departure hour (DepHour);
 "Arriving" rows group them by Dest and the scheduled arrival hour (ArrHour).
 """
 
-# Owner: Ron
+# Owner: Ron (count tables, airports), Nadav (route minutes)
 
 import argparse
 
@@ -54,7 +57,7 @@ ROUTE_TABLES = {
     "hour_day": ["Origin", "DepHour", "DayOfWeek"],      # page 3; Origin lets the page filter by airport
 }
 AIRPORT_TABLES = {"airport": [], "airport_hour": ["Hour"], "airport_month": ["Month"]}
-CAUSE_TABLES = {"airport_causes": "airport", "hour_causes": "hour"}
+ROUTE_KEYS = ["Origin", "Dest", "Reporting_Airline"]
 
 
 def add_flags(flights):
@@ -134,6 +137,23 @@ def cause_share(table, by):
     return g.reset_index()
 
 
+def hour_minutes(flights):
+    """Arrived flights and median scheduled minutes per route, airline and departure hour."""
+    f = flights.assign(arrived=flights["ArrDelay"].notna())
+    table = f.groupby(ROUTE_KEYS + ["DepHour"], observed=True).agg(
+        flights=("arrived", "sum"), minutes=("CRSElapsedTime", "median")).reset_index()
+    table = table[table["minutes"] > 0]     # drops missing and impossible (negative) scheduled times
+    return table.astype({"flights": "int32", "minutes": "int16"})
+
+
+def route_minutes(by_hour):
+    """Typical scheduled minutes per route and airline: the hours' medians, weighted by flights."""
+    weights = by_hour["flights"].clip(lower=1)
+    table = (by_hour.assign(weighted=by_hour["minutes"] * weights, weights=weights)
+             .groupby(ROUTE_KEYS, observed=True)[["weighted", "weights"]].sum())
+    return (table["weighted"] / table["weights"]).round().astype(int).rename("minutes").reset_index()
+
+
 def airports(flights, source):
     """One row per airport in the data: code, name, city, state, latitude, longitude.
 
@@ -162,7 +182,7 @@ def airports(flights, source):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Count tables for dashboard pages 1-3")
+    parser = argparse.ArgumentParser(description="Small tables for the dashboard website")
     parser.add_argument("--airports", metavar="OURAIRPORTS_CSV",
                         help="also rebuild data/reference/airports.csv from this OurAirports airports.csv")
     args = parser.parse_args()
@@ -181,6 +201,12 @@ def main():
         table = combine(table)
         table.to_csv(OUT / f"{name}.csv", index=False)
         log.info("%s.csv: %d rows", name, len(table))
+
+    # medians can't be added up block by block, so this reads the few columns it needs for all flights
+    flights = pd.read_parquet(config.CLEAN_FILE, columns=ROUTE_KEYS + ["DepHour", "CRSElapsedTime", "ArrDelay"])
+    table = route_minutes(hour_minutes(flights))
+    table.to_csv(OUT / "route_minutes.csv", index=False)
+    log.info("route_minutes.csv: %d rows", len(table))
 
     if args.airports:
         source = pd.read_csv(args.airports, keep_default_na=False, na_values=[""],

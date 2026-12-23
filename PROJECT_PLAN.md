@@ -2,7 +2,7 @@
 
 **Owner:** Nadav (project lead) · **Last updated:** 2026-12-22
 
-This is the single summary of what we are building, with what data, and how. Who does each task is in [docs/TODO.md](docs/TODO.md); dates are in [docs/project_timeline.md](docs/project_timeline.md); the Git workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
+This is the single summary of what we are building, with what data, and how. Who does each task is in [docs/TODO.md](docs/TODO.md); dates are in [section 5](#5-steps); the Git workflow is in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
@@ -124,10 +124,24 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 9 | Dashboard website: Check a flight and Travel tips | `website/` | Done (simplified from five pages to two, Dec 21) |
 | 10 | Report and presentation | `reports/` | ✅ Done (final report complete; 19-slide deck in `reports/presentation/`) |
 
-Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in `archive/`.
+Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in the Git history (last in commit `b3c9133`).
+
+**Timeline (fall 2026, IDS 3000-241)**
+
+| Dates | Course phase | Our work | Status |
+|-------|--------------|----------|--------|
+| 10/12 – 10/19 | Problem definition & solution approaches | Question, client, scope, definition of a late arrival | ✅ Done |
+| 10/21 – 10/26 | Collecting data | Download BTS On-Time data, January 2023 – December 2025 (`src/data/download_bts.py`) | ✅ Done |
+| 10/28 – 11/02 | Cleaning & preparation | Combine, clean, validate, model tables (`src/data/`, `src/features/`) | ✅ Done |
+| 11/04 – 11/16 | Analytics / prediction | EDA, delay causes, models 1–8, extra predictors, tree comparison, final 2025 test | ✅ Done |
+| 11/18 – 11/30 | App / software | Dashboard website (`website/`) using the saved model | ✅ Done |
+| 12/02 – 12/07 | Dashboards | Finalize dashboard pages and visuals | ✅ Done (simplified to two pages Dec 21) |
+| 12/09 – 12/23 | Report & presentation | `reports/final_report.ipynb`, 15–20 min deck + technical Q&A appendix | ✅ Done |
+| Week of 12/22 | Projects due | In-class final presentation | Scheduled |
+
+Individual updates (2–3 slides each) are due roughly every two weeks in class.
 
 ## 6. Project Structure
-
 
 
 ```
@@ -142,15 +156,14 @@ Business_Analytics_Capstone_Project/
 │   ├── processed/         clean, model-ready data
 │   └── reference/         airports, delay cause lookups, daily weather
 ├── docs/                  proposal, data dictionary, methodology, findings,
-│                          timeline, TODO, AI usage log, individual updates
+│                          white paper, TODO, AI usage log, individual updates
 ├── notebooks/             02 cleaning, 03 EDA, 04 delay causes, 06 modeling
 ├── src/                   reusable code: data/, features/, analysis/, models/
 ├── models/                saved model and metrics
 ├── website/               dashboard website (React)
 ├── reports/               final report, figures, presentation
 ├── tests/                 pytest tests
-├── scripts/               run_pipeline.sh
-└── archive/               earlier results and files, kept as a record
+└── scripts/               run_pipeline.sh, make_results_tables.py
 ```
 
 ## 7. Risks

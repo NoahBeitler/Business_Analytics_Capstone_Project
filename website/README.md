@@ -3,8 +3,7 @@
 **Owner:** Nadav · Built with React, TypeScript and Vite. Two pages:
 
 - **Check a flight** (`/`, `src/pages/CheckFlightPage.tsx`): the model's chance a planned flight arrives late, a safer hour,
-  the other airlines on the route, and the route's worst months, cancellations and airport warnings. It follows the
-  Streamlit prototype, now in `archive/streamlit_dashboard/pages/5_delay_risk_predictor.py`.
+  the other airlines on the route, and the route's worst months, cancellations and airport warnings.
 - **Travel tips** (`/tips`, `src/pages/TipsPage.tsx`): late share by departure hour and by airline, and cancellations by month
   (`reports/tables/delay_causes/cancellations_by_month.csv`, 2023–2024).
 
@@ -28,7 +27,7 @@ run the site again and it picks them up.
 Check a flight computes the model's chance in the browser from `models/final_model_coefficients.csv` (exported to
 `public/data/model.json`); it matches `src.models.predict.predict_one` exactly. After rerunning the model
 (`python -m src.models.run`), run the site again. Typical flight times come from
-`reports/tables/dashboard/route_minutes.csv` (`python -m src.data.dashboard_tables --minutes`).
+`reports/tables/dashboard/route_minutes.csv` (`python -m src.analysis.dashboard_tables`).
 
 | File | What it does |
 |---|---|

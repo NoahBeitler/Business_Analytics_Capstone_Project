@@ -24,15 +24,14 @@ A flight is **late** (`LateArrival` = 1) if it arrives 15+ minutes late, or 10%+
 |---|---|
 | `src/data/` | Download, combine, clean, and validate the BTS files; `weather.py` downloads the daily weather at each airport |
 | `src/features/` | Outcome (`LateArrival`), generated predictors, model tables, time-based split |
-| `src/analysis/` | Late-rate summaries (`metrics.py`) and delay causes (`delay_causes.py`) |
+| `src/analysis/` | Late-rate summaries (`metrics.py`), delay causes (`delay_causes.py`) and the website's tables (`dashboard_tables.py`) |
 | `src/models/` | `logit.py` (the logistic regression), `late_rule_search.py` (which late rule), `explore.py` (predictor associations), `subset_search.py` (a model for every subset of the predictors), `cross_validation.py` (5-fold cross-validation), `run.py` (every model and test), `weather_test.py` (with vs without weather), `confusion.py` (confusion matrix and cut-offs), `predict.py` (score one flight) |
 | `notebooks/` | `02_cleaning`, `03_eda`, `04_delay_causes`, `06_modeling` (group notebook) |
 | `models/` | Model outputs: coefficient tables, metrics, calibration, saved model |
 | `reports/` | Figures and tables from the notebooks, final report, presentation |
 | `website/` | Dashboard website (see `website/README.md`) |
-| `docs/` | Proposal, data dictionary, methodology, findings, timeline, AI usage log, individual updates |
+| `docs/` | White paper, proposal, data dictionary, methodology, findings, [how the cut-off was chosen](docs/cutoff_explanation.md), [dashboard design and reviews](docs/dashboard_reviews.md), AI usage log, individual updates |
 | `tests/` | Automated tests (`pytest`), on small made-up tables; no real data needed |
-| `archive/` | Earlier results and files kept as a record (see `archive/README.md`) |
 
 ## Setup and reproducing the results
 
@@ -74,7 +73,7 @@ pytest
 | 7b | `src.models.cross_validation` | 5-fold cross-validation of models 1–14 on 2023–2024: `models/cross_validation/` |
 | 8 | `src.models.run --sample 0.1` | Every model and test on the 10% sample (the published run), written to `models/`; without `--sample` it uses every flight and needs much more memory |
 | 9 | `src.models.weather_test`, `src.models.confusion` | With vs without weather (`models/weather_test/`); confusion matrix at each cut-off, chosen on 2024 and tested on 2025 (`models/confusion_matrix/`) |
-| 10 | `python scripts/make_results_tables.py` | Results tables (`reports/tables/`). (`docs/index.html` is now only a redirect to the live dashboard, so the old calculator-model export step is retired and is not part of the pipeline.) |
+| 10 | `python scripts/make_results_tables.py` | Results tables (`reports/tables/`). |
 | | `pytest` | Unit tests |
 
 Or run the main data and modeling steps with `bash scripts/run_pipeline.sh` (Git Bash); it uses the same 10% sample as the published results. It does not run everything in this repo: `pytest`, the notebooks, and the dashboard website build are separate (see the commands above and `website/README.md`). The raw zips are never modified; every step writes new files. The BTS server is slow, so the first download takes roughly 30–60 minutes.

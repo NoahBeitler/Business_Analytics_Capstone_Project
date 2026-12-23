@@ -60,8 +60,11 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-22 | Ron | Claude Code | Reviewed both dashboard pages and fixed the blank-weather default: typical weather for the route and month instead of a fair day (average predicted risk 17% to 23%, close to the 24% actually late), added the Open-Meteo footer credit, and updated the docs; commit `a672f21` | `website/`, `docs/white_paper.md` |
 | 2026-12-22 | Kobi | Muse (Meta AI) | Deck text fixes Ron requested (schedule + typical weather, 72 tests), white paper PDF re-export from the updated markdown, Ron/Noach/Nadav individual update drafts from the repo record, TODO updates | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/white_paper.pdf`, `docs/individual_updates/ron/2026-12-22_update.md`, `docs/individual_updates/noach/2026-12-22_update.md`, `docs/individual_updates/nadav/2026-12-22_update.md`, `docs/TODO.md` |
 | 2026-12-22 | Kobi | Muse (Meta AI) | Rebuilt the presentation simpler and clearer: 19 slides, one idea per slide, plain-English titles, big numbers, speaker notes with presenter assignments; same verified numbers as the repo | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf` |
-
 | 2026-12-22–23 | Kobi | Muse (Meta AI) | Final documentation consistency fixes (AI statement and citations naming both tools in the white paper and report, test counts, reproduce commands, coefficient-count note, pipeline and validation-report wording) and updated the code lookup page | `docs/white_paper.md`, `docs/white_paper.pdf`, `docs/ai_usage_log.md`, `docs/code_lookup.html`, `reports/final_report.ipynb`, `reports/final_report.pdf` |
+| 2026-12-23 | Noach | Claude Code | Submission cleanup, no change to the model, its results or the website's behavior: removed `archive/`, the retired calculator export script and unused prototype data (all still in Git history, commit `b3c9133`); merged the two dashboard table builders into `src/analysis/dashboard_tables.py`, three dashboard documents into `docs/dashboard_reviews.md` and the timeline into `PROJECT_PLAN.md`; corrected the white paper where it still described the calculator page; rebuilt the white paper and report PDFs | `src/analysis/dashboard_tables.py`, `docs/`, `README.md`, `PROJECT_PLAN.md`, `requirements.txt`, `reports/final_report.*` |
+
+Rows name files as they were on their date; files since moved or removed are in the Git history.
+
 ## TODO
 
 - [x] Add a row every time generative AI is used (tool, purpose, where it appears).

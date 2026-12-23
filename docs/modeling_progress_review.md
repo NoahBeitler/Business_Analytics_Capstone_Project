@@ -3,7 +3,7 @@
 **Project:** Helping Travelers Avoid Late Flights with Historical Flight Data
 **Team:** Nadav Yehuda Ohayon, Kobi Luzhanskiy, Noach Beitler, Ron Meir Edery
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project
-**Date:** 2026-12-08 (replaces the Nov 4 review, kept in `archive/docs/`; updated for the Nov 23 late rule and, on Dec 8, for the weather predictors and the F0.5 cut-off)
+**Date:** 2026-12-08 (replaces the Nov 4 review, kept in the Git history (last in commit `b3c9133`); updated for the Nov 23 late rule and, on Dec 8, for the weather predictors and the F0.5 cut-off)
 
 **Question:** Can a travel agency use historical flight data to help its customers choose flights that are less likely to arrive late? We model the probability that a scheduled flight arrives late, using the schedule (known at booking) and the day's weather at both airports (known from the forecast shortly before the flight).
 

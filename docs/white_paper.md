@@ -7,7 +7,7 @@
 **Repository:** https://github.com/NoahBeitler/Business_Analytics_Capstone_Project (branch `main`)
 **Live dashboard:** https://business-analytics-capstone-project.vercel.app
 **Code lookup page:** https://noahbeitler.github.io/Business_Analytics_Capstone_Project/code_lookup.html
-**This edition:** December 22, 2026. It expands the December 14 white paper. The numbers are the same published results; what changed is that we explain more of the reasoning, more of the dead ends, and more of the steps a first-time reader would otherwise have to guess at.
+**This edition:** December 23, 2026. It expands the December 14 white paper. The numbers are the same published results; what changed is that we explain more of the reasoning, more of the dead ends, and more of the steps a first-time reader would otherwise have to guess at.
 
 ---
 
@@ -71,8 +71,7 @@ Here is the sentence we would want a reader to remember if they remember nothing
 1. A reproducible pipeline in `src/`, from downloading raw government files to the final fitted model.
 2. Notebooks for cleaning checks, exploratory analysis, delay causes, and modeling (`notebooks/02` through `06`), committed with their outputs so they can be read on GitHub without running anything.
 3. A dashboard website with two pages — Check a flight (the delay-risk model, with a safer hour, the other airlines on the route and the route's context) and Travel tips — live at the Vercel link above, with the code in `website/`.
-4. A single-page delay calculator (`docs/index.html`) that runs the same model in the browser.
-5. An automated test suite in `tests/` — 72 tests (71 passing, 1 skipped; the skipped one needs an optional package, Section 13).
+4. An automated test suite in `tests/` — 72 tests (71 passing, 1 skipped; the skipped one needs an optional package, Section 13).
 
 ---
 
@@ -132,7 +131,7 @@ Git Bash on Windows uses `source .venv/Scripts/activate`.
 
 After activation, your prompt should start with `(.venv)`. That little marker is the single most useful debugging signal in this whole paper. If a command later fails with `ModuleNotFoundError: No module named 'pandas'`, look at the prompt first. Nine times out of ten the environment is not active — usually because you opened a new terminal window, which starts un-activated. Reactivate and rerun. Do not start reinstalling packages; that way lies madness.
 
-`pip install -r requirements.txt` reads the list of packages in `requirements.txt` and installs them into the environment. It takes a few minutes the first time. Here is what each package is for, because "install these fourteen things" is not an explanation:
+`pip install -r requirements.txt` reads the list of packages in `requirements.txt` and installs them into the environment. It takes a few minutes the first time. Here is what each package is for, because "install these thirteen things" is not an explanation:
 
 | Package | What it does in this project |
 |---|---|
@@ -148,7 +147,7 @@ After activation, your prompt should start with `(.venv)`. That little marker is
 | `jupyter` | Runs the notebooks. |
 | `pytest` | Runs the test suite. |
 | `requests` | Downloads files over HTTP — the BTS zips and the Open-Meteo weather. |
-| `openpyxl`, `xlsxwriter` | Reading and writing Excel files, for the results workbook and the sample exports. |
+| `openpyxl` | Writing Excel files, for the results workbook. |
 
 Two notes about this list. First, every version is **pinned** to the environment that produced the published results (pinned Dec 21, with Python 3.13; Kobi reproduced the results on Python 3.12 with slightly newer versions). A reader installing in a year gets the same packages we used. Second, `statsmodels` is in the list only for one test, which compares our regression against it; without it that test is skipped.
 
@@ -179,14 +178,13 @@ Business_Analytics_Capstone_Project/
 │   ├── tables/              Results tables, EDA tables, dashboard count tables (committed)
 │   └── final_report.ipynb   The written report
 ├── website/                 The dashboard website (React + TypeScript + Vite), deployed on Vercel
-├── docs/                    Methodology, data dictionary, findings, validation report, calculator page
+├── docs/                    Methodology, data dictionary, findings, validation report, this paper
 ├── data/
 │   ├── raw/                 BTS zips (not in Git — too big)
 │   ├── interim/             Combined Parquet (not in Git)
-│   ├── processed/           Clean and model tables (not in Git, except two small dashboard files)
+│   ├── processed/           Clean and model tables (not in Git)
 │   └── reference/           Airports, delay-cause definitions, daily weather (in Git)
-├── scripts/                 run_pipeline.sh, make_results_tables.py, export_calculator_model.py
-└── archive/                 Earlier results and documents, kept as a record
+└── scripts/                 run_pipeline.sh, make_results_tables.py
 ```
 
 Two things in that map deserve a sentence each. The flight data itself is **not in Git**, because 20 million rows do not belong in a code repository and GitHub would reject the files anyway. Everyone rebuilds the data locally with the same scripts, which is why Section 3 exists. The model *outputs* — coefficient tables, metrics, the saved model — **are** in Git, so a reader can check our numbers without rebuilding anything, and so the website can be built from committed files.
@@ -222,9 +220,9 @@ The practical consequence: **to change a project decision, change `config.py` an
                                    ▼
               models/  (tables, metrics, delay_model.joblib)
                     │                              │
-        make_results_tables.py         export_calculator_model.py / website build
+        make_results_tables.py                website build
                     ▼                              ▼
-            reports/tables/            docs/index.html, website home page
+            reports/tables/                website home page
 ```
 
 The design principle is boring on purpose: each step reads the previous step's file and writes a new one, and the raw files are never modified. If a step goes wrong, you rerun that step. You never have to wonder whether the original data got edited somewhere along the way, because it did not.
@@ -273,7 +271,6 @@ python -m src.models.run --sample 0.1
 python -m src.models.weather_test --sample 0.1
 python -m src.models.confusion --sample 0.1
 python scripts/make_results_tables.py
-python scripts/export_calculator_model.py
 ```
 
 | Command | What it does | Writes to |
@@ -285,7 +282,6 @@ python scripts/export_calculator_model.py
 | `weather_test` | The same model with and without weather, on identical flights | `models/weather_test/` |
 | `confusion` | Confusion matrices at candidate cut-offs, chosen on 2024, tested on 2025 | `models/confusion_matrix/`, `reports/figures/confusion_matrix_2025.png` |
 | `make_results_tables.py` | Formats the outputs above into the report's tables | `reports/tables/model_results.xlsx` and `table1`–`table11` CSVs |
-| `export_calculator_model.py` | Writes the final model's coefficients into the calculator page | `docs/index.html` |
 
 Then, if you want the notebooks' outputs to match, execute them from the repository root:
 
@@ -298,11 +294,11 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 Finally, compare what you got against Section 10. A correct rebuild matches to within about ±0.002 AUC. A bigger gap means something is genuinely different — a changed weather file, a run on every flight instead of the sample, a different late rule — and Section 15 has a row for exactly that symptom.
 
-**About `scripts/run_pipeline.sh`.** It runs the data and modeling steps above in one go, with the models on the same seeded 10% sample as the published results (fixed Dec 21; before that it ran them on every flight). It does not rebuild everything in the repository: the dashboard count tables in `reports/tables/dashboard/` are committed as they stand, and their builders (`python -m src.analysis.dashboard_tables` and `python -m src.data.dashboard_tables`, Appendix D) are run by hand, as are the notebooks and the website build. The data steps still need 16 GB of memory, because `clean` and `validate` load all 20.9 million flights at once.
+**About `scripts/run_pipeline.sh`.** It runs the data and modeling steps above in one go, with the models on the same seeded 10% sample as the published results (fixed Dec 21; before that it ran them on every flight). It does not rebuild everything in the repository: the dashboard tables in `reports/tables/dashboard/` are committed as they stand, and their builder (`python -m src.analysis.dashboard_tables`, Appendix D) is run by hand, as are the notebooks and the website build. The data steps still need 16 GB of memory, because `clean` and `validate` load all 20.9 million flights at once.
 
 ### 3.3 What "done" looks like
 
-If everything worked, you now have: 36 raw zips; a combined Parquet with 20,928,579 rows; clean and model tables; a validation report with all checks passing; model outputs in `models/` matching Section 10; and a calculator page reflecting the same coefficients. The dashboard count tables are committed in `reports/tables/dashboard/` and are not rebuilt by the pipeline script (their builders are listed in Appendix D), so the website picks up the new model numbers at its next build without new count tables. At that point you have rebuilt the project, and the rest of this paper is about understanding what you just ran.
+If everything worked, you now have: 36 raw zips; a combined Parquet with 20,928,579 rows; clean and model tables; a validation report with all checks passing; model outputs in `models/` matching Section 10. The dashboard count tables are committed in `reports/tables/dashboard/` and are not rebuilt by the pipeline script (their builder is listed in Appendix D), so the website picks up the new model numbers at its next build without new count tables. At that point you have rebuilt the project, and the rest of this paper is about understanding what you just ran.
 
 ---
 
@@ -740,7 +736,7 @@ One failure mode to know: if you fit on a tiny sample, you may get `ValueError: 
 
 Because we tested one and it barely helped. Gradient-boosted trees (scikit-learn's `HistGradientBoostingClassifier`, 300 trees) on the same 13 predictors scored AUC 0.681 on 2024 against the regression's 0.676 — a gain of 0.005. Trees learn curves and interactions automatically, so they are a good probe for "how much signal is the simple model leaving on the table?" The answer is: very little. The limit is the information in the schedule and daily weather, not the flexibility of the method.
 
-Given that, logistic regression wins on every other criterion that matters for this project. Its coefficients can be explained to a customer ("evening departures in July are the risky ones, and here is by how much"). It runs in the browser as a sum of 13 numbers, which is how the website and calculator work with no server. It is stable across years in a way tree ensembles often are not. And each of us can derive it on a whiteboard if asked, which, given the presentation format, is not a trivial consideration. If the trees had won by 0.03 AUC we would have had a harder conversation. They won by 0.005, so we did not.
+Given that, logistic regression wins on every other criterion that matters for this project. Its coefficients can be explained to a customer ("evening departures in July are the risky ones, and here is by how much"). It runs in the browser as a sum of 13 numbers, which is how the website works with no server. It is stable across years in a way tree ensembles often are not. And each of us can derive it on a whiteboard if asked, which, given the presentation format, is not a trivial consideration. If the trees had won by 0.03 AUC we would have had a harder conversation. They won by 0.005, so we did not.
 
 ---
 
@@ -1001,11 +997,11 @@ The same flight with heavy rain at Atlanta and wind in Boston (the rest fair) sc
 
 ### 11.2 By hand
 
-Section 7.1 already did this arithmetic: add the intercept and one coefficient per predictor (0 for reference levels), then apply 1 / (1 + e^(−z)). For the example flight the sum is −0.8325 and the probability is 0.3031, matching `predict_one` exactly. We belabor this because it is the property that makes the whole delivery work. The website and the calculator page do the same sum in JavaScript, in the customer's browser, with no server, no API, and no database. A logistic regression is, at prediction time, a lookup table and an addition. That is a genuine engineering advantage over a tree ensemble, which would need the full forest shipped to the browser or a server to score on, and it is part of why we kept the regression.
+Section 7.1 already did this arithmetic: add the intercept and one coefficient per predictor (0 for reference levels), then apply 1 / (1 + e^(−z)). For the example flight the sum is −0.8325 and the probability is 0.3031, matching `predict_one` exactly. We belabor this because it is the property that makes the whole delivery work. The website does the same sum in JavaScript, in the customer's browser, with no server, no API, and no database. A logistic regression is, at prediction time, a lookup table and an addition. That is a genuine engineering advantage over a tree ensemble, which would need the full forest shipped to the browser or a server to score on, and it is part of why we kept the regression.
 
 ---
 
-## 12. The dashboard, the calculator, and the notebooks
+## 12. The dashboard and the notebooks
 
 ### 12.1 The website (`website/`)
 
@@ -1044,19 +1040,13 @@ export function chanceLate(model: Model, f: Flight): number {
 
 **Deployment.** The site is hosted on Vercel, with the project root directory set to `website`. Every push to `main` redeploys it automatically. So after rerunning the models and pushing `models/` and `reports/tables/`, the live site picks up the new numbers on its own. The flip side: pushing broken tables breaks the live site, which is an argument for running the tests and a local build first (Section 14.7).
 
-### 12.2 The calculator page (`docs/index.html`)
+### 12.2 The old calculator link (`docs/index.html`)
 
-A single self-contained HTML file — Kobi's design — with the model embedded as JSON inside a script tag. It needs no build step and no server; open it in a browser and it scores flights. After any rerun of `src.models.run`, refresh it with:
+Before the website existed, `docs/index.html` was a one-page calculator, Kobi's design, with the model embedded in it. The website replaced it. The file is now only a redirect, so the old GitHub Pages link still brings people to the live dashboard. It holds no model and never needs refreshing.
 
-```
-python scripts/export_calculator_model.py
-```
+### 12.3 The Streamlit prototype (removed)
 
-`docs/index.html` is the only current copy. An older upload from November 23 is kept in `archive/` as a record; it is not updated by that script.
-
-### 12.3 The Streamlit prototype (archived)
-
-The first dashboard was a five-page Streamlit app, built before the website existed. The website replaced it, and on December 21 it was moved to `archive/streamlit_dashboard/` with its test, so the repository's main code describes only the system we ship. The website's Check a flight page still follows the prototype's rules for a safer hour and a better airline. New work goes in `website/`.
+The first dashboard was a five-page Streamlit app, built before the website existed. The website replaced it, and its code was removed so that the repository describes only the system we ship; it is still in the Git history (last in commit `b3c9133`). The website's Check a flight page follows the prototype's rules for a safer hour and a better airline. New work goes in `website/`.
 
 ### 12.4 The notebooks
 
@@ -1092,7 +1082,7 @@ pytest -k late_threshold     # tests whose name matches
 | `test_confusion.py` | 4 | Confusion-matrix counts and cut-offs |
 | `test_dashboard_tables.py` | 6 | Dashboard count tables |
 
-That is 72 tests (71 passing, 1 skipped), checked Dec 22 after the Streamlit prototype and its 6 tests moved to `archive/`; counts quoted from before that move were higher at the time. The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 72 tests: 71 passing and 1 skipped, or all 72 passing with `statsmodels` installed (checked Dec 23; earlier documents quote higher counts from when the Streamlit prototype and its 6 tests were still in the repository). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1108,7 +1098,6 @@ Each recipe lists every file to touch, in order. After any of them: run `pytest`
    ```
    python -m src.features.build_features
    python -m src.analysis.dashboard_tables
-   python -m src.data.dashboard_tables
    ```
    then all of Section 3.2.
 4. Update the rule's wording in the README, `docs/03_methodology.md`, `docs/02_data_dictionary.md`, and the first markdown cell of notebooks 03 and 06. The website reads the rule from `config.py` by itself, and Check a flight warns if the saved model was trained under a different rule than the site is displaying. That warning exists because we changed the rule three times and got tired of wondering which numbers were current.
@@ -1118,7 +1107,7 @@ Each recipe lists every file to touch, in order. After any of them: run `pytest`
 1. If it is a new column, build it in `add_predictors()` (from the schedule) or in `make_model_table()` in `src/features/build_features.py`. First ask the leakage question from Section 6.1: is it known before the flight? If not, it belongs in `LEAKAGE_COLUMNS`, not in the model.
 2. Add or remove it in `CATEGORICAL_PREDICTORS` in `src/config.py`. For a numeric predictor, add it to `NUMERIC_PREDICTORS` and give it a unit in `NUMERIC_UNITS` in `src/models/logit.py` — for example `(10.0, "per 10 departures")` — so its coefficient is reported per meaningful increment instead of per single unit.
 3. Rebuild the model tables and rerun Section 3.2. The model numbers (1–14) shift automatically because they are generated from `config.PREDICTORS`.
-4. The website and the calculator take their predictors from the coefficient table, but a *new* predictor also needs an input control: `website/src/pages/CheckFlightPage.tsx` and `predictors()` in `website/src/data.ts`, plus `model_input()` in `src/models/predict.py`. Forgetting this step gives you a model the website cannot actually score, which fails loudly at build time rather than silently, by design.
+4. The website takes its predictors from the coefficient table, but a *new* predictor also needs an input control: `website/src/pages/CheckFlightPage.tsx` and `predictors()` in `website/src/data.ts`, plus `model_input()` in `src/models/predict.py`. Forgetting this step gives you a model the website cannot actually score, which fails loudly at build time rather than silently, by design.
 
 ### 14.3 Add a new year of data (for example 2026)
 
@@ -1146,7 +1135,7 @@ Leave out `--sample`. You need 16 GB of memory or more; a fit on every 2023–20
 
 ### 14.7 Update the website after a rerun
 
-Commit and push `models/` and `reports/tables/`. Vercel rebuilds from `main` automatically. To check locally first: `cd website`, `npm run build`, then `npm run preview`. Also rerun `python scripts/export_calculator_model.py` so the calculator page matches.
+Commit and push `models/` and `reports/tables/`. Vercel rebuilds from `main` automatically. To check locally first: `cd website`, `npm run build`, then `npm run preview`.
 
 ---
 
@@ -1170,7 +1159,6 @@ The failures below are ones we actually hit, in roughly the order a new reader w
 | `git push` rejected (`fetch first`) | A teammate pushed first. | `git pull --rebase`, then `git push`. On a notebook conflict during the rebase, `git checkout --theirs <notebook>` keeps *your* version (during a rebase "theirs" is your commit — counterintuitive, but true), then `git add` it and `git -c core.editor=true rebase --continue`. |
 | Website: `npm run dev` fails with `quoted fields are not supported` | A dashboard CSV contains a quoted field, such as a city name with a comma. | Remove the comma at the source, or extend the small `csv()` reader in `website/scripts/build-data.mjs`. |
 | The live website shows old numbers | The new outputs were not pushed, or the Vercel build failed. | Push `models/` and `reports/tables/`; check the Vercel build log. |
-| Calculator page numbers look stale | You opened the old root copy. | Use `docs/index.html`, and rerun `python scripts/export_calculator_model.py`. |
 
 ---
 
@@ -1194,7 +1182,7 @@ We would rather state these ourselves than have them discovered. They are also, 
 | Issue | Where | What to do |
 |---|---|---|
 | `clean` and `validate` load all 20.9 million flights at once and need 16 GB of memory | `src/data/clean.py`, `src/data/validate.py` | Process month by month, as Kobi's fresh-clone test did (identical results). |
-| Dashboard count tables are not rebuilt by the pipeline script | `src/analysis/dashboard_tables.py`, `src/data/dashboard_tables.py` | Run them by hand after a late-rule change, or add them to the pipeline. |
+| Dashboard count tables are not rebuilt by the pipeline script | `src/analysis/dashboard_tables.py` | Run it by hand after a late-rule change, or add it to the pipeline. |
 | The validation report is dated October 28 and uses the old late definition | `docs/data_validation_report.md` | Rerun `python -m src.data.validate`. |
 | The cleaning notebook was a template until Dec 16 | `notebooks/02_cleaning.ipynb` | Done: executed Dec 16, 19 cells, assertions pass. |
 | Earlier late rules remain in the code | `late_rule_search.py`, `proportional_threshold()`, `cross_validate.py` | Kept on purpose as a record; not used by the current model. |
@@ -1274,7 +1262,7 @@ Meta. (2026). *Muse* [Large language model assistant]. https://muse.ai
 | `TARGET`, `BTS_LATE` | `LateArrival`, `ArrDel15` | Everywhere |
 | `CATEGORICAL_PREDICTORS` | The 7 schedule predictors | Models |
 | `WEATHER_PREDICTORS`, `WEATHER_BANDS`, `WEATHER_FILE` | 6 predictors, their bands, the daily file | Features, models, `predict.py` |
-| `FLIGHT_LENGTH_BANDS`, `FLIGHT_LENGTH_LABELS` | 0, 60, 120, 180, 240, 360 minutes | Features, website, calculator |
+| `FLIGHT_LENGTH_BANDS`, `FLIGHT_LENGTH_LABELS` | 0, 60, 120, 180, 240, 360 minutes | Features, website |
 | `CANDIDATE_PREDICTORS`, `INTERACTIONS`, `MIN_AUC_GAIN` | Busyness and route, 20 pairs, 0.002 | Step 2 of `run.py` |
 | `THRESHOLD_BETA` | 0.5 | The high-risk cut-off |
 | `LEAKAGE_COLUMNS` | 14 after-the-fact columns | The leakage guard |
@@ -1308,7 +1296,7 @@ Other constants worth knowing:
 | `models/confusion_matrix/*.csv` | `confusion` | Counts and scores at each cut-off, 2024 and 2025 |
 | `reports/tables/model_results.xlsx`, `table1`–`table11` | `make_results_tables.py` | The report's tables |
 | `reports/tables/eda/`, `reports/tables/delay_causes/` | Notebooks 03 and 04 | EDA and delay-cause tables |
-| `reports/tables/dashboard/` | `src.analysis.dashboard_tables` | Website count tables |
+| `reports/tables/dashboard/` | `src.analysis.dashboard_tables` | Website count tables and typical flight times |
 | `docs/data_validation_report.md` | `validate` | Data checks. Note: the committed copy is dated October 28, 2026, before the weather predictors and the current late rule, so its late counts are superseded (Section 4.4); rerun `validate` to regenerate it |
 
 ## Appendix C. Glossary
@@ -1354,7 +1342,6 @@ Every line of code is in the repository on `main`. This appendix lists each file
 | `src/data/clean.py` | `clean` (the rules in Section 4.4, then `add_predictors`), `main` (combined → clean Parquet). | `python -m src.data.clean` | Noach (rules: Kobi) |
 | `src/data/weather.py` | `busiest` (top airports by scheduled departures), `fetch` (one airport's daily weather with rate-limit retries), `main` (`--top` argument, incremental download). | `python -m src.data.weather --top 400` | Ron |
 | `src/data/validate.py` | `check_import`, `check_dates`, `check_missing`, `check_response`, `check_duplicates`, `check_transformations`, `check_categories`, `check_split`, `check_jan_2025`; writes the validation report. Deletes large tables between stages to save memory. | `python -m src.data.validate` | Kobi (code: Noach) |
-| `src/data/dashboard_tables.py` | History tables for the risk page. | `python -m src.data.dashboard_tables` | Nadav |
 | `src/features/build_features.py` | `late_threshold`, `proportional_threshold` (retired rule, kept as record), `add_target`, `flight_length`, `scheduled_departures`, `add_predictors`, `weather_bands`, `add_weather`, `make_model_table` (with the leakage assertion), `split_train_test`, `build_model_tables`. | `python -m src.features.build_features` | Noach |
 
 ### D.2 Analysis
@@ -1363,7 +1350,7 @@ Every line of code is in the repository on `main`. This appendix lists each file
 |---|---|---|---|
 | `src/analysis/metrics.py` | Late-rate summaries used by the EDA; holds the 1,000-flight minimum group size. | Imported | Noach |
 | `src/analysis/delay_causes.py` | Delay-cause shares and cancellations. | Imported by notebook 04 | Ron |
-| `src/analysis/dashboard_tables.py` | Count tables for website pages 1–4; also builds `airports.csv` from OurAirports when given `--airports`. | `python -m src.analysis.dashboard_tables` | Ron |
+| `src/analysis/dashboard_tables.py` | Count tables for the website and the typical flight time per route and airline (`route_minutes.csv`); also builds `airports.csv` from OurAirports when given `--airports`. | `python -m src.analysis.dashboard_tables` | Ron, Nadav |
 
 ### D.3 Models
 
@@ -1380,7 +1367,6 @@ Every line of code is in the repository on `main`. This appendix lists each file
 | `src/models/late_rule_search.py` | The earlier search over proportional late rules. Record only. | `python -m src.models.late_rule_search --sample 0.1` | Noach |
 | `src/models/predict.py` | `predict_one` and `model_input`: scores one planned flight, validates inputs, reports pooled categories. | Imported (Section 11) | Noach |
 | `scripts/make_results_tables.py` | The report's results tables and workbook. | `python scripts/make_results_tables.py` | Noach |
-| `scripts/export_calculator_model.py` | Writes the model into `docs/index.html`. | `python scripts/export_calculator_model.py` | Ron |
 | `scripts/run_pipeline.sh` | The data and modeling steps in order, models on the 10% sample (Section 3.2); not the dashboard tables, notebooks, or website build. | `bash scripts/run_pipeline.sh` | Noach |
 
 ### D.4 Notebooks, website, tests
