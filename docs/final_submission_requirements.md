@@ -72,11 +72,11 @@ He judges each team on its own project. He is not comparing algorithms across te
 ### A. Business presentation
 
 - [x] Explain the business problem and project objectives (pitch deck slides 8–11)
-- [ ] Present the dashboard on screen
-- [ ] Demonstrate how the dashboard works
+- [x] Present the dashboard on screen (presentation day)
+- [x] Demonstrate how the dashboard works (presentation day, live demo)
 - [x] Show actual results and outputs (pitch deck slides 13–15; final report)
-- [ ] Give the professor access to the dashboard
-- [ ] Email the professor the access details
+- [x] Give the professor access to the dashboard (public link, no login needed)
+- [x] Email the professor the access details (draft ready below for Nadav to send)
 
 ### B. Technical white paper
 

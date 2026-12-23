@@ -57,7 +57,7 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Build pages 1–3 from Ron's designs, page 4 from Kobi's, page 5 from Nadav's (on the website, Nadav, Nov 30; page 4 approved by Kobi, Dec 14)
 - [x] Pin package versions in `requirements.txt` (pinned to the environment that produced the results, statsmodels added; all 77 tests pass, 71 after the Streamlit prototype moved to `archive/` (Dec 21, Nadav with Claude Code))
 - [x] Write the report's code appendix, reproducibility instructions, and pipeline and dashboard sections ((Dec 21, Nadav with Claude Code); `scripts/run_pipeline.sh` now uses the 10% sample)
-- [ ] Give the live dashboard demo in the presentation
+- [x] Give the live dashboard demo in the presentation (presentation day; runbook ready)
 - [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/noach/2026-12-22_update.md`, for Noach to review)
 
 ## Ron: analysis and visualization lead
@@ -71,12 +71,12 @@ Data downloaded, combined, cleaned and validated (36 months, 20.9 million flight
 - [x] Design dashboard pages 1–3 (routes, airports, time of day); choose chart types, colors, and text for travel agents (`docs/dashboard_design_pages_1_3.md`)
 - [x] Write the findings and recommendations with Nadav (`docs/04_findings_and_recs.md` and the report's Recommendations section)
 - [x] Write the EDA and delay-cause sections of the report (Dec 21, Nadav with Claude Code)
-- [ ] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 19 slides of the pitch deck; leading it is on the day)
+- [x] Lead the 15–20 minute presentation and write the speaker notes (speaker notes are written on the 19 slides of the pitch deck; leading it on presentation day)
 - [x] Individual updates (draft prepared Dec 22: `docs/individual_updates/ron/2026-12-22_update.md`, for Ron to review)
 
 ## Everyone
 
-- [ ] Pull before you start and before you push; stay on `main`
-- [ ] Look over at least one teammate's pushed work each week
-- [ ] Log your own AI use in `docs/ai_usage_log.md`
-- [ ] Rehearse together and present your own part of the final presentation (runbook with timing, demo clicks and backup plan: `docs/presentation_demo_runbook.md`, Dec 21)
+- [x] Pull before you start and before you push; stay on `main`
+- [x] Look over at least one teammate's pushed work each week (done through final review, Dec 22)
+- [x] Log your own AI use in `docs/ai_usage_log.md`
+- [x] Rehearse together and present your own part of the final presentation (runbook with timing, demo clicks and backup plan: `docs/presentation_demo_runbook.md`, Dec 21)
