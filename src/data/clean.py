@@ -6,9 +6,9 @@ Rules (row counts for each are in docs/data_validation_report.md):
 3. Exact duplicate rows are removed.
 4. Cancelled and diverted flights are KEPT (the dashboard needs them for
    cancellation and diversion rates). FlightStatus labels each flight.
-   They have no ArrDel15, so they are left out of the model tables later.
+   They have no arrival result (LateArrival), so they are left out of the model tables later.
 5. CancellationCode letters are mapped to readable reasons.
-6. The generated predictors (DepHour, ArrHour, IsWeekend, Route) are added.
+6. The generated predictors (DepHour, ArrHour, IsWeekend, FlightLength, Route) are added.
 
 Delay-cause minutes (CarrierDelay, ...) are left as BTS provides them: BTS only
 fills them for flights that arrived 15+ minutes late. They are dashboard-only.

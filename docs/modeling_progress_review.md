@@ -19,7 +19,7 @@
 5b. **Weather** (Dec 8): daily rain, snow and wind at each airport from the Open-Meteo archive, joined to every flight at both ends; tested with and without (`src/models/weather_test.py`).
 6. **Model improvement tests:** every subset of 8 predictor blocks (255 models; the 6 weather predictors are one block), predictor associations, airport busyness, route history, 20 interactions, and a tree-based comparison model.
 7. **Final model,** tested once on 2025 against a baseline, saved for the dashboard's delay-risk page; its "high risk" cut-off is the best F0.5 on 2024 (team vote, Dec 8), with the confusion matrix at that and other cut-offs (`src/models/confusion.py`).
-8. **Reproducible workflow:** every step is a script plus a group notebook with its outputs on GitHub; 75 automated tests check the data rules, the late rule, the regressions (against `statsmodels`) and the model steps.
+8. **Reproducible workflow:** every step is a script plus a group notebook with its outputs on GitHub; 72 automated tests check the data rules, the late rule, the regressions (against `statsmodels`) and the model steps.
 
 ## b. How we did it
 
@@ -69,7 +69,7 @@ Late rates from the full data: 2023 22.9%, 2024 23.0%, 2025 24.4% (BTS's 15-minu
 - **Logistic regression** because the outcome is binary and its coefficients are odds ratios an agent can understand ("a 7 pm departure has 3.9 times the odds of a 6 am one"). The tree model shows a black box would not do meaningfully better.
 - **Only predictors known before the flight.** Actual times, delay minutes, and the delay-cause fields (including BTS's `WeatherDelay`) are known only after the flight; using them would be data leakage. A check stops the build if any is present. The weather predictors come from a separate archive and describe the day's weather, which a forecast gives in advance.
 - **Weather added** because the schedule alone could not see what causes many delays; with the weather, the 2024 AUC rose from 0.645 to 0.676, the largest gain of anything we tested.
-- **F0.5 for the cut-off** because a false "late" warning (the customer comes later and the flight leaves on time) is worse for the agency than a missed delay.
+- **F0.5 for the cut-off** because a false "late" warning (the customer comes later and the flight arrives on time) is worse for the agency than a missed delay.
 - **A time-based split,** because an agency predicts future flights from past ones. 2025 was used once.
 - **Judging by out-of-year AUC, not p-values.** With hundreds of thousands of flights almost every term is "significant" (several interactions have χ² in the thousands) yet lowers the 2024 AUC: they describe 2023's calendar, not a lasting pattern.
 - **A baseline** to show the model adds information beyond "about 1 in 4 flights is late", and **calibration** because the dashboard will show each flight's probability.
@@ -90,7 +90,7 @@ Late rates from the full data: 2023 22.9%, 2024 23.0%, 2025 24.4% (BTS's 15-minu
 | `src/models/run.py` | Models 1–14, extra terms, tree comparison, final 2025 test |
 | `src/models/weather_test.py`, `confusion.py` | With vs without weather; confusion matrix and cut-offs |
 | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb`, `06_modeling.ipynb` | Analysis and the group modeling notebook, with outputs |
-| `tests/` | 75 automated tests |
+| `tests/` | 72 automated tests |
 
 Results tables: `reports/tables/model_results.xlsx` (and one CSV per table).
 

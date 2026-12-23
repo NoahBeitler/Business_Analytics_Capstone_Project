@@ -20,7 +20,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 
 **Short answer:** Plain maximum likelihood with Newton's method, written by us and checked against `statsmodels`.
 
-**Detail:** `src/models/logit.py` fits the regression on a sparse 0/1 design matrix (270 coefficients and 1.37 million rows; a dense matrix would not fit in memory). Each Newton step solves for the update with the gradient and the information matrix. Standard errors come from the inverse of the information matrix. There is no penalty (no ridge or lasso), so the coefficients are the usual maximum-likelihood estimates. A test (`tests/test_models.py`) confirms that our coefficients, standard errors and p-values match `statsmodels` on a smaller sample.
+**Detail:** `src/models/logit.py` fits the regression on a sparse 0/1 design matrix (344 coefficients and 1.37 million rows in the final fit; a dense matrix would not fit in memory). Each Newton step solves for the update with the gradient and the information matrix. Standard errors come from the inverse of the information matrix. There is no penalty (no ridge or lasso), so the coefficients are the usual maximum-likelihood estimates. A test (`tests/test_models.py`) confirms that our coefficients, standard errors and p-values match `statsmodels` on a smaller sample.
 
 ### 3. How do you read an odds ratio from your model?
 
@@ -84,7 +84,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 
 **Short answer:** It was tested on a year it never saw, and the drop from the training year is small.
 
-**Detail:** We fitted on 2023, compared models on 2024, refitted on 2023–2024 and tested **once** on 2025. The AUC is 0.692 on the fitting year, 0.676 on 2024 and 0.675 on 2025. With 270 coefficients and 1.37 million flights, there are about 5,000 flights per coefficient. 5-fold cross-validation on 2023–2024 gives 0.688 ± 0.001 on random folds and 0.670 ± 0.019 on consecutive time blocks. The time-block number is the honest one for forecasting, and it matches the 2025 test.
+**Detail:** We fitted on 2023, compared models on 2024, refitted on 2023–2024 and tested **once** on 2025. The AUC is 0.692 on the fitting year, 0.676 on 2024 and 0.675 on 2025. With 344 coefficients and 1.37 million flights in the final fit, there are about 4,000 flights per coefficient. 5-fold cross-validation on 2023–2024 gives 0.688 ± 0.001 on random folds and 0.670 ± 0.019 on consecutive time blocks. The time-block number is the honest one for forecasting, and it matches the 2025 test.
 
 **Evidence:** `reports/tables/table1_models_1_to_14.csv`, `table9_cross_validation.csv`, `table5_final_test_2025.csv`.
 
@@ -118,7 +118,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 
 **Short answer:** We chose it on 2024 to maximize F0.5, which values a correct warning twice as much as catching every late flight.
 
-**Detail:** For a travel agency, the worst mistake is telling a customer their flight will be late when it leaves on time, because that destroys trust in the warnings. F0.5 weights precision over recall. The team voted for it on Dec 8. A 50% cut-off would flag almost nothing, since few flights reach that probability. The best F1 (cut-off 0.226) flags 44% of flights and is right only 35% of the time. At 0.320, 21% of 2025 flights are flagged, 43% of those were late, and the warnings catch 37% of all late flights. The cut-off was chosen on 2024 and carried to 2025 unchanged, and the results matched.
+**Detail:** For a travel agency, the worst mistake is telling a customer their flight will be late when it arrives on time, because that destroys trust in the warnings. F0.5 weights precision over recall. The team voted for it on Dec 8. A 50% cut-off would flag almost nothing, since few flights reach that probability. The best F1 (cut-off 0.226) flags 44% of flights and is right only 35% of the time. At 0.320, 21% of 2025 flights are flagged, 43% of those were late, and the warnings catch 37% of all late flights. The cut-off was chosen on 2024 and carried to 2025 unchanged, and the results matched.
 
 **Evidence:** `reports/tables/table11_cutoffs.csv`, `reports/figures/confusion_matrix_2025.png`.
 
@@ -132,7 +132,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 
 **Short answer:** Memory. At 1.37 million training flights the estimates are already stable, and we confirmed the leading models on a 50% sample.
 
-**Detail:** With 13 predictors and 270 dummies, fitting on every flight needs more than 8 GB of memory. The standard deviation of the AUC across cross-validation folds is 0.001, so a bigger sample would not change the conclusions. The best subsets were refitted on a separate 50% sample of 2023 and scored on 50% of 2024, and the AUCs matched within 0.002.
+**Detail:** With 13 predictors and 344 dummies, fitting on every flight needs more than 8 GB of memory. The standard deviation of the AUC across cross-validation folds is 0.001, so a bigger sample would not change the conclusions. The best subsets were refitted on a separate 50% sample of 2023 and scored on 50% of 2024, and the AUCs matched within 0.002.
 
 **Evidence:** `reports/tables/table2_best_subsets.csv` (last column).
 
@@ -158,7 +158,7 @@ Likely questions about the model, each with a short answer to say out loud, the 
 3. Run cross-validation, the predictor associations, the subset search, the final model, the weather comparison and the cut-offs.
 4. Rebuild every table in `reports/tables/` with `python scripts/make_results_tables.py`.
 
-Our reported numbers use the 10% sample, so run `python -m src.models.run --sample 0.1` (the script runs it on every flight unless you add the flag). The sample is drawn with a fixed seed (`RANDOM_STATE = 42` in `src/config.py`), so the numbers come out the same. *(To confirm: Kobi's fresh-clone test, and Noach's decision on whether the 10% sample is the final run.)*
+Our reported numbers use the 10% sample, so run `python -m src.models.run --sample 0.1` (without the flag the command uses every flight; `run_pipeline.sh` already uses the 10% sample). The sample is drawn with a fixed seed (`RANDOM_STATE = 42` in `src/config.py`), so the numbers come out the same. Kobi's fresh-clone test on another machine reproduced the 2025 AUC (0.6754), and the team confirmed the 10% sample as the final run on Dec 21.
 
 ### 20. How could the model be improved?
 

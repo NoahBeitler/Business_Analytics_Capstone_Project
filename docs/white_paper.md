@@ -32,6 +32,33 @@ One honest note before we start. This project changed shape several times. The d
 
 ---
 
+## Contents
+
+- [1. The project in one page](#1-the-project-in-one-page)
+- [2. Setup from zero](#2-setup-from-zero)
+- [3. The rebuild recipe, start to finish](#3-the-rebuild-recipe-start-to-finish)
+- [4. The data, slowly](#4-the-data-slowly)
+- [5. The outcome: what counts as "late"](#5-the-outcome-what-counts-as-late)
+- [6. The predictors, and the columns we banned](#6-the-predictors-and-the-columns-we-banned)
+- [7. Logistic regression, explained for a beginner](#7-logistic-regression-explained-for-a-beginner)
+- [8. How we chose the model without fooling ourselves](#8-how-we-chose-the-model-without-fooling-ourselves)
+- [9. Judging the model: AUC, precision, recall, and the cut-off](#9-judging-the-model-auc-precision-recall-and-the-cut-off)
+- [10. Results you should get](#10-results-you-should-get)
+- [11. Scoring one flight](#11-scoring-one-flight)
+- [12. The dashboard and the notebooks](#12-the-dashboard-and-the-notebooks)
+- [13. Tests](#13-tests)
+- [14. Recipes: how to change things safely](#14-recipes-how-to-change-things-safely)
+- [15. Troubleshooting](#15-troubleshooting)
+- [16. Limitations, honestly](#16-limitations-honestly)
+- [17. FAQ: questions we expect, with answers](#17-faq-questions-we-expect-with-answers)
+- [18. Tools we used: statement of generative AI use](#18-tools-we-used-statement-of-generative-ai-use)
+- [Appendix A. Settings in `src/config.py`](#appendix-a-settings-in-srcconfigpy)
+- [Appendix B. Output files](#appendix-b-output-files)
+- [Appendix C. Glossary](#appendix-c-glossary)
+- [Appendix D. Code walkthrough, file by file](#appendix-d-code-walkthrough-file-by-file)
+
+---
+
 ## 1. The project in one page
 
 **The question.** Can a travel agency use historical flight data to help its customers pick flights that are less likely to arrive late, and warn them about the risky ones?
@@ -71,7 +98,7 @@ Here is the sentence we would want a reader to remember if they remember nothing
 1. A reproducible pipeline in `src/`, from downloading raw government files to the final fitted model.
 2. Notebooks for cleaning checks, exploratory analysis, delay causes, and modeling (`notebooks/02` through `06`), committed with their outputs so they can be read on GitHub without running anything.
 3. A dashboard website with two pages — Check a flight (the delay-risk model, with a safer hour, the other airlines on the route and the route's context) and Travel tips — live at the Vercel link above, with the code in `website/`.
-4. An automated test suite in `tests/` — 72 tests (71 passing, 1 skipped; the skipped one needs an optional package, Section 13).
+4. An automated test suite in `tests/` — 72 tests (Section 13).
 
 ---
 
@@ -83,10 +110,10 @@ This section assumes you have a computer, an internet connection, and not much e
 
 | Item | Version or size | Why |
 |---|---|---|
-| Python | 3.10 or newer | The code uses `zip(..., strict=True)`, added in Python 3.10. Our checks ran on 3.13. |
+| Python | 3.12 or newer | The pinned NumPy, SciPy and scikit-learn versions in `requirements.txt` need it. Our checks ran on 3.13. |
 | Git | any recent version | To clone the repository. |
 | Node.js | 22 or newer | Only if you want to run the website locally. Not needed for the model. |
-| Disk space | about 6 GB free | Roughly 1 GB of raw BTS zip files, plus Parquet files at each pipeline stage. |
+| Disk space | about 5 GB free | Roughly 1 GB of raw BTS zip files, plus Parquet files at each pipeline stage. |
 | Memory | 8 GB for the 10% sample runs; 16 GB or more for runs on every flight | This is the constraint that actually bites. See Section 15. |
 | Network access | transtats.bts.gov, and archive-api.open-meteo.com if you re-download weather | The weather file is already in the repo, so most readers never call Open-Meteo. |
 
@@ -157,7 +184,7 @@ Two notes about this list. First, every version is **pinned** to the environment
 pytest
 ```
 
-You should see `71 passed, 1 skipped` — 72 tests in total (the count may grow as tests are added). This takes about a minute. The tests use small made-up tables, so they need no flight data at all — which makes them a perfect smoke test for the installation itself. If `pytest` is not found, your environment is not active. If tests fail on a fresh clone, that is a real problem worth reporting, not something to push through.
+You should see `72 passed` (the count may grow as tests are added). This takes about a minute. The tests use small made-up tables, so they need no flight data at all — which makes them a perfect smoke test for the installation itself. If `pytest` is not found, your environment is not active. If tests fail on a fresh clone, that is a real problem worth reporting, not something to push through.
 
 ### 2.5 The folder map
 
@@ -166,7 +193,7 @@ Business_Analytics_Capstone_Project/
 ├── src/                     All pipeline code (run as python -m src.<folder>.<file>)
 │   ├── config.py            Every setting in one place: paths, years, late rule, predictors, cut-off rule
 │   ├── utils.py             Logger, folder creation, hhmm -> hour, "file missing" messages
-│   ├── data/                Download, combine, clean, validate, weather, dashboard history tables
+│   ├── data/                Download, combine, clean, validate, weather
 │   ├── features/            The late rule, generated predictors, model tables, train/test split
 │   ├── analysis/            Late-rate summaries, delay causes, dashboard count tables
 │   └── models/              The regression (logit.py) and every modeling step
@@ -392,7 +419,7 @@ Practical details, because this step is the slowest in the project if you redo i
 
 - Airports are downloaded busiest-first, so if you stop early you have weather for the airports that matter most.
 - The free archive allows about 5,000 "units" per hour, and three years at one airport costs about 80. In practice that is roughly 128 airports a day. On a `429 Too Many Requests` response the script waits and retries, for up to about 70 minutes.
-- It saves after every airport and skips airports already in the file, so you run it again on later days and it resumes. Getting all 362 airports took three days of runs, finishing December 9.
+- It saves after every airport and skips airports already in the file, so you run it again on later days and it resumes. Getting all 362 airports took runs on two days, December 8 and 9.
 - The final file, `data/reference/weather_daily.csv`, has 396,752 rows: 362 airports times 1,096 days (2023–2025 includes the 2024 leap year), with every airport complete.
 
 ### 4.6 Model tables (`src/features/build_features.py`)
@@ -530,7 +557,7 @@ def hhmm_to_hour(hhmm):
     return (hour % 24).astype("Int8")
 ```
 
-Second, flight length is banded rather than used as a raw number of minutes, because its relationship with lateness is not a straight line: the late rate is roughly flat up to about three hours and then falls, since longer flights have more schedule padding to absorb trouble. Bands let the model fit that shape. Each band includes its lower edge, so exactly 120 minutes is "2–3h", not "1–2h":
+Second, flight length is banded rather than used as a raw number of minutes, because its relationship with lateness is not a straight line: the late rate is highest on flights under an hour (28%), lower at 1–2 hours (24%), and then roughly flat at 21–23%. Part of that is our late rule, which holds short flights to a lower bar. Bands let the model fit that shape. Each band includes its lower edge, so exactly 120 minutes is "2–3h", not "1–2h":
 
 ```python
 # src/features/build_features.py
@@ -553,7 +580,7 @@ The decisions that came out of that notebook:
 | Decision | Evidence |
 |---|---|
 | Add `DepHour` | The strongest single link with being late (Cramér's V 0.17). About 10% of 5 am departures arrive late; about 33% of 8 pm departures do. Delays accumulate through the day as aircraft and crews fall behind, so the last flight of the day inherits everyone else's problems. This one variable does more work than any other in the model. |
-| Band flight length | The relationship bends (flat, then falling), so one straight-line term would miss it. |
+| Band flight length | The relationship bends (falling, then flat), so one straight-line term would miss it. |
 | Drop `Distance` | It correlates 0.98 with scheduled flight time — nearly the same variable twice. Keeping both makes coefficients unstable and hard to interpret, for no gain. It stays in the tables as an analysis column. |
 | Leave out `ArrHour`, `IsWeekend`, holidays | Duplicates of predictors already in (arrival hour is mostly departure hour plus length; weekend is contained in day of week), or too weak to matter. They remain available for dashboard analysis. |
 
@@ -968,7 +995,7 @@ For a reader who wants the findings without the machinery, these are the pattern
 - **Weather at both ends matters, departure slightly more.** Very heavy rain at the origin roughly doubles the odds of a late arrival (odds ratio 2.13); heavy origin snow nearly triples them (2.72). Destination rain is similar (2.07). Wind gusts matter less (1.25 for very windy at origin).
 - **Season matters.** Summer months and the holiday period are riskier; October is among the calmest, which is part of why it makes a sensible reference month.
 - **Airline and airport matter, but less than people expect.** Alone, airline gives AUC 0.538 and origin 0.533. The differences are real, but a good airline at 8 pm in July is still a risky flight, and a mediocre airline at 6 am in October is still a safe one.
-- **Longer flights are somewhat protected** by schedule padding, which is why the flight-length effect bends rather than rising.
+- **Short hops are late most often.** Flights under an hour are late 28% of the time, against 21–23% for flights of two hours or more, mostly because our rule counts a 6-minute delay on a 1-hour flight.
 
 The delay-cause analysis (notebook 04, summarized in Section 12.4) adds the operational picture: among flights arriving 15 or more minutes late, the largest share of delay minutes comes from late-arriving aircraft — delay propagating through the network — followed by carrier-caused delay, with weather and National Air System shares varying strongly by hour and month. That is consistent with everything above. The system falls behind during the day and the delay is carried from flight to flight, which is precisely why departure hour predicts so well and why a booking-time model has a ceiling.
 
@@ -1082,7 +1109,7 @@ pytest -k late_threshold     # tests whose name matches
 | `test_confusion.py` | 4 | Confusion-matrix counts and cut-offs |
 | `test_dashboard_tables.py` | 6 | Dashboard count tables |
 
-That is 72 tests: 71 passing and 1 skipped, or all 72 passing with `statsmodels` installed (checked Dec 23; earlier documents quote higher counts from when the Streamlit prototype and its 6 tests were still in the repository). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
+That is 72 tests, all passing with everything in `requirements.txt` installed; without `statsmodels`, the one test that compares against it is skipped (checked Dec 23; earlier documents quote higher counts from when the Streamlit prototype and its 6 tests were still in the repository). The tests are not decoration. Several of them pin decisions: if you change the late rule in `config.py`, `test_late_threshold` fails until you update the expected bars, which forces the change to be deliberate and visible in the diff. The rule we followed, and recommend: run `pytest` before pushing any change in `src/`, and when a test fails because you changed a rule on purpose, update the test in the same commit and say so in the message.
 
 ---
 
@@ -1149,7 +1176,7 @@ The failures below are ones we actually hit, in roughly the order a new reader w
 | `Missing file: data/processed/model_train.parquet` | The model tables are not built on this computer. The data is not in Git. | Run Section 3.1. |
 | `The model tables have no ['OriginRain', ...]: rebuild them` | The model tables predate the weather predictors. | `python -m src.features.build_features` |
 | `ValueError: Too few flights to fit ... Use a larger sample.` | The sample is so small that a reference category has under 1,000 flights. | Use `--sample 0.1` or larger. |
-| `MemoryError`, the process is killed, or the computer freezes during `clean`, `validate`, `run`, `subset_search`, or `confusion` | A full-data run on a machine without the memory for it. On a 6 GB machine even the data steps can be killed by the OS. | Add `--sample 0.1` to model steps; use `--confirm-sample 0.5` for subset search. For data steps, close other applications, and know that the pipeline is written to stream month by month precisely to keep this footprint down. |
+| `MemoryError`, the process is killed, or the computer freezes during `clean`, `validate`, `run`, `subset_search`, or `confusion` | A full-data run on a machine without the memory for it. On a 6 GB machine even the data steps can be killed by the OS. | Add `--sample 0.1` to model steps; use `--confirm-sample 0.5` for subset search. For data steps, close other applications, and know that only `load` works month by month: `clean` and `validate` read every flight at once and need 16 GB. |
 | `InconsistentVersionWarning: Trying to unpickle estimator OneHotEncoder from version 1.9.1` | Your scikit-learn differs from the one that saved `delay_model.joblib`. | Usually harmless; we checked predictions match. To silence it, `pip install scikit-learn==1.9.1`, or refit with `python -m src.models.run --sample 0.1`. |
 | Weather download prints `rate limited` and stalls | The free Open-Meteo limit (Section 4.5). | Leave it running, or stop and rerun tomorrow. It resumes where it stopped and never re-downloads an airport. |
 | `RuntimeError: Could not download 2025-07` | The BTS server timed out three times. | Run `download_bts` again; finished months are skipped. |
@@ -1228,7 +1255,7 @@ No. Holidays were tested in the EDA and were too weak or too entangled with mont
 They are kept in the clean data and reported on the dashboard, but the model predicts late arrival among flights that arrive, so cancelled and diverted flights are excluded from the model tables. That is a limitation, stated in Section 16: weather causes most cancellations, and a complete product would model cancellation risk too.
 
 **How do we know the code is correct?**
-Several independent checks. The suite is 72 tests (71 passing, 1 skipped), covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
+Several independent checks. The suite is 72 tests, covering the late rule at its edges, the leakage guard, encoding, folds, and prediction input validation. Our hand-written regression is tested against statsmodels. Two independent cross-validation implementations agree to the third decimal. The hand-computed probability for the example flight matches `predict_one` exactly. And the whole pipeline rebuilds from raw government files with row-count checkpoints at each stage, including MD5 checksums of the raw downloads.
 
 **What would improve this most with another month?**
 Hourly weather matched to the scheduled hour instead of daily totals. A separate cancellation model. Same-day features for a day-of-departure version — the inbound aircraft's status is the single most informative thing we are not allowed to use at booking time, and a two-mode product (booking mode, day-before mode) is the natural evolution. And refitting on every flight with pinned package versions, for cleanliness.
@@ -1241,7 +1268,7 @@ The course allows generative AI if every use is cited, so here is the full pictu
 
 **Claude Code (Anthropic, 2026)** was used throughout the project by Nadav, Noach, and Ron: to help write and debug the data pipeline, weather download, logistic regression engine, model comparisons, cross-validation, and late-rule search, with their tests (`src/`, `tests/`, `scripts/`); the EDA, delay-cause, and modeling notebooks; the dashboard website and the earlier Streamlit prototype; and drafts of the documentation, this white paper's first edition, and parts of the final report. That includes Ron's December 22 fix to the dashboard's blank-weather default (typical route-and-month weather instead of a fair day, with the Open-Meteo credit; commit `a672f21`).
 
-**Muse (Meta, 2026)** was used by Kobi: for the code lookup page (`docs/code_lookup.html`, December 14, updated December 22–23); the cleaning audit notebook, the Data and Data cleaning sections of the final report, the data Q&A answers, and his individual update (December 16); the business pitch deck (December 19, rebuilt simpler as 19 slides on December 22); the expanded edition of this white paper (December 21); the dashboard review and demo runbook (December 21); the teammates' individual update drafts (December 22); and the final documentation consistency fixes across this paper, the report, and the AI log (December 22–23).
+**Muse (Meta, 2026)** was used by Kobi: for the code lookup page (`docs/code_lookup.html`, December 14, updated December 22–23); the cleaning audit notebook, the Data and Data cleaning sections of the final report, the data Q&A answers, and his individual update (December 16); the business pitch deck (December 19, rebuilt simpler on December 22); the expanded edition of this white paper (December 21); the dashboard review and demo runbook (December 21); the teammates' individual update drafts (December 22); and the final documentation consistency fixes across this paper, the report, and the AI log (December 22–23).
 
 Each use is logged by date, team member, task, and the files it affected in `docs/ai_usage_log.md`. The decisions in this paper were ours: the business question and client, the definition of "late," which predictors to keep, how to judge the model, where to set the cut-off (a team vote), and what to leave out. We reviewed and ran all AI-written code, checked the numbers against the model outputs, and rewrote or rejected plenty of what the tools suggested. The point of this paper is that any of us can explain and defend the work without them.
 

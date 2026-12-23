@@ -54,7 +54,7 @@ ROUTE_TABLES = {
     "route": ["Origin", "Dest"],
     "route_hour": ["Origin", "Dest", "DepHour"],
     "route_month": ["Origin", "Dest", "Month"],
-    "hour_day": ["Origin", "DepHour", "DayOfWeek"],      # page 3; Origin lets the page filter by airport
+    "hour_day": ["Origin", "DepHour", "DayOfWeek"],      # Origin allows filtering by airport
 }
 AIRPORT_TABLES = {"airport": [], "airport_hour": ["Hour"], "airport_month": ["Month"]}
 ROUTE_KEYS = ["Origin", "Dest", "Reporting_Airline"]

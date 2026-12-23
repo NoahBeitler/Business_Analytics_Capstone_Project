@@ -70,7 +70,7 @@ BTS_LATE = "ArrDel15"          # BTS's own 15-minute flag, kept for comparison a
 #   kept from BTS: airline, origin, destination, month, day of week
 #   added:   DepHour (scheduled departure hour; the strongest link with being late)
 #   changed: scheduled flight time enters as length bands (FlightLength), because the late
-#            rate is flat up to ~3 hours and then falls, which one straight-line term misses
+#            rate falls up to ~2 hours and is then flat, which one straight-line term misses
 #   dropped: Distance (correlation 0.98 with flight time, a near-duplicate)
 # Plus the 6 weather predictors below (Dec 8, 2026).
 # This gives 14 models: one logistic regression per predictor (models 1-13), plus all 13 combined (model 14).
@@ -109,7 +109,7 @@ MIN_AUC_GAIN = 0.002
 
 # High-risk cut-off (team vote, Dec 8, 2026): the cut-off with the best F-beta score on 2024, with
 # beta = 0.5, which counts precision (a "late" warning that is right) twice as much as recall.
-# Why: telling a customer a flight will be late when it leaves on time is the worst mistake.
+# Why: telling a customer a flight will be late when it arrives on time is the worst mistake.
 # (Before: best F1, beta = 1, precision and recall equal.)
 THRESHOLD_BETA = 0.5
 

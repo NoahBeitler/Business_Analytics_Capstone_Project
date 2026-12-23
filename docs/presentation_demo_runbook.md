@@ -81,10 +81,9 @@ In order; do not debug in front of the room for more than ~20 seconds.
 
 1. **Refresh once.** The page shows a plain "couldn't load, refresh"
    notice if the model or data fails; one refresh fixes most cases.
-2. **Slide 10 screenshot.** The deck already contains a screenshot of the
-   live Check a flight page (ATL → BOS) and slide 12 has the three-answer
-   scenario. Present from those and say the site is live at the URL on
-   slide 10.
+2. **Slide 12.** It has the three-answer example (ATL → BOS: 13.2%, 30.3%,
+   45.1%). Present from it and say the site is live at the URL on slide 11.
+   The deck has no screenshots of the site, so step 3 matters.
 3. **Local copy.** Before the talk, Noach saves the built site (or at
    minimum screenshots of both pages at the demo settings) on the
    presenting laptop, plus the deck as PDF. The model runs in the browser

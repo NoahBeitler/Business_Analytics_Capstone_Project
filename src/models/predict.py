@@ -1,4 +1,4 @@
-"""Chance that a planned flight arrives late (used by dashboard page 5).
+"""Chance that a planned flight arrives late (the website's Check a flight page applies the same model).
 
     from src.models.predict import predict_one
     predict_one("DL", "ATL", "BOS", "2025-07-04", dep_time=1730, crs_elapsed_time=144)

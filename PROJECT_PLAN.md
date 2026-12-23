@@ -58,12 +58,12 @@ Only information known when the schedule is planned. Chosen with evidence in `no
 
 | Predictor | Type | From BTS data or generated | Why |
 |-----------|------|----------------------------|-----|
-| `Reporting_Airline` | Categorical | BTS | late rate 13.5% (YX) to 29.3% (F9) |
+| `Reporting_Airline` | Categorical | BTS | late rate 15.6% (YX) to 32.1% (HA) |
 | `Origin` | Categorical | BTS | strong spread between airports |
 | `Dest` | Categorical | BTS | strong spread between airports |
-| `Month` | Categorical (1–12) | BTS | 13.5% (Nov) to 28.3% (Jul) |
-| `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS | 17.1% (Tue) to 22.2% (Fri) |
-| `DepHour` | Categorical (0–23) | generated from `CRSDepTime` | strongest link: 8.7% at 5:00 to 29.4% at 20:00 |
+| `Month` | Categorical (1–12) | BTS | 16.1% (Nov) to 31.6% (Jul) |
+| `DayOfWeek` | Categorical (1 = Mon … 7 = Sun) | BTS | 19.8% (Tue) to 25.4% (Fri) |
+| `DepHour` | Categorical (0–23) | generated from `CRSDepTime` | strongest link: 10.2% at 5:00 to 33.0% at 20:00 |
 | `FlightLength` | Categorical (<1h, 1–2h, 2–3h, 3–4h, 4–6h, 6h+) | generated from `CRSElapsedTime` | its link with being late is not a straight line, so it enters as bands |
 
 `Distance` is **not** a predictor: correlation 0.98 with scheduled flight time (a near-duplicate).
@@ -119,10 +119,10 @@ All of this runs with `python -m src.models.run` (model class in `src/models/log
 | 5 | Features: outcome, generated predictors, model tables, split | `src/features/build_features.py` | ✅ Done |
 | 5b | Validation report | `src/data/validate.py` → `docs/data_validation_report.md` | ✅ Done |
 | 6 | Exploratory analysis and delay causes | `notebooks/03_eda.ipynb`, `04_delay_causes.ipynb` | ✅ Done |
-| 7 | Modeling: models 1–8, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.675 on 2025 with weather, 0.639 without weather) |
+| 7 | Modeling: models 1–14, subsets, extra terms and interactions, tree comparison, final 2025 test | `src/models/`, `notebooks/06_modeling.ipynb`, `models/` | ✅ Done (10% sample; final model AUC 0.675 on 2025 with weather, 0.639 without weather) |
 | 8 | Results write-up: review, results tables, findings and recommendations | `docs/modeling_progress_review.md`, `docs/04_findings_and_recs.md`, `reports/tables/` | ✅ Done |
 | 9 | Dashboard website: Check a flight and Travel tips | `website/` | Done (simplified from five pages to two, Dec 21) |
-| 10 | Report and presentation | `reports/` | ✅ Done (final report complete; 19-slide deck in `reports/presentation/`) |
+| 10 | Report and presentation | `reports/` | ✅ Done (final report complete; 20-slide deck in `reports/presentation/`) |
 
 Dropped: the optional cascade analysis of late aircraft (not needed to answer the question). The results presented on Nov 4 under the earlier definition are in the Git history (last in commit `b3c9133`).
 
@@ -133,7 +133,7 @@ Dropped: the optional cascade analysis of late aircraft (not needed to answer th
 | 10/12 – 10/19 | Problem definition & solution approaches | Question, client, scope, definition of a late arrival | ✅ Done |
 | 10/21 – 10/26 | Collecting data | Download BTS On-Time data, January 2023 – December 2025 (`src/data/download_bts.py`) | ✅ Done |
 | 10/28 – 11/02 | Cleaning & preparation | Combine, clean, validate, model tables (`src/data/`, `src/features/`) | ✅ Done |
-| 11/04 – 11/16 | Analytics / prediction | EDA, delay causes, models 1–8, extra predictors, tree comparison, final 2025 test | ✅ Done |
+| 11/04 – 11/16 | Analytics / prediction | EDA, delay causes, models 1–14 (6 weather models added Dec 8), extra predictors, tree comparison, final 2025 test | ✅ Done |
 | 11/18 – 11/30 | App / software | Dashboard website (`website/`) using the saved model | ✅ Done |
 | 12/02 – 12/07 | Dashboards | Finalize dashboard pages and visuals | ✅ Done (simplified to two pages Dec 21) |
 | 12/09 – 12/23 | Report & presentation | `reports/final_report.ipynb`, 15–20 min deck + technical Q&A appendix | ✅ Done |
