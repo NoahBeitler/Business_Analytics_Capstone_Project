@@ -129,9 +129,10 @@ export type Model = {
   averageLate: number; trainYears: number[];
   modelRule: string | null;   // the model's late rule when it differs from the site's, else null
   flown: Record<string, Record<string, string[]>>;   // routes still flown: origin -> dest -> airlines
+  weather?: { start: string; codes: Record<string, string> };   // daily weather bands per airport (build-data.mjs)
 };
 export type Flight = { airline: string; origin: string; dest: string; date: string; hour: number; minutes: number;
-  weather?: Record<string, string> };   // e.g. { OriginRain: "heavy" }; weather not given = a fair day (the reference)
+  weather?: Record<string, string> };   // e.g. { OriginRain: "heavy" }; weather not given = typical for the month
 
 /** The weather bands the model uses (config.WEATHER_BANDS in src/config.py); the first is a fair day. */
 export const WEATHER_BANDS: Record<string, { label: string; levels: string[]; note: string }> = {
@@ -153,15 +154,54 @@ export function predictors(model: Model, f: Flight): Record<string, string> {
   };
 }
 
-/** Chance of arriving late. Reference level = 0; a level without its own coefficient is "infrequent". */
-export function chanceLate(model: Model, f: Flight): number {
+const WEATHER_KEYS = ["OriginRain", "OriginSnow", "OriginGusts", "DestRain", "DestSnow", "DestGusts"];
+
+/** Every past day of the flight's month with weather at both airports, as the 6 weather predictors
+ *  (src/models/predict.py typical_weather). Empty when either airport has no weather data. */
+const typicalCache = new Map<string, Record<string, string>[]>();
+export function typicalWeather(model: Model, origin: string, dest: string, month: number): Record<string, string>[] {
+  const key = `${origin}-${dest}-${month}`;
+  const hit = typicalCache.get(key);
+  if (hit) return hit;
+  const o = model.weather?.codes[origin], d = model.weather?.codes[dest];
+  const days: Record<string, string>[] = [];
+  if (o && d && model.weather) {
+    const start = Date.parse(model.weather.start);
+    const decode = (c: string, end: string) => {
+      const code = c.charCodeAt(0) - 35;
+      return { [`${end}Rain`]: WEATHER_BANDS.Rain.levels[Math.floor(code / 9)],
+               [`${end}Snow`]: WEATHER_BANDS.Snow.levels[Math.floor(code / 3) % 3],
+               [`${end}Gusts`]: WEATHER_BANDS.Gusts.levels[code % 3] };
+    };
+    for (let i = 0; i < Math.min(o.length, d.length); i++) {
+      if (o[i] === " " || d[i] === " " || new Date(start + i * 86400000).getUTCMonth() + 1 !== month) continue;
+      days.push({ ...decode(o[i], "Origin"), ...decode(d[i], "Dest") });
+    }
+  }
+  typicalCache.set(key, days);
+  return days;
+}
+
+function chanceFor(model: Model, values: Record<string, string>): number {
   let z = model.intercept;
-  for (const [name, value] of Object.entries(predictors(model, f))) {
+  for (const [name, value] of Object.entries(values)) {
     const t = model.terms[name];
     if (!t || value === t.reference) continue;
     z += t.levels[value] ?? t.infrequent ?? 0;
   }
   return 1 / (1 + Math.exp(-z));
+}
+
+/** Chance of arriving late. Reference level = 0; a level without its own coefficient is "infrequent".
+ *  Weather not given is the typical weather for that route and month: the chance is averaged over every
+ *  past day of that month with each day's real weather at both airports (a fair day if there is none). */
+export function chanceLate(model: Model, f: Flight): number {
+  const values = predictors(model, f);
+  const given = f.weather ?? {};
+  if (WEATHER_KEYS.every((k) => k in given)) return chanceFor(model, values);
+  const days = typicalWeather(model, f.origin, f.dest, Number(values.Month));
+  if (!days.length) return chanceFor(model, values);
+  return days.reduce((sum, day) => sum + chanceFor(model, { ...values, ...day, ...given }), 0) / days.length;
 }
 
 /** Airline or airports with too little training data to have their own coefficient. */

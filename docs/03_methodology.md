@@ -49,7 +49,7 @@ Seven predictors from the schedule, known when a flight is booked, and six weath
 
 **Weather data.** Daily weather at each airport's coordinates (`data/reference/airports.csv`) from Open-Meteo's historical weather archive (ERA5 reanalysis, free, CC BY 4.0), downloaded by `python -m src.data.weather` into `data/reference/weather_daily.csv` and joined on the airport and `FlightDate` (local day). The free archive allows about 128 airports a day, so it was downloaded busiest airports first over two days (all 362 airports now have weather); an airport without weather data would count as a fair day (no rain, no snow, calm), and its own airport coefficient carries its average delay. (A separate "unknown" level was tried first, but it duplicates the airport dummies of those airports, so the regression cannot separate them and their coefficients become unstable.) Thunderstorms were tried too, but the archive's daily weather code never marks one, so there is no storm predictor.
 
-**What the weather predictors mean for use.** They are the weather that really happened, which is like a perfect forecast, so the gain they show is a best case. The model is therefore for checking a flight close to departure, when the forecast is known; weeks ahead, the agent can leave the weather on a fair day (the reference: no rain, no snow, calm).
+**What the weather predictors mean for use.** They are the weather that really happened, which is like a perfect forecast, so the gain they show is a best case. The model is therefore for checking a flight close to departure, when the forecast is known; weeks ahead, the agent leaves the weather blank and the model uses the typical weather for that route and month (the chance averaged over every past day of that month at both airports).
 
 Left out: `Distance` (correlation 0.98 with scheduled flight time, a near-duplicate; two near-duplicates make coefficients unstable), `ArrHour` (carries the same information as departure hour), `IsWeekend` (contained in `DayOfWeek`), holidays (weak, and holiday periods were slightly *less* late).
 
@@ -81,7 +81,7 @@ All steps run with `python -m src.models.explore`, `python -m src.models.subset_
 
 ## Limitations
 
-- The weather predictors are the weather that really happened at each airport that day, which is like a perfect forecast; a real forecast is less accurate, so the gain from weather (2024 AUC 0.645 → 0.676) is a best case. Weeks ahead, at booking, the weather is not known, and the model falls back to a fair day.
+- The weather predictors are the weather that really happened at each airport that day, which is like a perfect forecast; a real forecast is less accurate, so the gain from weather (2024 AUC 0.645 → 0.676) is a best case. Weeks ahead, at booking, the weather is not known, and the model averages over the typical weather for that route and month.
 - Weather is daily, not hourly: a storm in the evening counts for the morning flights too.
 - Air-traffic restrictions, crew problems and a late incoming aircraft cause many delays and are not in the predictors. The tree model scores only slightly higher (0.681 vs 0.676 on 2024), so the model ranks risk; it does not predict individual flights with certainty.
 - The probabilities depend on the year's overall delay level: 2025 was a worse year (24.5% late vs 23.0% in training), so the 2025 predictions run up to 3 points low across the risk tenths (5–8 points in October–December).

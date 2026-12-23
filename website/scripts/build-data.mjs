@@ -5,6 +5,7 @@
 //   -> public/data/airports.json        every airport, departing and arriving, per year and airline (counts)
 //   -> public/data/time.json            all airports: departure hour x day of week (Travel tips)
 //   -> public/data/model.json           the final model's coefficients (models/final_model_coefficients.csv)
+//                                       and every airport's daily weather bands (data/reference/weather_daily.csv)
 //   -> public/data/cancellations.json   cancellations by month and reason (Travel tips)
 // Runs automatically before "npm run dev" and "npm run build".
 
@@ -139,6 +140,25 @@ for (const [origin, data] of Object.entries(byOrigin)) {
   }
 }
 
+// Daily weather bands at every airport, for the typical weather of a month when the agent enters no forecast
+// (src/models/predict.py typical_weather). One character per day from `start`: code = rain*9 + snow*3 + gusts,
+// written as String.fromCharCode(35 + code); a space = no weather that day. The band edges are
+// config.WEATHER_BANDS in src/config.py (a value v is in band i when edge_i <= v < edge_i+1).
+const WEATHER_EDGES = { precipitation_mm: [0, 0.1, 2.5, 10, 25], snowfall_cm: [0, 0.01, 2], wind_gusts_kmh: [0, 40, 60] };
+const band = (value, edges) => edges.filter((e) => Number(value) >= e).length - 1;
+const weatherRows = csv("data/reference/weather_daily.csv");
+const weatherStart = weatherRows.reduce((a, r) => (r.date < a ? r.date : a), weatherRows[0].date);
+const dayIndex = (d) => Math.round((Date.parse(d) - Date.parse(weatherStart)) / 86400000);
+const weatherDays = weatherRows.reduce((m, r) => Math.max(m, dayIndex(r.date)), 0) + 1;
+const weatherCodes = {};
+for (const r of weatherRows) {
+  const days = (weatherCodes[r.airport] ??= new Array(weatherDays).fill(" "));
+  const code = band(r.precipitation_mm, WEATHER_EDGES.precipitation_mm) * 9
+    + band(r.snowfall_cm, WEATHER_EDGES.snowfall_cm) * 3 + band(r.wind_gusts_kmh, WEATHER_EDGES.wind_gusts_kmh);
+  days[dayIndex(r.date)] = String.fromCharCode(35 + code);
+}
+for (const code of Object.keys(weatherCodes)) weatherCodes[code] = weatherCodes[code].join("");
+
 const metrics = JSON.parse(read("models/model_metrics.json"));
 const lateMinutes = setting("src/config.py", "DELAY_THRESHOLD_MIN");
 const lateShare = setting("src/config.py", "LATE_SHARE");
@@ -152,6 +172,7 @@ fs.writeFileSync(path.join(out, "model.json"), JSON.stringify({
   trainYears: metrics.training.years,
   modelRule: metrics.late_rule === currentRule ? null : (metrics.late_rule ?? "unknown"),   // null = same rule as the site
   flown,
+  weather: { start: weatherStart, codes: weatherCodes },
 }));
 
 // Travel tips: cancellation reasons by month (notebooks/04_delay_causes.ipynb; 2023-2024, all airlines, no filters)

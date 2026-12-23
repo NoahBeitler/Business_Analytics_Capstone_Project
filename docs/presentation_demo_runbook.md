@@ -61,7 +61,7 @@ is the demo flight; do not change the route live.
    set Rain at ATL to "heavy" and Wind at ATL to "very windy." The chance
    jumps into High. "At booking we use the schedule; close to departure we
    recheck with the forecast — that is where the weather predictors earn
-   their keep." Reset both to the fair-day choices.
+   their keep." Reset both to "typical for the month" (the default: with no forecast the page averages the usual weather for that route and month).
 5. **Travel tips (30 sec).** Click Travel tips. Three tips only: book
    early (late share by hour), airlines differ (ranked bars), backup plan
    in the worst cancellation months (by month and reason). "Everything

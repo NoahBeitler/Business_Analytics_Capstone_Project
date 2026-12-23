@@ -43,7 +43,7 @@ export function CheckFlightPage({ site }: { site: Site }) {
   const [time, setTime] = useState("17:30");
   const [typed, setTyped] = useState<{ key: string; value: string }>();
   const [moreOpen, setMoreOpen] = useState(false);
-  // Forecast at both airports, tied to the route it was entered for: a new route starts on a fair day (empty = fair day)
+  // Forecast at both airports, tied to the route it was entered for: a new route starts with the typical weather for the month (empty = typical)
   const [forecast, setForecast] = useState<{ route: string; values: Record<string, string> }>({ route: "", values: {} });
 
   useEffect(() => { loadModel().then(setModel, () => setFailed(true)); }, []);
@@ -88,7 +88,7 @@ export function CheckFlightPage({ site }: { site: Site }) {
   const minutesOk = minutesText.trim() !== "" && Number.isFinite(minutes) && minutes >= 20 && minutes <= 1400;
   const hour = Number(time.split(":")[0]);
   const ready = !!date && /^\d{1,2}:\d{2}$/.test(time) && minutesOk;
-  const forecastAdded = Object.entries(weather).some(([key, level]) => level !== WEATHER_BANDS[key.replace(/^(Origin|Dest)/, "")].levels[0]);
+  const forecastAdded = Object.keys(weather).length > 0;   // any weather chosen; the rest stays typical for the month
 
   // Past flights on this route: by hour (all airlines), by airline, and each airline's hours still flown
   const latest = site.years.length - 1;
@@ -190,7 +190,7 @@ export function CheckFlightPage({ site }: { site: Site }) {
         <details className="more-options" open={moreOpen || (!!data && !minutesOk)} onToggle={(e) => setMoreOpen(e.currentTarget.open)}>
           <summary>
             More options <span className="summary-note">
-              flight time {minutesOk ? `${minutes} min` : "missing"} · {forecastAdded ? "weather forecast added" : "fair weather"}
+              flight time {minutesOk ? `${minutes} min` : "missing"} · {forecastAdded ? "weather forecast added" : "typical weather for the month"}
             </span>
           </summary>
           <div className="risk-form">
@@ -202,12 +202,17 @@ export function CheckFlightPage({ site }: { site: Site }) {
           </div>
           {usesWeather && (
             <fieldset className="risk-form weather-form">
-              <legend>Weather forecast for the flight date (optional; leave on the first choice for a fair day)</legend>
+              <legend>Weather forecast for the flight date (optional). Left on “typical”, the chance uses the usual weather at both airports in that month.</legend>
               {(["Origin", "Dest"] as const).map((end) => Object.entries(WEATHER_BANDS).map(([kind, band]) => {
                 const key = `${end}${kind}`;
                 return (
                   <label className="field" key={key}>{band.label} at {end === "Origin" ? from : to}
-                    <select value={weather[key] ?? band.levels[0]} onChange={(e) => setForecast({ route, values: { ...weather, [key]: e.target.value } })}>
+                    <select value={weather[key] ?? ""} onChange={(e) => {
+                      const values = { ...weather };
+                      if (e.target.value) values[key] = e.target.value; else delete values[key];
+                      setForecast({ route, values });
+                    }}>
+                      <option value="">typical for the month</option>
                       {band.levels.map((l) => <option key={l} value={l}>{l}</option>)}
                     </select>
                     <small>{band.note}</small>
@@ -366,7 +371,7 @@ export function CheckFlightPage({ site }: { site: Site }) {
                 <ul>
                   <li><b>Late</b> means arriving {site.lateMinutes}+ minutes late, or {Math.round(100 * site.lateShare)}%+ of the scheduled flight time late, whichever is lower. For this flight, that is {lateFrom(site, minutes)} or more minutes.</li>
                   <li><b>Risk labels:</b> Low is under {pct(low, 0)}, Medium is {pct(low, 0)} to under {pct(medium, 0)}, High is {pct(medium, 0)} and over.</li>
-                  <li><b>The estimate</b> comes from a logistic regression on {model.trainYears.join("–")} flights, using airline, airports, month, weekday, departure hour, flight length and the day’s weather at both airports (a fair day unless you add a forecast under More options). It is computed in your browser from the model’s published coefficients.</li>
+                  <li><b>The estimate</b> comes from a logistic regression on {model.trainYears.join("–")} flights, using airline, airports, month, weekday, departure hour, flight length and the day’s weather at both airports. With no forecast under More options, it uses the typical weather: the chance is averaged over every past day of that month at both airports ({model.weather?.start.slice(0, 4)}–{site.years.at(-1)}, Open-Meteo). It is computed in your browser from the model’s published coefficients.</li>
                   <li><b>This route</b> shows what happened on {from}–{to} in {years}. Months and airports are only called out when they are clearly ({Math.round(100 * CLEAR_GAP)}+ points) worse than average.</li>
                   <li><b>Limits:</b> it ranks flights by risk and can’t say whether one flight will be late. It doesn’t know air traffic or the incoming plane, and it covers late arrivals only, not cancellations.</li>
                 </ul>

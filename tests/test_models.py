@@ -357,6 +357,27 @@ def test_predict_one_with_weather(outputs):
         predict.predict_one("DL", "ATL", "BOS", "2025-10-14", 700, 150, weather={"OriginRain": "lots"}, model_path=path)
 
 
+def test_predict_one_uses_typical_weather_when_none_given(outputs, tmp_path):
+    """No forecast = the average over that month's past days at both airports, not a fair day."""
+    *_, out = outputs
+    path = out / "delay_model.joblib"
+    days = pd.date_range("2024-10-01", "2024-10-10").strftime("%Y-%m-%d")
+    rows = [{"airport": a, "date": d, "precipitation_mm": 30.0 if i < 5 else 0.0, "snowfall_cm": 0.0, "wind_gusts_kmh": 10.0}
+            for a in ("ATL", "BOS") for i, d in enumerate(days)]
+    weather_file = tmp_path / "weather.csv"
+    pd.DataFrame(rows).to_csv(weather_file, index=False)
+    args = ("DL", "ATL", "BOS", "2025-10-14", 700, 150)
+    fair = predict.predict_one(*args, weather=dict(predict.FAIR_WEATHER), model_path=path)
+    typical = predict.predict_one(*args, model_path=path, weather_file=weather_file)
+    assert fair["typical_weather_days"] == 0 and typical["typical_weather_days"] == 10
+    storm = predict.predict_one(*args, weather={**predict.FAIR_WEATHER, "OriginRain": "very heavy", "DestRain": "very heavy"},
+                                model_path=path)
+    expected = (fair["delay_probability"] + storm["delay_probability"]) / 2        # half the days stormy, half fair
+    assert typical["delay_probability"] == pytest.approx(expected)
+    july = predict.predict_one("DL", "ATL", "BOS", "2025-07-14", 700, 150, model_path=path, weather_file=weather_file)
+    assert july["typical_weather_days"] == 0                                       # no July days: a fair day
+
+
 def test_high_risk_label_starts_at_the_saved_cut_off():
     """The "High" label must start at the model's high-risk cut-off, so labels and warnings match."""
     metrics = config.MODELS_DIR / "model_metrics.json"

@@ -983,19 +983,19 @@ The delay-cause analysis (notebook 04, summarized in Section 12.4) adds the oper
 ### 11.1 In Python (`src/models/predict.py`)
 
 ```python
-from src.models.predict import predict_one
+from src.models.predict import FAIR_WEATHER, predict_one
 
-predict_one("DL", "ATL", "BOS", "2025-07-04", dep_time=1730, crs_elapsed_time=144)
+predict_one("DL", "ATL", "BOS", "2025-07-04", dep_time=1730, crs_elapsed_time=144, weather=FAIR_WEATHER)
 ```
 
 ```
 {'delay_probability': 0.3031, 'risk_label': 'Medium', 'flagged_late': False,
- 'average_late_rate': 0.2300, 'rarely_seen_in_training': {}}
+ 'average_late_rate': 0.2300, 'rarely_seen_in_training': {}, 'typical_weather_days': 0}
 ```
 
-The arguments: `airline`, `origin`, and `dest` are BTS codes, and case and spaces do not matter. `flight_date` is any date text pandas can read; month and weekday are derived from it. `dep_time` is the scheduled departure in hhmm form, so 1730 is 5:30 pm, and it is validated as a real time — passing 2599 raises an error instead of silently scoring nonsense. `crs_elapsed_time` is scheduled gate-to-gate minutes and must be positive. `weather` is optional, for example `{"OriginRain": "heavy", "DestGusts": "windy"}`; anything not given defaults to a fair day, which is the right default for a booking-time estimate.
+The arguments: `airline`, `origin`, and `dest` are BTS codes, and case and spaces do not matter. `flight_date` is any date text pandas can read; month and weekday are derived from it. `dep_time` is the scheduled departure in hhmm form, so 1730 is 5:30 pm, and it is validated as a real time — passing 2599 raises an error instead of silently scoring nonsense. `crs_elapsed_time` is scheduled gate-to-gate minutes and must be positive. `weather` is optional, for example `{"OriginRain": "heavy", "DestGusts": "windy"}`. Weather not given is the **typical weather for that route and month**: the chance is averaged over every past day of that month (2023–2025) with that day's real weather at both airports, and `typical_weather_days` says how many days were averaged. We first defaulted to a fair day, but that made booking-time chances too low: on 2025 flights the fair-day average was 17% against 24% actually late, and only 5.8% of flights were flagged. With the typical weather the average is 23% and about 20% are flagged, close to the 21% of the test results. Without the `weather` argument the example flight above scores 0.421 (High, flagged), because July afternoons in Atlanta often bring storms.
 
-The same flight with heavy rain at Atlanta and wind in Boston scores 0.451, High, flagged. Leaving at 7:00 am instead scores 0.132, Low. Those three numbers — 0.303, 0.451, 0.132 — are a good sanity check for any rebuild: if your fitted model reproduces them, your pipeline matches ours.
+The same flight with heavy rain at Atlanta and wind in Boston (the rest fair) scores 0.451, High, flagged. Leaving at 7:00 am instead, on a fair day, scores 0.132, Low. Those three numbers — 0.303, 0.451, 0.132 — are a good sanity check for any rebuild: if your fitted model reproduces them, your pipeline matches ours.
 
 `rarely_seen_in_training` lists any airline or airport that was scored with the pooled infrequent coefficient. For such a flight the prediction leans on the other predictors, and the honest thing is to say so rather than present the number with the same confidence as an Atlanta departure.
 
@@ -1085,7 +1085,7 @@ pytest -k late_threshold     # tests whose name matches
 |---|---|---|
 | `test_clean.py` | 4 | Dates, duplicates, status labels, cancellation reasons |
 | `test_features.py` | 9 | Generated predictors, flight-length bands, the leakage guard, the time split, busyness counted before cancellations are removed, older clean files |
-| `test_models.py` | 28 | The late rule at its edges (scheduled times [60, 120, 149, 150, 300, 600] minutes give bars [6, 12, 14.9, 15, 15, 15]); `Logit` against statsmodels; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees, and the final test on made-up data; `predict_one` with and without weather and its input checks; cross-validation folds (each flight validated once, stratified, in time order); the High risk label matching the saved cut-off |
+| `test_models.py` | 29 | The late rule at its edges (scheduled times [60, 120, 149, 150, 300, 600] minutes give bars [6, 12, 14.9, 15, 15, 15]); `Logit` against statsmodels; reference categories; unseen airports; interactions; target encoding; models 1–14, extra-term selection, trees, and the final test on made-up data; `predict_one` with and without weather and its input checks; cross-validation folds (each flight validated once, stratified, in time order); the High risk label matching the saved cut-off |
 | `test_metrics.py` | 5 | Late-rate summaries and the 1,000-flight minimum group size |
 | `test_delay_causes.py` | 8 | Delay-cause shares and cancellations |
 | `test_subset_search.py` | 2 | Subset search and predictor contributions |

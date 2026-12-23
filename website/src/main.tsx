@@ -44,7 +44,7 @@ function App() {
       {site && (
         <footer className="shell footer">
           <p>{lateRule(site)}</p>
-          <p>Source: U.S. Bureau of Transportation Statistics, On-Time Performance, {site.years[0]}–{site.years.at(-1)}. Business Analytics Capstone.</p>
+          <p>Source: U.S. Bureau of Transportation Statistics, On-Time Performance, {site.years[0]}–{site.years.at(-1)}. Weather: <a href="https://open-meteo.com">Open-Meteo</a> historical weather (ERA5), CC BY 4.0. Business Analytics Capstone.</p>
         </footer>
       )}
     </>

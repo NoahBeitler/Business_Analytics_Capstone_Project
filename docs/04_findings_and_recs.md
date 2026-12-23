@@ -114,7 +114,7 @@ For travel agents and their customers, in order of impact:
 
 ## Limitations
 
-- The weather predictors use the weather that really happened (like a perfect forecast), daily, not hourly; a real forecast is less accurate, so the weather gain is a best case. At booking, weeks ahead, the weather is not known and the model assumes a fair day.
+- The weather predictors use the weather that really happened (like a perfect forecast), daily, not hourly; a real forecast is less accurate, so the weather gain is a best case. At booking, weeks ahead, the weather is not known and the model uses the typical weather for that route and month.
 - Air-traffic restrictions, crew problems and the day's knock-on delays still cause many delays and are not in the model.
 - Results come from a 10% random sample of flights (1.37 million training flights); estimates at this size are stable.
 - Airports with fewer than 1,000 flights share one group in the model, so their own risk is not estimated.
