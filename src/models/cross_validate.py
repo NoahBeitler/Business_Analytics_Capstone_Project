@@ -1,5 +1,16 @@
 """Five-fold ROC AUC for Models 1–14 (one per predictor, then all 13 combined) under three late-arrival definitions.
 
+Not to be confused with src/models/cross_validation.py. That module is the main
+5-fold cross-validation of models 1-14 under the project's single final
+LateArrival definition (stratified random folds and consecutive time blocks,
+2023-2024, written to models/cross_validation/). This module
+(cross_validate.py) is Kobi's separate sensitivity check: it repeats models
+1-14 under three late-arrival definitions (the Nov 18-23 proportional rule,
+fixed 15 minutes, and the final 15-minutes-or-10% rule) with stratified folds
+only, written to reports/tables/five_fold_auc_by_fold.csv and
+five_fold_auc_summary.csv. Use cross_validation.py for the headline
+cross-validation numbers; use this file only for the late-rule comparison.
+
 Run from the repository root with:
     python -m src.models.cross_validate --sample 0.1
 
