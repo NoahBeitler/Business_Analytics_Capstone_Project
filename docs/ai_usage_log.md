@@ -67,6 +67,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-23 | Noach | Claude Code | Corrected Noach's individual update: credit to Ron and Kobi, AI use, late-rule history, 10% sample | `docs/individual_updates/noach/2026-12-22_update.md` |
 | 2026-12-23 | Noach | Claude Code | Removed dead code, no change to the model, its results or the website: four dashboard tables no page reads and the functions that built them, unused helpers and the unused `plotly` package (all still in Git history); two tests of removed code replaced with tests of the tables the website uses and of the typical flight times | `src/analysis/`, `src/data/weather.py`, `tests/`, `reports/tables/dashboard/`, `requirements.txt`, `notebooks/`, `docs/` |
 | 2026-12-24 | Nadav | Claude Code | Updated pitch deck slide 12 (example) and its notes to the live dashboard's numbers (Delta ATL-BOS, July 4 2027: 6 am 13% Low, 1 pm 27% Medium, 5:30 pm heavy rain + wind 49% High); PDF re-exported; runbook demo note updated | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/presentation_demo_runbook.md` |
+| 2026-12-24 | Nadav | Claude Code | Rewrote the presentation runbook for a 10-minute slot: timing per speaker, a shorter demo script with the live site's numbers, updated backup and rehearsal checklist | `docs/presentation_demo_runbook.md` |
 
 Rows name files as they were on their date; files since moved or removed are in the Git history.
 
