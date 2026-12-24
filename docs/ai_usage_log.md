@@ -69,6 +69,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-24 | Nadav | Claude Code | Updated pitch deck slide 12 (example) and its notes to the live dashboard's numbers (Delta ATL-BOS, July 4 2027: 6 am 13% Low, 1 pm 27% Medium, 5:30 pm heavy rain + wind 49% High); PDF re-exported; runbook demo note updated | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/presentation_demo_runbook.md` |
 | 2026-12-24 | Nadav | Claude Code | Rewrote the presentation runbook for a 10-minute slot: timing per speaker, a shorter demo script with the live site's numbers, updated backup and rehearsal checklist | `docs/presentation_demo_runbook.md` |
 | 2026-12-24 | Nadav | Claude Code | Split the 10-minute talk evenly (about 2½ minutes each: Ron 1–3 and 6–7, Kobi 4–5 and 14, Nadav 8–10 and 13, Noach the demo) in the runbook and the presenter names in the deck's speaker notes | `docs/presentation_demo_runbook.md`, `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx` |
+| 2026-12-24 | Nadav | Claude Code | Drafted a spoken script for each presenter (about 2½ minutes each, each person on their own part of the work), with the Q&A owners | `docs/presentation_scripts.md`, `docs/presentation_demo_runbook.md` |
 
 Rows name files as they were on their date; files since moved or removed are in the Git history.
 

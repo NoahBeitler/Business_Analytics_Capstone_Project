@@ -3,7 +3,8 @@
 For the **10-minute** final presentation (Monday, Dec 28). Deck:
 `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx` (20 slides;
 1–14 main, 15–19 professor Q&A appendix, 20 use of generative AI;
-speaker notes are on every slide). Dashboard:
+speaker notes are on every slide; word-for-word scripts per person are in
+`docs/presentation_scripts.md`). Dashboard:
 https://business-analytics-capstone-project.vercel.app (two pages:
 Check a flight, Travel tips). The professor wants the actual dashboard
 shown running, so the demo gets a full quarter of the talk.
