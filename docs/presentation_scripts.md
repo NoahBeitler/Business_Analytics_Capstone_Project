@@ -1,174 +1,280 @@
-# Presentation Scripts — 10 minutes, Monday Dec 28
+# Presentation Script — word for word, 10 minutes, Monday Dec 28
 
-**Written:** 2026-12-24 by Nadav (drafted with Claude Code). One script per person, each about 2½ minutes when
-spoken at a normal pace (about 300 words). Each person presents the part of the project they did. Timing and the
-demo set-up are in `docs/presentation_demo_runbook.md`; the slides are
+**Written:** 2026-12-24 by Nadav (drafted with Claude Code). This is the full talk in the order it is given, word
+for word. Each person says exactly the text under their name. Each part is about 2½ minutes at a normal pace.
+Timing and the demo set-up are in `docs/presentation_demo_runbook.md`; the slides are
 `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`.
 
-Learn the ideas, not the exact words: say it in your own way, but keep the numbers exactly as written (every number
-here is in the final report). Lines in *italics* are actions, not words to say.
+**How to read this:** plain text is spoken, exactly as written. Text in [square brackets] is an action: do it, don't
+say it. **Cue** tells you the last words before you start. Every number is in the final report; never round or
+change one.
 
-| Person | Their work in the project | Slides | Time |
-|---|---|---|---|
-| Ron | Analysis and visualization: the EDA, delay causes, the weather predictors | 1–3, 6–7 | 0:00–1:15, 2:45–4:00 |
-| Kobi | Data and cleaning: the data sources, the cleaning rules, the late rule; built the deck | 4–5, 14 | 1:15–2:45, 9:00–10:00 |
-| Nadav | Modeling lead: the model, the testing, the results | 8–10, 13 | 4:00–5:45, 8:15–9:00 |
-| Noach | Lead developer: the code and the dashboard | 11 + live demo | 5:45–8:15 |
+| Order | Person | Their work in the project | Slides | Time |
+|---|---|---|---|---|
+| 1 | Ron | Analysis and visualization: EDA, delay causes, weather predictors | 1–3 | 0:00–1:15 |
+| 2 | Kobi | Data and cleaning: data sources, cleaning rules, the late rule | 4–5 | 1:15–2:45 |
+| 3 | Ron | | 6–7 | 2:45–4:00 |
+| 4 | Nadav | Modeling lead: the model, the testing, the results | 8–10 | 4:00–5:45 |
+| 5 | Noach | Lead developer: the code and the dashboard | 11 + live demo | 5:45–8:15 |
+| 6 | Nadav | | 13 | 8:15–9:00 |
+| 7 | Kobi | | 14 | 9:00–10:00 |
+
+Totals: Ron 2:30 · Kobi 2:30 · Nadav 2:30 · Noach 2:30.
 
 ---
 
-## Ron — opening and what we found (2½ minutes)
+## 1. Ron — opening (slides 1–3, 0:00–1:15)
 
-**Slide 1 — Flight Delay Guide**
+[Slide 1 is on the screen. Ron stands in front; the others stand to the side.]
 
-Good morning. We are Nadav, Kobi, Noach and Ron, and our project is the Flight Delay Guide. In one sentence: we
-help a travel agency steer its customers toward flights that are less likely to arrive late.
+Good morning, Professor. We are Nadav, Kobi, Noach and Ron, and our project is the Flight Delay Guide. In one
+sentence: we help a travel agency steer its customers toward flights that are less likely to arrive late.
 
-**Slide 2 — 1 in 4 flights arrives late**
+[Click to slide 2.]
 
-Here is the problem. In 2025, 24.4 percent of U.S. flights arrived late. That is one in four. And when a customer
-misses a connection or a meeting, they don't blame the airline. They blame whoever sold them the ticket: the travel
-agent.
+Here is the problem. In 2025, twenty-four point four percent of U.S. flights arrived late. That is one flight in
+four. And when a customer misses a connection or a meeting, they don't blame the airline. They blame whoever sold
+them the ticket: the travel agent.
 
-**Slide 3 — Score every flight before booking**
+[Click to slide 3.]
 
-So our idea is simple. Before booking, the agent sees a score for every flight: Low, Medium or High risk. Low: book
-it. Medium: warn the customer. High: switch to a safer flight. And every score comes with a reason, so the agent can
-explain it.
+So our idea is simple. Before booking, the agent sees a score for every flight: Low, Medium or High risk. Low means
+book it. Medium means warn the customer. High means switch to a safer flight. And every score comes with a reason,
+so the agent can explain it to the customer.
 
-Kobi will now show you the data behind it.
+To build this, we needed a lot of data. Kobi will show you where it comes from.
 
-*— Kobi, slides 4–5 —*
+[Step aside. Kobi steps forward.]
 
-**Slide 6 — Time of day matters most**
+---
 
-Thanks, Kobi. My part was the analysis: what actually makes a flight late. The biggest factor is the time of day.
-Flights leaving at 5 or 6 in the morning are late only 10 to 11 percent of the time. At 7 or 8 in the evening, it is
-32 to 33 percent. Why? Delays pile up. About 40 percent of all delay minutes come from a plane that arrived late from
-its earlier flight. A plane that starts late rarely catches up. So the first advice is: book the earliest flight that
-works.
+## 2. Kobi — the data (slides 4–5, 1:15–2:45)
 
-**Slide 7 — Weather matters second**
+**Cue:** Ron says "Kobi will show you where it comes from."
+
+[Click to slide 4.]
+
+Thank you, Ron. My part of the project was the data.
+
+Our main source is the U.S. Bureau of Transportation Statistics. It is a government agency, and every U.S. airline
+must report every domestic flight to it, with the scheduled time and the actual time. We took three full years, from
+January 2023 to December 2025. That is twenty point nine million flights, fifteen airlines and three hundred
+sixty-two airports. It is not a sample. It is every flight.
+
+Our second source is Open-Meteo, a free weather archive: the daily rain, snow and wind at every airport, joined to
+each flight by airport and date.
+
+[Click to slide 5.]
+
+Then we had to decide what "late" means. The government uses fifteen minutes for every flight. But ten minutes late
+on a one-hour flight can ruin a connection, while on a five-hour flight nobody notices. So we use this rule: a flight
+is late if it arrives fifteen minutes late, or ten percent of its flight time late, whichever is lower. On a one-hour
+flight, six minutes counts as late. On a two-hour flight, twelve minutes. From two and a half hours and up, fifteen
+minutes, the same as the government.
+
+In cleaning, we removed zero flights. Cancelled and diverted flights stay in the data with a label, and the model
+leaves them out because they never arrived. And nothing that is known only after takeoff goes into the model.
+
+So what did the data show? Ron will tell you.
+
+[Step aside. Ron steps forward.]
+
+---
+
+## 3. Ron — what we found (slides 6–7, 2:45–4:00)
+
+**Cue:** Kobi says "Ron will tell you."
+
+[Click to slide 6.]
+
+Thanks, Kobi. My part was the analysis: finding out what actually makes a flight late.
+
+The biggest factor is the time of day. Flights that leave at five or six in the morning are late only ten to eleven
+percent of the time. At seven or eight in the evening, it is thirty-two to thirty-three percent. Why? Because delays
+pile up during the day. About forty percent of all delay minutes come from a plane that arrived late from its
+previous flight, and a plane that starts the day late rarely catches up. So the first advice is: book the earliest
+flight that works.
+
+[Click to slide 7.]
 
 The second factor is the weather. I added the daily rain, snow and wind at both airports to the model. Heavy snow at
-the departure airport gives 2.7 times the odds of a late arrival, and heavy rain 1.8 times. With the weather, the
-model's score went from 0.639 to 0.675. Nadav will explain what that score means.
+the departure airport gives two point seven times the odds of arriving late, and heavy rain gives one point eight
+times. With the weather added, the model's score went up from zero point six three nine to zero point six seven
+five.
+
+What does that score mean, and can we trust it? Nadav will explain.
+
+[Step aside. Nadav steps forward.]
 
 ---
 
-## Kobi — the data, and the close (2½ minutes)
+## 4. Nadav — the model (slides 8–10, 4:00–5:45)
 
-**Slide 4 — 20.9 million real flights**
+**Cue:** Ron says "Nadav will explain."
 
-My part was the data. Our main source is the U.S. Bureau of Transportation Statistics, a government agency: every
-U.S. airline reports every domestic flight, with its scheduled and actual times. We took three years, 2023 to 2025:
-20.9 million flights, 15 airlines, 362 airports. Not a sample; every flight. The second source is Open-Meteo, a free
-weather archive: the daily rain, snow and wind at each airport, joined to each flight by airport and date.
+[Click to slide 8.]
 
-**Slide 5 — What counts as "late"?**
+Thank you, Ron. My part was the model.
 
-Then we had to decide what "late" means. The government uses 15 minutes for every flight. But 10 minutes late on a
-one-hour flight can ruin a connection, while on a five-hour flight nobody notices. So my rule is: a flight is late if
-it arrives 15 minutes late, or 10 percent of its flight time late, whichever is lower. On a one-hour flight, 6 minutes
-counts. On a two-hour flight, 12. From two and a half hours, 15 minutes, the same as the government.
+We used logistic regression with thirteen things that are known before takeoff. Seven are about the schedule: the
+airline, the departure airport, the arrival airport, the month, the day of the week, the departure hour and the
+length of the flight. Six are about the weather. And there is no cheating: nothing from after takeoff goes into the
+model, and our code stops with an error if it does.
 
-In cleaning we removed zero flights: cancelled and diverted flights stay in, labelled, and the model leaves them out
-because they never arrived. And nothing known only after takeoff goes into the model.
+Why logistic regression, and not something fancier? Because every number in it can be explained to a customer. For
+example: a seven p.m. flight has three point nine times the odds of being late compared with a six a.m. flight. We
+also tried a more complex model, called gradient-boosted trees. It was barely better, so it was not worth losing
+the explanation.
 
-Ron, back to you for what we found.
+[Click to slide 9.]
 
-*— Ron, Nadav, Noach, Nadav —*
+We tested it the way it would really be used: we trained on 2023 and 2024, and tested only once, on 2025, a year
+the model had never seen.
 
-**Slide 14 — Travel agencies first**
+[Click to slide 10.]
 
-So who pays for this? Travel agencies first. They feel the pain: they get blamed for late flights, and they can act
-on a warning. We have not proven the pricing yet; that is an assumption to test. So our ask is a pilot: three to five
-agencies, scoring real bookings for one season, to see if agents act on the warnings.
+Here is the result. Our score, called AUC, is zero point six seven five. Zero point five would be a coin flip. What
+does that mean in practice? We sorted all the 2025 flights by their risk. In the riskiest ten percent, fifty point
+six percent really arrived late. In the safest ten percent, only ten point two percent. That is a five-times
+difference that an agent can act on. And when we flag flights above thirty-two percent risk, forty-three percent of
+the flagged flights really do arrive late.
 
-The advice is simple: book early, check the weather, warn the customer. The live dashboard, the white paper, the
-report and all our code are in the email we sent you. Thank you. We are happy to take questions.
+Now Noach will show you the dashboard, live.
+
+[Step aside. Noach goes to the laptop.]
 
 ---
 
-## Nadav — the model and the proof (2½ minutes)
+## 5. Noach — live demo (slide 11 + website, 5:45–8:15)
 
-**Slide 8 — A simple model we can explain**
+**Before the talk:** the website is open in a second tab on the presenting laptop, already set to: From **ATL**,
+To **BOS**, airline **Delta**, date **July 4, 2027**, time **5:30 pm**, and under **More options**: rain **none**,
+snow **none**, wind **calm**.
 
-My part was the model. We used logistic regression with 13 things the model knows before takeoff: 7 about the
-schedule (the airline, the two airports, the month, the day of the week, the departure hour and the flight length)
-and 6 about the weather. No cheating: nothing from after takeoff goes in, and a test fails if it does.
+**Cue:** Nadav says "Now Noach will show you the dashboard, live."
 
-Why logistic regression and not something fancier? Because every number can be explained to a customer, for example
-"a 7 pm flight has 3.9 times the odds of being late compared with a 6 am flight." We also tried a more complex model,
-gradient-boosted trees. It was barely better: 0.681 against 0.676. Not worth losing the explanation.
+[Click to slide 11.]
 
-**Slide 9 — Tested on a year it never saw**
+Thank you, Nadav. My part was building the code and the dashboard. The dashboard is live on the web, and anyone can
+use it without a login. Let me show you how an agent would use it.
 
-How did we test it? The way it would really be used: learn from the past, predict the future. We trained on 2023 and
-2024, and tested once on 2025, a year the model had never seen.
+[Switch to the browser tab with the website.]
 
-**Slide 10 — The riskiest flights really are risky**
+A customer wants to fly Delta from Atlanta to Boston on July fourth, leaving at five thirty in the evening. Here is
+what the agent sees. The chance of arriving late is thirty-five percent, and the risk is High. The page compares it
+with the average flight, and under "What to suggest" it tells the agent which departure hour would be safer.
 
-The result. Our score, called AUC, is 0.675; 0.5 would be a coin flip. What does that mean in practice? We sorted
-the 2025 flights by risk. In the riskiest tenth, 50.6 percent arrived late. In the safest tenth, only 10.2 percent.
-That is a five-times difference an agent can act on. When we flag flights over 32 percent risk, 43 percent of the
-flagged flights really are late.
+[Change the time to 6:00 am.]
 
-Noach will now show it live.
+Now watch. Same airline, same route, same day, but leaving at six in the morning. The chance drops to thirteen
+percent, and the risk is Low. That is advice the agent can give the customer at the moment of booking.
 
-*— Noach, demo —*
+[Change the time back to 5:30 pm. Open More options. Set rain to "heavy" and wind to "windy".]
 
-**Slide 13 — What it can't do**
+Now a few days before the flight, the agent adds the weather forecast. If heavy rain and wind are expected, the
+chance jumps to forty-nine percent. Almost one in two. That is the moment the agent calls the customer and offers the
+morning flight.
 
-Now, honestly, what it can't do. It ranks risk; it does not guarantee any single flight. Weather and luck happen.
-There are two scores: 0.675 close to departure, when the weather is known, and 0.639 at booking, from the schedule
-alone. And it predicts late arrivals, not cancellations; cancellations are shown separately on the dashboard.
+[Only if the clock shows less than 8:00. Otherwise skip to the last line.]
+
+[Click "Travel tips".]
+
+The second page gives three tips a customer can act on: the best time of day to fly, how the airlines compare, and
+the worst months for cancellations.
+
+[Last line, always:]
+
+The link to the dashboard is on the slide and in the email we sent you.
+
+[Switch back to the slides.]
+
+Nadav, back to you.
+
+[Noach steps aside. Nadav steps forward.]
+
+---
+
+## 6. Nadav — honest limits (slide 13, 8:15–9:00)
+
+**Cue:** Noach says "Nadav, back to you."
+
+[Click past slide 12 to slide 13. Slide 12 is the backup if the website did not work.]
+
+Thank you, Noach. Now, honestly, what the model cannot do.
+
+First, it ranks risk. It does not guarantee any single flight. Weather and luck happen.
+
+Second, there are two scores. Zero point six seven five is close to departure, when the weather is known. At
+booking, weeks ahead, without the weather, it is zero point six three nine.
+
+And third, it predicts late arrivals, not cancellations. Cancellations are shown separately on the dashboard.
 
 Kobi will close.
 
----
-
-## Noach — the live demo (2½ minutes)
-
-*Before the talk: the site is open on the presenting laptop with Delta, Atlanta → Boston, July 4, 2027, 5:30 pm,
-and under More options rain "none", snow "none", wind "calm". See the runbook.*
-
-**Slide 11 — See it work**
-
-My part was building the code and the dashboard. It's live on the web, and anyone can use it. Let me show you.
-
-*Switch to the browser.*
-
-**The risky flight.** This is what an agent sees. A customer wants Delta from Atlanta to Boston, July 4th, at 5:30 in
-the evening. The chance of arriving late is about 35 percent: High risk. The page compares it with the average flight
-and tells the agent what to suggest: a safer departure hour.
-
-**The safer hour.** *Change the time to 6:00 am.* Same airline, same route, same day, just in the morning. Now it's
-about 13 percent: Low risk. That is advice an agent can give at the moment of booking.
-
-**The weather recheck.** *Change back to 5:30 pm; set rain to heavy and wind to windy.* A few days before the flight,
-the agent adds the forecast. Heavy rain and wind: now it's about 49 percent, almost one in two. This is when the agent
-calls the customer and offers the morning flight.
-
-*Only if it is before 8:00:* **Travel tips.** *Click Travel tips.* The second page has three tips a customer can act
-on: the time of day, the airline, and the worst months for cancellations.
-
-The site has no login. The link is on the slide and in our email.
-
-*Switch back to the slides.* Nadav?
+[Step aside. Kobi steps forward.]
 
 ---
 
-## Q&A: who answers what
+## 7. Kobi — who pays and our ask (slide 14, 9:00–10:00)
 
-The person whose work it is answers first, in one or two sentences, then stops. The appendix slides are the backup.
+**Cue:** Nadav says "Kobi will close."
 
-| Question | Answers | Slide |
-|---|---|---|
-| Why not just use the government's 15 minutes? | Kobi | 15 |
-| Isn't using the real weather cheating? | Ron | 16 |
-| Is 0.675 actually useful? | Nadav | 17 |
-| Why flag flights at 32%? Why F0.5? | Nadav | 18 |
-| Did you overfit? Why split by year? | Nadav | 19 |
-| Did you use AI? | Nadav | 20 |
-| How would someone rebuild it? How does the code work? | Noach | white paper |
+[Click to slide 14.]
+
+So who would pay for this? Travel agencies first. They feel the pain, because they get blamed for late flights, and
+they can act on a warning. We have not proven the pricing yet; that is an assumption we still need to test.
+
+So our ask is a pilot: three to five agencies, using the score on real bookings for one season, to see whether
+agents really act on the warnings.
+
+The live dashboard, the white paper, the final report and all of our code are in the email we sent you. Thank you
+for listening. We are happy to take your questions.
+
+[Everyone stands together for the questions.]
+
+---
+
+## Q&A — answers word for word
+
+The person named answers, says the answer below, and stops. Open the appendix slide only if it helps.
+
+**"Why not just use the government's fifteen minutes?"** — Kobi (slide 15)
+
+A ten-minute delay on a one-hour flight can ruin a connection, but on a five-hour flight nobody notices. Our rule
+scales with the length of the flight. The government's rule does not. For flights of two and a half hours or more,
+the two rules are the same.
+
+**"Isn't using the real weather cheating?"** — Ron (slide 16)
+
+No, because the weather can be forecast before takeoff. But we trained on the weather that really happened, so zero
+point six seven five is the best case, like a perfect forecast. At booking, without the weather, the honest score is
+zero point six three nine.
+
+**"Is zero point six seven five actually useful?"** — Nadav (slide 17)
+
+Yes. Look at the extremes. In 2025, the riskiest ten percent of flights were late fifty point six percent of the
+time, and the safest ten percent only ten point two percent. That is a five-times difference an agent can act on.
+
+**"Why flag flights at thirty-two percent?"** — Nadav (slide 18)
+
+Because false alarms cost trust. If we warn too often, agents stop listening. So when choosing the cut-off, a
+correct warning counted twice as much as catching every late flight. That is called F zero point five. We chose the
+cut-off on 2024 and locked it before testing on 2025.
+
+**"Did you overfit? Why split by year?"** — Nadav (slide 19)
+
+Real use is past to future, so we tested that way: trained on 2023 and 2024, tested once on 2025. A random split
+gives a higher score, zero point six eight eight, because it peeks at the same year. Our honest score is zero point
+six seven five, on a year the model never saw.
+
+**"Did you use AI?"** — Nadav (slide 20)
+
+Yes, and we cited it. We used Claude Code to help write the code, the tests, the notebooks, the documentation, the
+dashboard and drafts of the report, and Kobi used Muse, from Meta, for his cleaning notebook. The team made the decisions, and we checked every number against the model's
+outputs. Every use is listed in our AI usage log.
+
+**"How would someone rebuild this? How does the code work?"** — Noach
+
+Everything is on GitHub. The README and section 3 of the white paper give the commands, step by step: download the
+data, clean it, build the predictors, and run the model. Rerunning the model reproduces our 2025 score of zero point
+six seven five, and Kobi confirmed that on another computer.
