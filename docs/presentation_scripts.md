@@ -246,7 +246,8 @@ for listening. We are happy to take your questions.
 
 ## Q&A — answers word for word
 
-The person named answers, says the answer below, and stops. Open the appendix slide only if it helps.
+The person named answers, says the answer below, and stops. Slides 15–19 are hidden: they never show unless you
+type the slide number and press Enter during the slideshow (for example 16, Enter). Do that only if it helps.
 
 **"Why not just use the government's fifteen minutes?"** — Kobi (slide 15)
 

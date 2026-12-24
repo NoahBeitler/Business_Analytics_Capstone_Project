@@ -2,7 +2,7 @@
 
 For the **10-minute** final presentation (Monday, Dec 28). Deck:
 `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx` (20 slides;
-1–14 main, 15–19 professor Q&A appendix, 20 use of generative AI;
+1–14 main, 15–19 Q&A backup slides (**hidden**: skipped in the slideshow and left out of the PDF), 20 use of generative AI;
 speaker notes are on every slide; word-for-word scripts per person are in
 `docs/presentation_scripts.md`). Dashboard:
 https://business-analytics-capstone-project.vercel.app (two pages:
@@ -11,7 +11,7 @@ shown running, so the demo gets a full quarter of the talk.
 
 **What changes for 10 minutes:** slide 12 is skipped (the live demo shows
 the same thing; it stays as the backup), the demo is cut to three changes
-plus a glance at Travel tips, and each person speaks for about 2½ minutes, and the Q&A slides 15–20 stay hidden unless
+plus a glance at Travel tips, and each person speaks for about 2½ minutes, and the Q&A slides 15–19 are hidden unless
 asked. Everyone gets about 40 seconds per slide: one point each, no lists.
 
 ## Who says what (2½ minutes each)
@@ -22,11 +22,15 @@ asked. Everyone gets about 40 seconds per slide: one point each, no lists.
 | Kobi (data) | Data sources, late definition, who pays and the ask (close) | 4–5, 14 | 2:30 |
 | Nadav (modeling lead) | Model, testing, proof, limits | 8–10, 13 | 2:30 |
 | Noach (lead developer) | Live demo at the keyboard, narrating it himself | 11, then the demo (12 only if the site fails) | 2:30 |
-| Everyone | Q&A: answer your own part first (appendix 15–20 is the backup; 20 is the AI-use statement) | 15–20 | |
+| Everyone | Q&A: answer your own part first (hidden slides 15–19 are the backup; 20 is the AI-use statement) | 15–20 | |
 
 Rule for Q&A: the person whose work it is answers first, in one or two
 sentences, then stops. Nadav adds only if the answer is incomplete.
 Nobody bluffs a number — every number below is in the report.
+
+**Showing a hidden Q&A slide:** during the slideshow, type its number and press Enter (15 = why our late rule,
+16 = is weather cheating, 17 = is 0.675 useful, 18 = why 32%, 19 = overfitting). Press Esc or type 14 and Enter to
+go back. If nobody asks, the slides never appear.
 
 ## Timing (10 minutes, then Q&A)
 
