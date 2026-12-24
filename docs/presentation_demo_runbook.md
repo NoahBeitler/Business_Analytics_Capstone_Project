@@ -68,12 +68,10 @@ is the demo flight; do not change the route live.
    else we found is in the report; the customer sees only what they can
    act on — that was the simplification you asked for."
 
-Numbers will differ from slide 12 (13.2% / 30.3% / 45.1%): that slide is a
-fixed scenario (Delta ATL → BOS, Friday July 4). The live page defaults to
-a date two weeks out, so say "same pattern, today's date" and read the
-live numbers, or set the date to Friday, July 3, 2026 in rehearsal if the
-team wants the slide and the screen to match. Do not promise the slide's
-exact percentages live.
+Slide 12 matches the live site (updated Dec 24): Delta ATL → BOS, date **July 4, 2027**, with More options set to
+rain none, snow none, wind calm ("fair weather"): **6:00 am → 13% Low**, **1:00 pm → 27% Medium**; then 5:30 pm with
+rain heavy and wind windy → **49% High**. To make the screen match the slide, set that date and those inputs. With the
+page's default date (two weeks out) and "typical for the month" weather, the numbers differ: say "same pattern, today's date".
 
 ## Backup if the site or network fails
 
