@@ -221,11 +221,21 @@ Kobi will close.
 
 [Click to slide 14.]
 
-So who would pay for this? Travel agencies first. They feel the pain, because they get blamed for late flights, and
-they can act on a warning. We have not proven the pricing yet; that is an assumption we still need to test.
+So what happens next? Three steps.
 
-So our ask is a pilot: three to five agencies, using the score on real bookings for one season, to see whether
-agents really act on the warnings.
+[Point to card 1.]
+
+Step one: who pays. Travel agencies. They get blamed when a customer's flight is late, and they are the ones who can
+act on a warning.
+
+[Point to card 2.]
+
+Step two, our ask: a pilot with three to five agencies, for one season, using the score on their real bookings.
+
+[Point to card 3.]
+
+Step three: we measure whether agents actually act on the High-risk warnings, and only then do we set a price. We
+have not proven the pricing yet; it is still an assumption to test.
 
 The live dashboard, the white paper, the final report and all of our code are in the email we sent you. Thank you
 for listening. We are happy to take your questions.
