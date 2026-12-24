@@ -6,22 +6,22 @@ For the **10-minute** final presentation (Monday, Dec 28). Deck:
 speaker notes are on every slide). Dashboard:
 https://business-analytics-capstone-project.vercel.app (two pages:
 Check a flight, Travel tips). The professor wants the actual dashboard
-shown running, so the demo is a third of the talk.
+shown running, so the demo gets a full quarter of the talk.
 
 **What changes for 10 minutes:** slide 12 is skipped (the live demo shows
-the same thing; it stays as the backup), the demo is cut to three clicks
-plus a glance at Travel tips, and the Q&A slides 15–20 stay hidden unless
+the same thing; it stays as the backup), the demo is cut to three changes
+plus a glance at Travel tips, and each person speaks for about 2½ minutes, and the Q&A slides 15–20 stay hidden unless
 asked. Everyone gets about 40 seconds per slide: one point each, no lists.
 
-## Who says what
+## Who says what (2½ minutes each)
 
-| Person | Owns | Slides |
-|---|---|---|
-| Ron (lead) | Opening, problem, idea, findings, close; keeps time; hands off | 1–3, 6–7, 14 |
-| Kobi (data) | Data sources, late definition | 4–5 |
-| Nadav (modeling lead) | Model, testing, proof, limits | 8–10, 13 |
-| Noach (lead developer) | Live demo at the keyboard | 11, then the demo (12 only if the site fails) |
-| Everyone | Q&A: answer your own part first (appendix 15–20 is the backup; 20 is the AI-use statement) | 15–20 |
+| Person | Owns | Slides | Time |
+|---|---|---|---|
+| Ron (lead) | Opening, problem, idea, what we found; keeps time | 1–3, 6–7 | 2:30 |
+| Kobi (data) | Data sources, late definition, who pays and the ask (close) | 4–5, 14 | 2:30 |
+| Nadav (modeling lead) | Model, testing, proof, limits | 8–10, 13 | 2:30 |
+| Noach (lead developer) | Live demo at the keyboard, narrating it himself | 11, then the demo (12 only if the site fails) | 2:30 |
+| Everyone | Q&A: answer your own part first (appendix 15–20 is the backup; 20 is the AI-use statement) | 15–20 | |
 
 Rule for Q&A: the person whose work it is answers first, in one or two
 sentences, then stops. Nadav adds only if the answer is incomplete.
@@ -31,18 +31,18 @@ Nobody bluffs a number — every number below is in the report.
 
 | Time | Who | Slides | Say this (one point per slide) |
 |---|---|---|---|
-| 0:00–1:00 | Ron | 1–3 | "We help a travel agency steer customers to flights less likely to be late." One in four flights is late (24.4% in 2025), and the customer blames whoever sold the ticket. Our idea: score every flight Low / Medium / High before booking, with a reason. |
-| 1:00–2:15 | Kobi | 4–5 | 20.9 million real U.S. flights, 2023–2025, from the government (BTS), plus daily rain, snow and wind at both airports (Open-Meteo). Late = 15+ minutes, or 10% of the flight time, whichever is lower. |
-| 2:15–3:00 | Ron | 6–7 | Time of day matters most: 10–11% late at 5–6 am vs 32–33% at 7–8 pm, because delays pile up. Weather is second: it lifts the score from 0.639 to 0.675. |
-| 3:00–4:45 | Nadav | 8–10 | Logistic regression, 13 predictors all known before takeoff, explainable as odds. Trained on 2023–2024, tested once on 2025, a year it never saw. The riskiest tenth was late 50.6% of the time, the safest 10.2%: a 5× difference. |
-| 4:45–8:15 | Noach (Ron narrates) | 11 + live demo | See the demo script below. |
+| 0:00–1:15 | Ron | 1–3 | "We help a travel agency steer customers to flights less likely to be late." One in four flights is late (24.4% in 2025), and the customer blames whoever sold the ticket. Our idea: score every flight Low / Medium / High before booking, with a reason. |
+| 1:15–2:45 | Kobi | 4–5 | 20.9 million real U.S. flights, 2023–2025, from the government (BTS), plus daily rain, snow and wind at both airports (Open-Meteo). Late = 15+ minutes, or 10% of the flight time, whichever is lower: 6 minutes counts on a 1-hour flight. |
+| 2:45–4:00 | Ron | 6–7 | Time of day matters most: 10–11% late at 5–6 am vs 32–33% at 7–8 pm, because delays pile up through the day. Weather is second: it lifts the score from 0.639 to 0.675. |
+| 4:00–5:45 | Nadav | 8–10 | Logistic regression, 13 predictors all known before takeoff, explainable as odds. Trained on 2023–2024, tested once on 2025, a year it never saw. The riskiest tenth was late 50.6% of the time, the safest 10.2%: a 5× difference. |
+| 5:45–8:15 | Noach | 11 + live demo | See the demo script below. |
 | 8:15–9:00 | Nadav | 13 | It ranks risk; it does not guarantee any single flight. 0.675 is with real weather (near departure); 0.639 at booking. It does not predict cancellations. |
-| 9:00–10:00 | Ron | 14 | Travel agencies first: they get blamed. Our ask: pilot it on real bookings with 3–5 agencies. Close: "The dashboard, white paper, report and code are all in the email we sent you." |
+| 9:00–10:00 | Kobi | 14 | Travel agencies first: they get blamed for late flights. Our ask: pilot it on real bookings with 3–5 agencies. Close: "The dashboard, white paper, report and code are all in the email we sent you." |
 
-Ron calls time with a hand signal at **4:45** (demo starts) and **8:15**
-(demo must end). If the demo is running long, skip Travel tips.
+Ron keeps time with a hand signal at **5:45** (demo starts) and **8:15**
+(demo must end).
 
-## Live demo script (Noach clicks, Ron narrates, 3½ minutes)
+## Live demo script (Noach clicks and narrates, 2½ minutes)
 
 **Before the talk:** open the site in a fresh tab on the presenting laptop.
 Set it up so the screen matches slide 12: From **ATL**, To **BOS**, airline
@@ -51,18 +51,18 @@ and set rain **heavy**, snow **none**, wind **windy** — then set them back
 to rain **none**, wind **calm** and leave the page there. Check the
 numbers below appear; if not, use whatever the screen shows.
 
-1. **The risky flight (1 min).** At 5:30 pm, fair weather the page shows
+1. **The risky flight (45 sec).** At 5:30 pm, fair weather the page shows
    about **35%, High**. Point at the chance, the risk label and the
    points vs. the average flight, then read the "What to suggest" box
    (it suggests leaving around 7 am).
-2. **The safer hour (1 min).** Change the time to **6:00 am**: about
+2. **The safer hour (45 sec).** Change the time to **6:00 am**: about
    **13%, Low**. "Same flight, same airline: the schedule itself carries
    the risk. This is advice an agent can give at booking."
-3. **The weather recheck (1 min).** Back to **5:30 pm**, set rain
+3. **The weather recheck (45 sec).** Back to **5:30 pm**, set rain
    **heavy** and wind **windy**: about **49%, High**. "Close to departure
    we recheck with the forecast; this is when the agent warns the customer
    and offers the morning flight."
-4. **Travel tips (15 sec, skip if late).** Click Travel tips: "the
+4. **Travel tips (15 sec, skip if past 8:00).** Click Travel tips: "the
    customer sees only what they can act on — the hour, the airline, the
    worst cancellation months."
 
@@ -90,7 +90,7 @@ In order; do not debug in front of the room for more than ~20 seconds.
 ## Rehearsal checklist (at least twice, timed with a stopwatch)
 
 - [ ] Full run in **10 minutes** with the demo clicks above; Ron signals at
-      4:45 and 8:15. If over time, cut words, not the demo.
+      5:45 and 8:15; each person checks they stay near 2½ minutes. If over time, cut words, not the demo.
 - [ ] Each person says their part without notes; anyone unsure about a
       number checks the report or Q&A appendix now, not on the day.
 - [ ] Demo rehearsed on the presenting laptop and projector; site
