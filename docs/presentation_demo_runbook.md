@@ -51,19 +51,21 @@ Ron keeps time with a hand signal at **5:45** (demo starts) and **8:15**
 
 **Before the talk:** open the site in a fresh tab on the presenting laptop.
 Set it up so the screen matches slide 12: From **ATL**, To **BOS**, airline
-**Delta**, date **July 4, 2027**, time **5:30 pm**. Open **More options**
-and set rain **heavy**, snow **none**, wind **windy** — then set them back
-to rain **none**, wind **calm** and leave the page there. Check the
+**Delta**, date **July 4, 2027**, time **5:30 pm**. Open **More options**.
+It has weather boxes for **both** airports: set only **Atlanta's** (the first
+three) to rain **none**, snow **none**, wind **calm**, and leave **Boston's** on
+"typical for the month". Leave the page there. (Setting Boston to fair too
+gives 30% Medium instead of 35% High.) Check the
 numbers below appear; if not, use whatever the screen shows.
 
 1. **The risky flight (45 sec).** At 5:30 pm, fair weather the page shows
    about **35%, High**. Point at the chance, the risk label and the
    points vs. the average flight, then read the "What to suggest" box
-   (it suggests leaving around 7 am).
+   (it suggests leaving around 7 am: 16%).
 2. **The safer hour (45 sec).** Change the time to **6:00 am**: about
    **13%, Low**. "Same flight, same airline: the schedule itself carries
    the risk. This is advice an agent can give at booking."
-3. **The weather recheck (45 sec).** Back to **5:30 pm**, set rain
+3. **The weather recheck (45 sec).** Back to **5:30 pm**, set Atlanta's rain
    **heavy** and wind **windy**: about **49%, High**. "Close to departure
    we recheck with the forecast; this is when the agent warns the customer
    and offers the morning flight."
@@ -73,7 +75,9 @@ numbers below appear; if not, use whatever the screen shows.
 
 Expected numbers (checked on the live site Dec 24): 6:00 am fair 13% Low;
 1:00 pm fair 27% Medium; 5:30 pm fair 35% High; 5:30 pm heavy rain +
-windy 49% High. Slide 12 shows the 6 am, 1 pm and 5:30 pm storm rows.
+windy 49% High (all with Atlanta's weather set and Boston's on "typical"). Slide 12
+shows the 6 am, 1 pm and 5:30 pm storm rows; slide 11 has a screenshot of the 5:30 pm
+fair-weather screen.
 
 ## Backup if the site or network fails
 
@@ -83,7 +87,8 @@ In order; do not debug in front of the room for more than ~20 seconds.
    notice if the model or data fails; one refresh fixes most cases.
 2. **Slide 12.** It has the three-answer example (ATL → BOS, July 4: 13% Low,
    27% Medium, 49% High). Present from it and say the site is live at the URL on slide 11.
-   The deck has no screenshots of the site, so step 3 matters.
+   Slide 11 has screenshots of both pages (the demo flight at 5:30 pm, 35% High, and
+   Travel tips), so you can point at them while talking through the demo.
 3. **Local copy.** Before the talk, Noach saves the built site (or at
    minimum screenshots of both pages at the demo settings) on the
    presenting laptop, plus the deck as PDF. The model runs in the browser

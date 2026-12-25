@@ -148,8 +148,8 @@ Now Noach will show you the dashboard, live.
 ## 5. Noach — live demo (slide 11 + website, 5:45–8:15)
 
 **Before the talk:** the website is open in a second tab on the presenting laptop, already set to: From **ATL**,
-To **BOS**, airline **Delta**, date **July 4, 2027**, time **5:30 pm**, and under **More options**: rain **none**,
-snow **none**, wind **calm**.
+To **BOS**, airline **Delta**, date **July 4, 2027**, time **5:30 pm**, and under **More options**, for **Atlanta** only: rain
+**none**, snow **none**, wind **calm** (leave Boston on "typical for the month").
 
 **Cue:** Nadav says "Now Noach will show you the dashboard, live."
 
@@ -169,7 +169,7 @@ with the average flight, and under "What to suggest" it tells the agent which de
 Now watch. Same airline, same route, same day, but leaving at six in the morning. The chance drops to thirteen
 percent, and the risk is Low. That is advice the agent can give the customer at the moment of booking.
 
-[Change the time back to 5:30 pm. Open More options. Set rain to "heavy" and wind to "windy".]
+[Change the time back to 5:30 pm. Open More options. Set Atlanta's rain to "heavy" and wind to "windy".]
 
 Now a few days before the flight, the agent adds the weather forecast. If heavy rain and wind are expected, the
 chance jumps to forty-nine percent. Almost one in two. That is the moment the agent calls the customer and offers the

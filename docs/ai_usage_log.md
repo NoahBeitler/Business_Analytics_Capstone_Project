@@ -72,6 +72,7 @@ Course policy: AI use is allowed without restriction, but any content produced w
 | 2026-12-24 | Nadav | Claude Code | Drafted a spoken script for each presenter (about 2½ minutes each, each person on their own part of the work), with the Q&A owners | `docs/presentation_scripts.md`, `docs/presentation_demo_runbook.md` |
 | 2026-12-24 | Nadav | Claude Code | Redesigned pitch deck slide 14 as three numbered steps (who pays, our ask, then decide), with new speaker notes and Kobi's closing script; PDF re-exported | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/presentation_scripts.md` |
 | 2026-12-24 | Nadav | Claude Code | Hid the Q&A backup slides 15–19 in the pitch deck (skipped in the slideshow, left out of the PDF, which is now 15 pages); runbook and script explain how to jump to one | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/presentation_demo_runbook.md`, `docs/presentation_scripts.md` |
+| 2026-12-24 | Nadav | Claude Code | Added screenshots of both dashboard pages to pitch deck slide 11 (the demo flight, 35% High, and Travel tips); runbook and script now say the demo weather is set for Atlanta only | `reports/presentation/Flight_Delay_Guide_Business_Pitch.pptx`, `.pdf`, `docs/presentation_demo_runbook.md`, `docs/presentation_scripts.md` |
 
 Rows name files as they were on their date; files since moved or removed are in the Git history.
 
